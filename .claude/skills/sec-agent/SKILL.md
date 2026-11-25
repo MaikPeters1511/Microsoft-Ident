@@ -55,6 +55,9 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 ### Erfahrungen aus diesem Projekt
 - **Passwort-Anmeldung:** `PasswordSignInAsync`/`CheckPasswordSignInAsync` nicht verwenden. Für unbestätigte Konten liefern sie auch bei falschem Passwort `NotAllowed` und zählen keinen Fehlversuch (Account-Enumeration, Sperre umgangen). Reihenfolge: Sperre, Passwort, erst dann Kontostatus.
 - **Rate Limit:** Den Antiforgery-Abruf nicht in dasselbe Kontingent wie die Anmeldefunktionen legen.
+- **Sperre und Parallelität:** "Gesperrt?" prüfen, Passwort prüfen und Fehlversuch zählen ist ohne Kontosperre umgehbar (gemessen: 18 statt 5 Prüfungen). Jede Passwort- oder Codeprüfung läuft über `PasswordGate` bzw. `ICredentialService.ExclusiveAsync` (Zeilensperre). Das gilt auch für 2FA-Codes.
+- **Kontobestätigung:** Nie allein durch einen Link (Übernahme durch Vorab-Registrierung); Passwort verlangen und nicht automatisch beim Laden der Seite absenden.
+- **Benutzername = E-Mail:** `AllowedUserNameCharacters = ""`, sonst scheitern gültige Adressen mit 500.
 
 ### Tests
 Erfolgs- und Fehlerfälle als Scenarios: abgebrochene Zeremonie, abgelaufener State, fremder Origin, fremder Benutzer, fehlendes Antiforgery-Token. E2E mit virtuellem Authenticator (siehe `qa-agent`).

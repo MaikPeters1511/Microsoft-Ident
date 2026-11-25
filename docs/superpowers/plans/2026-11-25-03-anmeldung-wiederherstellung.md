@@ -415,3 +415,11 @@ Zweiter Faktor (Plan 4; die Sperre zählt dann auch dessen Fehlversuche), Sprach
 - **`safeReturnUrl`:** lehnt zusätzlich Steuerzeichen und Backslashes ab.
 - **`AuthApi`** schon in Task 4 angelegt (wird von `SessionService` benötigt).
 - **Zusätzlicher Test:** Nur `logout` und `me` verlangen eine Sitzung; alle anderen Endpoints sind ausdrücklich anonym.
+
+## Security-Review nach Stufe 3 (2026-11-25)
+Drei nachgestellte Fehler, alle behoben:
+1. **Sperre parallel umgehbar** (18 Passwörter geprüft): Zeilensperre je Konto (`ExclusiveAsync`, `PasswordGate`); Scenario „Gleichzeitige Fehlversuche“ gegen die echte Datenbank.
+2. **Konto-Übernahme durch Vorab-Registrierung:** Bestätigung verlangt Link und Passwort; Wiederherstellung auch für unbestätigte Konten. Spec geändert.
+3. **500 bei gültigen Adressen mit Sonderzeichen:** `AllowedUserNameCharacters = ""`.
+
+Offen aus dem Review: Sicherheits-Header, ForwardedHeaders hinter Proxys, Data-Protection-Schlüssel, Grenzen für konfigurierbare Sicherheitswerte (vor Produktivbetrieb).

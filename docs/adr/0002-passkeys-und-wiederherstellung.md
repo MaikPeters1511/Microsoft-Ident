@@ -12,3 +12,8 @@ Passkeys sind an die Relying-Party-ID gebunden, und Geräte gehen verloren.
 - Ein Domainwechsel macht vorhandene Passkeys unbrauchbar.
 - Attestation wird nicht geprüft.
 - Die Sicherheit eines Kontos hängt auch am E-Mail-Postfach.
+
+## Ergänzung nach dem Security-Review (2026-11-25)
+- Die Bestätigung verlangt Link **und** Passwort. Sonst könnte jemand ein Konto auf eine fremde Adresse anlegen, das der Inhaber mit einem Klick freischaltet.
+- Die Wiederherstellung gilt auch für unbestätigte Konten und bestätigt sie. So holt der Inhaber des Postfachs eine vorab belegte Adresse zurück.
+- Folge für Passkeys und 2FA: Beide dürfen nur an bestätigten Konten eingerichtet werden.

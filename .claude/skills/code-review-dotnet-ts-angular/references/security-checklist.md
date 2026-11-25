@@ -47,6 +47,13 @@ Bericht-Eintrag erzeugen (keine Checkliste-Abhak-Prosa im Bericht).
 - Passwort-/Token-Handling: Klartext-Vergleich statt konstantzeitig?
 - Session-/Token-Ablauf sinnvoll gesetzt, Refresh-Token-Rotation vorhanden?
 
+## Anmeldung und Konten
+- Sperre/Zähler als "prüfen, dann schreiben" ohne Sperre je Konto (parallele
+  Anfragen)? Mit parallelen Anfragen nachmessen, nicht nur lesen.
+- Kann ein fremd vorab angelegtes Konto durch den Adressinhaber ungewollt
+  freigeschaltet werden, oder sperrt es den Inhaber aus?
+- Gültige E-Mail-Adressen mit Sonderzeichen getestet?
+
 ## Passkeys / WebAuthn (ASP.NET Core Identity)
 - `IdentityPasskeyOptions.ServerDomain` nicht gesetzt (Host-Header bestimmt
   die RP-ID) oder `AllowedHosts` offen?
