@@ -82,6 +82,8 @@ describe('Kontodetail', () => {
 
     expect(element.querySelector('[role="status"]')?.textContent).toContain('ausgeführt');
     expect(actions(element)).toContain('unblock');
+    // Der benutzte Knopf ist weg; ohne Ziel fiele der Fokus an den Seitenanfang (WCAG 2.4.3).
+    expect(document.activeElement).toBe(element.querySelector('[role="status"]'));
   });
 
   it('entsperrt ohne Dialog', async () => {

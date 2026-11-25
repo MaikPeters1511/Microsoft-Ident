@@ -3,7 +3,7 @@
   <h1>{{ t('admin.detailTitle') }}</h1>
 
   <app-admin-notices [failure]="failure()" [returnUrl]="returnUrl" />
-  <p role="status">{{ done() ? t('admin.done') : '' }}</p>
+  <p #status role="status" tabindex="-1">{{ done() ? t('admin.done') : '' }}</p>
 
   @if (account(); as current) {
     <dl>

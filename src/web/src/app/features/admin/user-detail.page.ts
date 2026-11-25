@@ -21,6 +21,7 @@ export class UserDetailPage {
   private readonly sessions = inject(SessionService);
   private readonly preferences = inject(PreferencesService);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly status = viewChild<ElementRef<HTMLElement>>('status');
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   protected readonly returnUrl = `/admin/users/${encodeURIComponent(this.id)}`;
 
@@ -88,6 +89,8 @@ export class UserDetailPage {
       complete: () => {
         this.busy.set(false);
         this.done.set(true);
+        // Der benutzte Knopf verschwindet gleich; die Meldung ist das sinnvolle nächste Ziel.
+        this.status()?.nativeElement.focus();
         this.load();
       },
       error: (error: HttpErrorResponse) => {

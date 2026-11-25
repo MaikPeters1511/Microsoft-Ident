@@ -20,7 +20,7 @@
 
   @if (result(); as current) {
     @if (current.items.length) {
-      <div class="table-responsive">
+      <div class="table-responsive" tabindex="0" role="region" [attr.aria-label]="t('admin.caption')">
         <table class="table">
           <caption class="visually-hidden">{{ t('admin.caption') }}</caption>
           <thead>

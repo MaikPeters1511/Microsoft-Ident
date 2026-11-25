@@ -31,6 +31,10 @@ describe('Kontoliste', () => {
     const { element } = await open();
 
     expect(element.querySelector('table caption')).not.toBeNull();
+    // Auf schmalen Anzeigen scrollt die Tabelle seitlich; das muss auch per Tastatur gehen.
+    const region = element.querySelector('.table-responsive')!;
+    expect([region.getAttribute('tabindex'), region.getAttribute('role'), region.getAttribute('aria-label')])
+      .toEqual(['0', 'region', 'Konten']);
     expect(element.querySelectorAll('th[scope="col"]').length).toBe(4);
     expect(element.querySelector('tbody a')?.getAttribute('href')).toBe('/admin/users/id-1');
     expect(element.querySelector('tbody')?.textContent).toContain('Administrator');
