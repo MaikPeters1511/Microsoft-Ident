@@ -2,6 +2,7 @@ using App.Application.Abstractions;
 using App.Infrastructure.Identity;
 using App.Infrastructure.Mail;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +16,7 @@ public static class DependencyInjection
     public static IdentityBuilder AddAccountIdentity(this IServiceCollection services)
     {
         services.AddTransient<ConfirmationTokenProvider>();
+        services.AddTransient<PasswordResetTokenProvider>();
         return services.AddIdentityCore<ApplicationUser>(options =>
             {
                 options.User.RequireUniqueEmail = true;
@@ -27,8 +29,45 @@ public static class DependencyInjection
                 options.Password.RequireNonAlphanumeric = false;
                 options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
                 options.Tokens.EmailConfirmationTokenProvider = ConfirmationTokenProvider.Name;
+                options.Tokens.PasswordResetTokenProvider = PasswordResetTokenProvider.Name;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                options.Lockout.AllowedForNewUsers = true;
             })
-            .AddTokenProvider<ConfirmationTokenProvider>(ConfirmationTokenProvider.Name);
+            .AddTokenProvider<ConfirmationTokenProvider>(ConfirmationTokenProvider.Name)
+            .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProvider.Name)
+            .AddSignInManager();
+    }
+
+    public static IServiceCollection AddAccountSessions(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddHttpContextAccessor();
+        services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.Name = "__Host-session";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.Cookie.Path = "/";
+            options.ExpireTimeSpan = TimeSpan.FromHours(8);
+            options.SlidingExpiration = true;
+            // API statt Webseiten: keine Weiterleitungen. Events einzeln setzen, sonst geht
+            // die Prüfung des Security Stamps (OnValidatePrincipal) verloren.
+            options.Events.OnRedirectToLogin = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+        });
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval =
+            configuration.GetValue("Auth:SecurityStampInterval", TimeSpan.FromMinutes(1)));
+        return services;
     }
 
     public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
@@ -39,6 +78,8 @@ public static class DependencyInjection
         builder.Services.AddAccountIdentity().AddEntityFrameworkStores<AppDbContext>();
         builder.Services.AddDataProtection().SetApplicationName("App");
         builder.Services.AddScoped<IAccountDirectory, AccountDirectory>();
+        builder.Services.AddScoped<ICredentialService, CredentialService>();
+        builder.Services.AddScoped<ISessionService, SessionService>();
         builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
         return builder;
     }

@@ -66,7 +66,7 @@ public class ConfirmationTokenTests
             || password.RequireUppercase || password.RequireNonAlphanumeric).IsFalse();
     }
 
-    private sealed class SingleUserStore : IUserStore<ApplicationUser>
+    internal sealed class SingleUserStore : IUserStore<ApplicationUser>
     {
         public Task<string> GetUserIdAsync(ApplicationUser user, CancellationToken ct) => Task.FromResult(user.Id);
         public Task<string?> GetUserNameAsync(ApplicationUser user, CancellationToken ct) => Task.FromResult(user.UserName);

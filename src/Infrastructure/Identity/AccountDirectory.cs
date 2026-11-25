@@ -1,8 +1,6 @@
-using System.Text;
 using App.Application.Abstractions;
 using App.Domain.Accounts;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -10,23 +8,8 @@ namespace App.Infrastructure.Identity;
 
 public sealed class AccountDirectory(UserManager<ApplicationUser> users) : IAccountDirectory
 {
-    private const int MaxPasswordLength = 128; // begrenzt die Hash-Last je Anfrage
-
-    public async Task<IReadOnlyList<string>> ValidatePasswordAsync(string password)
-    {
-        if (password.Length > MaxPasswordLength) return ["password.invalid"];
-
-        var codes = new HashSet<string>();
-        foreach (var validator in users.PasswordValidators)
-        {
-            var result = await validator.ValidateAsync(users, new ApplicationUser(), password);
-            foreach (var error in result.Errors)
-                codes.Add(error.Code == nameof(IdentityErrorDescriber.PasswordTooShort)
-                    ? "password.tooShort"
-                    : "password.invalid");
-        }
-        return [.. codes];
-    }
+    public Task<IReadOnlyList<string>> ValidatePasswordAsync(string password) =>
+        PasswordRules.ValidateAsync(users, password);
 
     public async Task<AccountRef?> FindByEmailAsync(EmailAddress email) =>
         await users.FindByEmailAsync(email.Value) is { } user ? ToRef(user) : null;
@@ -62,7 +45,7 @@ public sealed class AccountDirectory(UserManager<ApplicationUser> users) : IAcco
         var user = await users.FindByIdAsync(account.Id)
             ?? throw new InvalidOperationException("Konto nicht gefunden.");
         var token = await users.GenerateEmailConfirmationTokenAsync(user);
-        return WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+        return UrlToken.Encode(token);
     }
 
     public async Task<bool> ConfirmAsync(string accountId, string token)
@@ -70,15 +53,7 @@ public sealed class AccountDirectory(UserManager<ApplicationUser> users) : IAcco
         var user = await users.FindByIdAsync(accountId);
         if (user is null || user.EmailConfirmed) return false;
 
-        string decoded;
-        try
-        {
-            decoded = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
-        }
-        catch (FormatException)
-        {
-            return false;
-        }
+        if (!UrlToken.TryDecode(token, out var decoded)) return false;
 
         if (!(await users.ConfirmEmailAsync(user, decoded)).Succeeded) return false;
         await users.UpdateSecurityStampAsync(user); // der Link wirkt nur einmal
@@ -88,6 +63,6 @@ public sealed class AccountDirectory(UserManager<ApplicationUser> users) : IAcco
     public void SpendPasswordHashTime(string password) =>
         users.PasswordHasher.HashPassword(new ApplicationUser(), password);
 
-    private static AccountRef ToRef(ApplicationUser user) =>
+    internal static AccountRef ToRef(ApplicationUser user) =>
         new(user.Id, user.Email!, Language.From(user.Language), user.EmailConfirmed);
 }
