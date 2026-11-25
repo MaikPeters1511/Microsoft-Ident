@@ -16,6 +16,15 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
         _passwords[email] = password;
     }
 
+    private readonly SemaphoreSlim _exclusive = new(1, 1);
+
+    public async Task<T> ExclusiveAsync<T>(AccountRef account, Func<Task<T>> action)
+    {
+        await _exclusive.WaitAsync();
+        try { return await action(); }
+        finally { _exclusive.Release(); }
+    }
+
     public int Failures(string email) => _failures.GetValueOrDefault(email);
 
     public string PasswordOf(string email) => _passwords[email];

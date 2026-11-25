@@ -7,6 +7,12 @@ public record PasswordResetOutcome(PasswordResetStatus Status, AccountRef? Accou
 
 public interface ICredentialService
 {
+    /// <summary>
+    /// Führt die Aktion exklusiv für dieses Konto aus, auch über parallele Anfragen und Instanzen hinweg.
+    /// Sperrprüfung, Passwortprüfung und Zählung gehören zusammen hinein.
+    /// </summary>
+    Task<T> ExclusiveAsync<T>(AccountRef account, Func<Task<T>> action);
+
     Task<bool> IsLockedAsync(AccountRef account);
 
     Task<bool> CheckPasswordAsync(AccountRef account, string password);

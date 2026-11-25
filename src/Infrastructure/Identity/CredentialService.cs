@@ -8,26 +8,34 @@ namespace App.Infrastructure.Identity;
 // falschem Passwort und zählt dann keinen Fehlversuch.
 public sealed class CredentialService(UserManager<ApplicationUser> users, AppDbContext database) : ICredentialService
 {
+    // Zeilensperre in PostgreSQL: gilt über alle Anfragen und API-Instanzen hinweg.
+    public async Task<T> ExclusiveAsync<T>(AccountRef account, Func<Task<T>> action)
+    {
+        await using var transaction = await database.Database.BeginTransactionAsync();
+        await database.Database.ExecuteSqlAsync(
+            $"""SELECT 1 FROM "AspNetUsers" WHERE "Id" = {account.Id} FOR UPDATE""");
+        // Ein vor der Sperre geladenes Konto ist veraltet.
+        await database.Entry(await RequireAsync(account.Id)).ReloadAsync();
+        var result = await action();
+        await transaction.CommitAsync();
+        return result;
+    }
+
     public async Task<bool> IsLockedAsync(AccountRef account) =>
         await users.IsLockedOutAsync(await RequireAsync(account.Id));
 
     public async Task<bool> CheckPasswordAsync(AccountRef account, string password) =>
         await users.CheckPasswordAsync(await RequireAsync(account.Id), password);
 
+    /// <remarks>Nur innerhalb von <see cref="ExclusiveAsync{T}"/> aufrufen.</remarks>
     public async Task<bool> RegisterFailureAsync(AccountRef account)
     {
         var user = await RequireAsync(account.Id);
-        // Parallele Fehlversuche kollidieren am ConcurrencyStamp und müssen trotzdem zählen.
-        for (var attempt = 0; attempt < 10; attempt++)
-        {
-            await database.Entry(user).ReloadAsync();
-            if (await users.IsLockedOutAsync(user)) return false; // eine andere Anfrage hat gesperrt
-            var result = await users.AccessFailedAsync(user);
-            if (result.Succeeded) return await users.IsLockedOutAsync(user);
-            if (result.Errors.All(e => e.Code != nameof(IdentityErrorDescriber.ConcurrencyFailure)))
-                break;
-        }
-        throw new InvalidOperationException("Fehlversuch konnte nicht gezählt werden.");
+        var result = await users.AccessFailedAsync(user);
+        if (!result.Succeeded)
+            throw new InvalidOperationException(
+                $"Fehlversuch konnte nicht gezählt werden: {string.Join(", ", result.Errors.Select(e => e.Code))}");
+        return await users.IsLockedOutAsync(user);
     }
 
     public async Task ResetFailuresAsync(AccountRef account) =>

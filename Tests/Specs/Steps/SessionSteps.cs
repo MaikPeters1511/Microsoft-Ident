@@ -14,6 +14,9 @@ public sealed class SessionSteps : IDisposable
 
     private readonly ApiClient _api = new();
     private readonly string _address = AccountFixture.NewAddress();
+
+    /// <summary>Adresse des Kontos in diesem Scenario.</summary>
+    public string Address => _address;
     private HttpResponseMessage? _response;
     private (HttpStatusCode, string) _first;
     private (HttpStatusCode, string) _second;

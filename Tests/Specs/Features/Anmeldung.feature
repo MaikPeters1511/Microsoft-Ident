@@ -22,3 +22,9 @@ Feature: Anmeldung mit Passwort
     When innerhalb von 15 Minuten das richtige Passwort eingegeben wird
     Then beginnt keine Sitzung
     And der Inhaber wird per Nachricht über die Sperre informiert
+
+  Scenario: Gleichzeitige Fehlversuche
+    Given ein bestätigtes Konto
+    When 18 falsche Passwörter gleichzeitig für dieses Konto eingehen
+    Then werden höchstens 5 davon geprüft
+    And der Inhaber wird genau einmal über die Sperre informiert

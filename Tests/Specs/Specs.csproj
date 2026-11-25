@@ -5,5 +5,6 @@
     <PackageReference Include="Reqnroll.TUnit" />
     <PackageReference Include="Aspire.Hosting.Testing" />
     <ProjectReference Include="../../src/AppHost/AppHost.csproj" />
+    <ProjectReference Include="../../src/Infrastructure/Infrastructure.csproj" />
   </ItemGroup>
 </Project>

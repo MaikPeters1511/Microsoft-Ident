@@ -1,5 +1,4 @@
 using App.Application.Abstractions;
-using App.Application.Features.Mail;
 using App.Domain.Accounts;
 
 namespace App.Application.Features.Session;
@@ -24,23 +23,16 @@ public static class SignInWithPasswordHandler
             ? await accounts.FindByEmailAsync(email) : null;
 
         // Überlange Eingaben begrenzen die Hash-Last.
-        if (account is null || password.Length > 128 || await credentials.IsLockedAsync(account))
+        if (account is null || password.Length > 128)
         {
             accounts.SpendPasswordHashTime(password.Length > 128 ? "" : password);
             return new SignInDenied();
         }
 
         // Reihenfolge ist sicherheitsrelevant: erst das Passwort, dann der Kontostatus.
-        if (!await credentials.CheckPasswordAsync(account, password))
-        {
-            if (await credentials.RegisterFailureAsync(account))
-                await outbox.QueueAsync(new(AccountMailKind.LockedOut, account.Email, account.Language.Code, null));
+        if (!await PasswordGate.PassesAsync(account, password, accounts, credentials, outbox))
             return new SignInDenied();
-        }
 
-        if (!account.Confirmed) return new SignInUnconfirmed();
-
-        await credentials.ResetFailuresAsync(account);
-        return new SignInAllowed(account.Id);
+        return account.Confirmed ? new SignInAllowed(account.Id) : new SignInUnconfirmed();
     }
 }
