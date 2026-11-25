@@ -4,8 +4,52 @@ using App.Domain.Accounts;
 
 namespace App.Application.Tests;
 
-internal sealed class FakeAccounts : IAccountDirectory
+internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
 {
+    private readonly Dictionary<string, string> _passwords = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, int> _failures = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _locked = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Add(string email, string password, bool confirmed)
+    {
+        _accounts[email] = new AccountRef(email, email, Language.German, confirmed);
+        _passwords[email] = password;
+    }
+
+    public int Failures(string email) => _failures.GetValueOrDefault(email);
+
+    public string PasswordOf(string email) => _passwords[email];
+
+    public Task<bool> IsLockedAsync(AccountRef account) => Task.FromResult(_locked.Contains(account.Id));
+
+    public Task<bool> CheckPasswordAsync(AccountRef account, string password) =>
+        Task.FromResult(_passwords.GetValueOrDefault(account.Id) == password);
+
+    public Task<bool> RegisterFailureAsync(AccountRef account)
+    {
+        _failures[account.Id] = Failures(account.Id) + 1;
+        return Task.FromResult(_failures[account.Id] >= 5 && _locked.Add(account.Id));
+    }
+
+    public Task ResetFailuresAsync(AccountRef account)
+    {
+        _failures[account.Id] = 0;
+        return Task.CompletedTask;
+    }
+
+    public Task<string> CreatePasswordResetTokenAsync(AccountRef account) => Task.FromResult("reset-tok");
+
+    public Task<PasswordResetOutcome> ResetPasswordAsync(string accountId, string token, string newPassword)
+    {
+        if (token != "reset-tok" || !_accounts.TryGetValue(accountId, out var account))
+            return Task.FromResult(new PasswordResetOutcome(PasswordResetStatus.InvalidLink, null, []));
+        if (newPassword.Length < 12)
+            return Task.FromResult(new PasswordResetOutcome(PasswordResetStatus.InvalidPassword, null, ["password.tooShort"]));
+        _passwords[accountId] = newPassword;
+        _locked.Remove(accountId);
+        return Task.FromResult(new PasswordResetOutcome(PasswordResetStatus.Succeeded, account, []));
+    }
+
     private readonly Dictionary<string, AccountRef> _accounts = new(StringComparer.OrdinalIgnoreCase);
 
     public int Count => _accounts.Count;
@@ -22,7 +66,9 @@ internal sealed class FakeAccounts : IAccountDirectory
     public Task<AccountRef?> TryCreateAsync(NewAccount account)
     {
         var created = new AccountRef(account.Email.Value, account.Email.Value, account.Language, Confirmed: false);
-        return Task.FromResult(_accounts.TryAdd(created.Email, created) ? created : null);
+        if (!_accounts.TryAdd(created.Email, created)) return Task.FromResult<AccountRef?>(null);
+        _passwords[created.Id] = account.Password;
+        return Task.FromResult<AccountRef?>(created);
     }
 
     public Task<string> CreateConfirmationTokenAsync(AccountRef account) => Task.FromResult("tok");
