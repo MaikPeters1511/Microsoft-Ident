@@ -36,6 +36,14 @@ public static class MailTexts
             "New recovery codes were created. The old ones no longer work. If this was not you, reset your password."),
         (AccountMailKind.RecoveryCodesRegenerated, _) => ("Neue Wiederherstellungscodes",
             "Es wurden neue Wiederherstellungscodes erzeugt. Die alten gelten nicht mehr. Warst du das nicht, setze dein Passwort zurück."),
+        (AccountMailKind.PasskeyAdded, "en") => ("New passkey",
+            "A passkey was added to your account. If this was not you, remove it and reset your password."),
+        (AccountMailKind.PasskeyAdded, _) => ("Neuer Passkey",
+            "Deinem Konto wurde ein Passkey hinzugefügt. Warst du das nicht, entferne den Passkey und setze dein Passwort zurück."),
+        (AccountMailKind.PasskeyRemoved, "en") => ("Passkey removed",
+            "A passkey was removed from your account. If this was not you, reset your password."),
+        (AccountMailKind.PasskeyRemoved, _) => ("Passkey entfernt",
+            "Von deinem Konto wurde ein Passkey entfernt. Warst du das nicht, setze dein Passwort zurück."),
         _ => throw new ArgumentOutOfRangeException(nameof(mail)),
     };
 }
