@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/Api.Tests/Api.Tests.csproj" />
+    <Project Path="Tests/Domain.Tests/Domain.Tests.csproj" />
     <Project Path="Tests/Specs/Specs.csproj" />
   </Folder>
 </Solution>
