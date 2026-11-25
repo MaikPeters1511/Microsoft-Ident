@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/AppHost/AppHost.csproj" />
     <Project Path="src/Api/Api.csproj" />
     <Project Path="src/Application/Application.csproj" />
     <Project Path="src/Domain/Domain.csproj" />
@@ -8,5 +9,6 @@
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/Api.Tests/Api.Tests.csproj" />
+    <Project Path="Tests/Specs/Specs.csproj" />
   </Folder>
 </Solution>
