@@ -6,6 +6,17 @@ Feature: Registrierung
     Then wird die Registrierung angenommen
     And eine Nachricht "Bitte bestätige dein Konto" kommt an
 
+  Scenario Outline: Adresse mit Sonderzeichen
+    When ein Besucher sich mit einer Adresse beginnend mit "<anfang>" registriert
+    Then wird die Registrierung angenommen
+    And eine Nachricht "Bitte bestätige dein Konto" kommt an
+
+    Examples:
+      | anfang  |
+      | o'brien |
+      | jürgen  |
+      | a&b     |
+
   Scenario: Adresse ist bereits registriert
     Given zur Adresse existiert ein Konto
     When ein Besucher sich erneut mit dieser Adresse registriert

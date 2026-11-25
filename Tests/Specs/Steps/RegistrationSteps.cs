@@ -14,7 +14,7 @@ public sealed partial class RegistrationSteps : IDisposable
     private const string ConfirmationSubject = "Bitte bestätige dein Konto";
 
     private readonly ApiClient _api = new();
-    private readonly string _address = $"spec-{Guid.NewGuid():N}@example.test";
+    private string _address = $"spec-{Guid.NewGuid():N}@example.test";
     private HttpResponseMessage? _response;
     private (string AccountId, string Token) _link;
     private (HttpStatusCode Status, string Body) _unconfirmedFeedback;
@@ -41,6 +41,13 @@ public sealed partial class RegistrationSteps : IDisposable
 
     [When("ein Besucher sich mit gültiger Adresse und gültigem Passwort registriert")]
     public async Task WhenRegisters() => _response = await RegisterAsync(_address);
+
+    [When("ein Besucher sich mit einer Adresse beginnend mit {string} registriert")]
+    public async Task WhenRegistersWithSpecialCharacters(string start)
+    {
+        _address = $"{start}-{Guid.NewGuid():N}@example.test";
+        _response = await RegisterAsync(_address);
+    }
 
     [When("ein Besucher sich erneut mit dieser Adresse registriert")]
     public async Task WhenRegistersAgain() => _response = await RegisterAsync(_address, "ein-anderes-langes-passwort");

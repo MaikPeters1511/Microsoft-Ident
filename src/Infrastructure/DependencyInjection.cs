@@ -20,6 +20,8 @@ public static class DependencyInjection
         return services.AddIdentityCore<ApplicationUser>(options =>
             {
                 options.User.RequireUniqueEmail = true;
+                // Benutzername ist die E-Mail-Adresse; geprüft wird sie durch EmailAddress in der Domain.
+                options.User.AllowedUserNameCharacters = "";
                 options.SignIn.RequireConfirmedAccount = true;
                 options.Password.RequiredLength = 12;
                 options.Password.RequiredUniqueChars = 1;
