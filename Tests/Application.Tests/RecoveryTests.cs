@@ -21,14 +21,24 @@ public class RecoveryTests
     [Test]
     [Arguments("unbekannt@example.test")]
     [Arguments("keine-adresse")]
-    [Arguments("offen@example.test")]
-    public async Task Request_SendsNothing_WithoutConfirmedAccount(string email)
+    public async Task Request_SendsNothing_WithoutAccount(string email)
     {
-        _accounts.Add("offen@example.test", Old, confirmed: false);
-
         await Request(email);
 
         await Assert.That(_outbox.Sent).IsEmpty();
+    }
+
+    // So holt der Inhaber des Postfachs eine fremd vorab belegte Adresse zurück.
+    [Test]
+    public async Task UnconfirmedAccount_CanBeRecovered_AndBecomesConfirmed()
+    {
+        _accounts.Add("offen@example.test", Old, confirmed: false);
+
+        await Request("offen@example.test");
+        await Assert.That(_outbox.Sent.Single().Kind).IsEqualTo(AccountMailKind.PasswordReset);
+
+        await Reset("offen@example.test", "reset-tok", New);
+        await Assert.That((await _accounts.FindByIdAsync("offen@example.test"))!.Confirmed).IsTrue();
     }
 
     [Test]

@@ -22,7 +22,16 @@ public static class RegistrationEndpoints
         });
 
         group.MapPost("/confirm-email", async (ConfirmEmail command, IMessageBus bus, CancellationToken ct) =>
-            await bus.InvokeAsync<bool>(command, ct) ? Results.NoContent() : Results.BadRequest());
+        {
+            var status = await bus.InvokeAsync<ConfirmEmailStatus>(command, ct);
+            return status switch
+            {
+                ConfirmEmailStatus.Confirmed => Results.NoContent(),
+                ConfirmEmailStatus.InvalidLink => Errors("token.invalid"),
+                ConfirmEmailStatus.WrongPassword => Errors("password.wrong"),
+                _ => throw new InvalidOperationException($"Unbekannter Status {status}."),
+            };
+        });
 
         // Asynchron, damit die Antwortzeit nicht verrät, ob ein Konto existiert.
         group.MapPost("/resend-confirmation", async (ResendConfirmation command, IMessageBus bus) =>
@@ -31,4 +40,7 @@ public static class RegistrationEndpoints
             return Results.Accepted();
         });
     }
+
+    private static IResult Errors(string code) =>
+        Results.ValidationProblem(new Dictionary<string, string[]> { ["errors"] = [code] });
 }

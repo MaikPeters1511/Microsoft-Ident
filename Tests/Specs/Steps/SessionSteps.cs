@@ -151,7 +151,7 @@ public sealed class SessionSteps : IDisposable
     [Then("ist die Rückmeldung gleich")]
     public async Task ThenSameFeedback() => await Assert.That(_first).IsEqualTo(_second);
 
-    [Then("nur das bestätigte Konto erhält einen Link")]
+    [Then("nur das vorhandene Konto erhält einen Link")]
     public async Task ThenOnlyKnownGetsLink()
     {
         await AccountFixture.LinkAsync(_address, ResetSubject, "reset-password");
@@ -195,6 +195,23 @@ public sealed class SessionSteps : IDisposable
 
     [Then("der Inhaber wird benachrichtigt")]
     public Task ThenNotified() => Mailbox.WaitForAsync(_address, "Dein Passwort wurde geändert");
+
+    [Given("ein unbestätigtes Konto, das eine fremde Person angelegt hat")]
+    public Task GivenStrangersAccount() => GivenUnconfirmed();
+
+    [When("der Inhaber der Adresse das Passwort zurücksetzt")]
+    public async Task WhenOwnerRecovers()
+    {
+        await CreateResetLinkAsync();
+        (await ResetAsync(NewPassword)).EnsureSuccessStatusCode();
+    }
+
+    [Then("ist das Konto bestätigt und nur sein neues Passwort gilt")]
+    public async Task ThenOwnerHasTheAccount()
+    {
+        await Assert.That((await SignInAsync(AccountFixture.Password)).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That((await SignInAsync(NewPassword)).StatusCode).IsEqualTo(HttpStatusCode.NoContent);
+    }
 
     [Given("ein bereits verwendeter Wiederherstellungslink")]
     public async Task GivenUsedLink()

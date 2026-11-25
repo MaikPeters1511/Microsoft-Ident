@@ -48,7 +48,7 @@ public sealed class CredentialService(UserManager<ApplicationUser> users, AppDbC
     {
         var invalidLink = new PasswordResetOutcome(PasswordResetStatus.InvalidLink, null, []);
         var user = await users.FindByIdAsync(accountId);
-        if (user is not { EmailConfirmed: true } || !UrlToken.TryDecode(token, out var decoded))
+        if (user is null || !UrlToken.TryDecode(token, out var decoded))
             return invalidLink;
 
         // Erst das Token prüfen: Ohne gültigen Link gibt es keine Auskunft über Passwortregeln.
@@ -61,6 +61,15 @@ public sealed class CredentialService(UserManager<ApplicationUser> users, AppDbC
 
         // Ändert den Security Stamp: Link verbraucht, bestehende Sitzungen enden.
         if (!(await users.ResetPasswordAsync(user, decoded, newPassword)).Succeeded) return invalidLink;
+
+        // Der Link belegt den Zugriff auf das Postfach und bestätigt damit die Adresse.
+        if (!user.EmailConfirmed)
+        {
+            user.EmailConfirmed = true;
+            var confirmed = await users.UpdateAsync(user);
+            if (!confirmed.Succeeded)
+                throw new InvalidOperationException("Adresse konnte nicht bestätigt werden.");
+        }
 
         await users.SetLockoutEndDateAsync(user, null);
         await users.ResetAccessFailedCountAsync(user);

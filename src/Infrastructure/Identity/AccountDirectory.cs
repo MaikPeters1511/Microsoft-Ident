@@ -14,6 +14,15 @@ public sealed class AccountDirectory(UserManager<ApplicationUser> users) : IAcco
     public async Task<AccountRef?> FindByEmailAsync(EmailAddress email) =>
         await users.FindByEmailAsync(email.Value) is { } user ? ToRef(user) : null;
 
+    public async Task<AccountRef?> FindByIdAsync(string accountId) =>
+        await users.FindByIdAsync(accountId) is { } user ? ToRef(user) : null;
+
+    public async Task<bool> VerifyConfirmationTokenAsync(AccountRef account, string token) =>
+        await users.FindByIdAsync(account.Id) is { } user
+        && UrlToken.TryDecode(token, out var decoded)
+        && await users.VerifyUserTokenAsync(user, ConfirmationTokenProvider.Name,
+            UserManager<ApplicationUser>.ConfirmEmailTokenPurpose, decoded);
+
     public async Task<AccountRef?> TryCreateAsync(NewAccount account)
     {
         var user = new ApplicationUser

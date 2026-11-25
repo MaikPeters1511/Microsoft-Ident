@@ -98,10 +98,25 @@ public sealed partial class RegistrationSteps : IDisposable
         _link = (_link.AccountId, _link.Token[..^6] + "AAAAAA");
     }
 
-    [When("der Inhaber den Link öffnet")]
+    [When("der Inhaber den Link öffnet und sein Passwort eingibt")]
     [When("der Link geöffnet wird")]
-    public async Task WhenOpensLink() =>
-        _response = await _api.PostAsync("/api/auth/confirm-email", new { accountId = _link.AccountId, token = _link.Token });
+    public Task WhenOpensLink() => ConfirmAsync(Password);
+
+    private async Task ConfirmAsync(string password) => _response = await _api.PostAsync(
+        "/api/auth/confirm-email", new { accountId = _link.AccountId, token = _link.Token, password });
+
+    [Given("ein Konto, das eine fremde Person mit eigenem Passwort angelegt hat")]
+    public Task GivenAccountCreatedByStranger() => CreateUnconfirmedAccountAsync();
+
+    [When("der Inhaber der Adresse den Link mit einem anderen Passwort verwendet")]
+    public Task WhenOwnerUsesOtherPassword() => ConfirmAsync("nur-der-inhaber-kennt-das");
+
+    [Then("die fremde Person kann sich nicht anmelden")]
+    public async Task ThenStrangerCannotSignIn()
+    {
+        var response = await _api.PostAsync("/api/auth/login", new { email = _address, password = Password });
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Forbidden); // weiterhin unbestätigt
+    }
 
     [Then("ist das Konto bestätigt")]
     public async Task ThenConfirmed()

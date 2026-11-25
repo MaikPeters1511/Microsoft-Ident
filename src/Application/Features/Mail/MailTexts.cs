@@ -5,13 +5,13 @@ public static class MailTexts
     public static (string Subject, string Body) Render(AccountMail mail) => (mail.Kind, mail.LanguageCode) switch
     {
         (AccountMailKind.Confirmation, "en") => ("Confirm your account",
-            $"Please confirm your account. The link is valid for 24 hours:\n\n{mail.Link}\n"),
+            $"Please confirm your account. You need the password you chose when signing up. The link is valid for 24 hours:\n\n{mail.Link}\n\nIf you did not sign up, ignore this message, or take over the address with \"Forgot your password?\".\n"),
         (AccountMailKind.Confirmation, _) => ("Bitte bestätige dein Konto",
-            $"Bitte bestätige dein Konto. Der Link ist 24 Stunden gültig:\n\n{mail.Link}\n"),
+            $"Bitte bestätige dein Konto. Dafür brauchst du das Passwort deiner Registrierung. Der Link ist 24 Stunden gültig:\n\n{mail.Link}\n\nHast du dich nicht registriert, ignoriere diese Nachricht oder übernimm die Adresse über „Passwort vergessen“.\n"),
         (AccountMailKind.AlreadyRegistered, "en") => ("Sign-up attempt with your address",
-            "Someone tried to sign up with your address. You already have an account. Nothing was changed."),
+            "Someone tried to sign up with your address. An account already exists, and nothing was changed. If you did not create it, use \"Forgot your password?\"."),
         (AccountMailKind.AlreadyRegistered, _) => ("Registrierungsversuch mit deiner Adresse",
-            "Jemand hat versucht, sich mit deiner Adresse zu registrieren. Du hast bereits ein Konto. Es wurde nichts geändert."),
+            "Jemand hat versucht, sich mit deiner Adresse zu registrieren. Es gibt bereits ein Konto, geändert wurde nichts. Hast du es nicht selbst angelegt, nutze „Passwort vergessen“."),
         (AccountMailKind.LockedOut, "en") => ("Your account is temporarily locked",
             "After several failed attempts, password sign-in is locked for 15 minutes. If this was not you, reset your password."),
         (AccountMailKind.LockedOut, _) => ("Dein Konto ist vorübergehend gesperrt",

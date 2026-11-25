@@ -12,7 +12,7 @@ public static class RequestPasswordResetHandler
         ICredentialService credentials, IMailOutbox outbox, PublicUrl url)
     {
         if (!EmailAddress.TryCreate(command.Email, out var email)
-            || await accounts.FindByEmailAsync(email) is not { Confirmed: true } account)
+            || await accounts.FindByEmailAsync(email) is not { } account)
             return;
         var token = await credentials.CreatePasswordResetTokenAsync(account);
         var link = new Uri(url.Value,

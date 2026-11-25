@@ -55,6 +55,8 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
         if (newPassword.Length < 12)
             return Task.FromResult(new PasswordResetOutcome(PasswordResetStatus.InvalidPassword, null, ["password.tooShort"]));
         _passwords[accountId] = newPassword;
+        account = account with { Confirmed = true };
+        _accounts[accountId] = account;
         _locked.Remove(accountId);
         return Task.FromResult(new PasswordResetOutcome(PasswordResetStatus.Succeeded, account, []));
     }
@@ -82,7 +84,16 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
 
     public Task<string> CreateConfirmationTokenAsync(AccountRef account) => Task.FromResult("tok");
 
-    public Task<bool> ConfirmAsync(string accountId, string token) => Task.FromResult(token == "tok");
+    public Task<AccountRef?> FindByIdAsync(string accountId) => Task.FromResult(_accounts.GetValueOrDefault(accountId));
+
+    public Task<bool> VerifyConfirmationTokenAsync(AccountRef account, string token) => Task.FromResult(token == "tok");
+
+    public Task<bool> ConfirmAsync(string accountId, string token)
+    {
+        if (token != "tok") return Task.FromResult(false);
+        MarkConfirmed(accountId);
+        return Task.FromResult(true);
+    }
 
     public void SpendPasswordHashTime(string password) => HashSpent++;
 }

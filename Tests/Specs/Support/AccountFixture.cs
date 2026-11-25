@@ -21,7 +21,7 @@ public static partial class AccountFixture
     {
         await CreateUnconfirmedAsync(api, address);
         var (accountId, token) = await LinkAsync(address, ConfirmationSubject, "confirm-email");
-        var response = await api.PostAsync("/api/auth/confirm-email", new { accountId, token });
+        var response = await api.PostAsync("/api/auth/confirm-email", new { accountId, token, password = Password });
         response.EnsureSuccessStatusCode();
     }
 

@@ -16,6 +16,11 @@ public interface IAccountDirectory
     /// <summary>null, wenn die Adresse inzwischen vergeben ist.</summary>
     Task<AccountRef?> TryCreateAsync(NewAccount account);
 
+    Task<AccountRef?> FindByIdAsync(string accountId);
+
+    /// <summary>Prüft den Bestätigungslink, ohne ihn zu verbrauchen.</summary>
+    Task<bool> VerifyConfirmationTokenAsync(AccountRef account, string token);
+
     /// <summary>URL-sicheres Token.</summary>
     Task<string> CreateConfirmationTokenAsync(AccountRef account);
 
