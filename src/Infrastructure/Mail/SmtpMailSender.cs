@@ -1,0 +1,31 @@
+using App.Application.Abstractions;
+using MailKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using MimeKit;
+
+namespace App.Infrastructure.Mail;
+
+public sealed class SmtpMailSender(IConfiguration configuration, IHostEnvironment environment) : IMailSender
+{
+    public async Task SendAsync(string to, string subject, string body, CancellationToken ct)
+    {
+        var endpoint = new Uri(configuration["Smtp:Endpoint"]
+            ?? throw new InvalidOperationException("Smtp:Endpoint ist nicht konfiguriert."));
+
+        using var message = new MimeMessage();
+        message.From.Add(MailboxAddress.Parse(configuration["Smtp:From"] ?? "no-reply@app.test"));
+        message.To.Add(MailboxAddress.Parse(to));
+        message.Subject = subject;
+        message.Body = new TextPart("plain") { Text = body };
+
+        using var client = new SmtpClient();
+        // Unverschlüsselt nur lokal gegen Mailpit.
+        var security = environment.IsDevelopment() ? SecureSocketOptions.None : SecureSocketOptions.StartTls;
+        await client.ConnectAsync(endpoint.Host, endpoint.Port, security, ct);
+        await client.SendAsync(new SendRequest(message), ct);
+        await client.DisconnectAsync(true, ct);
+    }
+}

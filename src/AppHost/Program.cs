@@ -1,6 +1,9 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder.AddPostgres("postgres");
+// Tests starten ohne Volume und damit mit leerer Datenbank.
+if (!string.Equals(builder.Configuration["Persistence:UseVolume"], "false", StringComparison.OrdinalIgnoreCase))
+    postgres.WithDataVolume("app-postgres-data");
 var database = postgres.AddDatabase("appdb");
 
 var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34.0")
@@ -12,7 +15,11 @@ var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithReference(database).WaitFor(database)
     .WaitFor(mailpit)
     .WithEnvironment("Smtp__Endpoint", mailpit.GetEndpoint("smtp"))
+    .WithEnvironment("App__PublicUrl", "https://localhost:4200")
     .WithHttpHealthCheck("/health", endpointName: "https");
+
+if (builder.Configuration["RateLimit:PermitLimit"] is { } permitLimit)
+    api.WithEnvironment("RateLimit__PermitLimit", permitLimit);
 
 // Eine Origin: Der Dev-Server leitet /api an die API weiter. Fester Port wegen WebAuthn.
 builder.AddJavaScriptApp("web", "../web", "start")

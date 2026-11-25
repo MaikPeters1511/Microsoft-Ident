@@ -11,6 +11,7 @@
     <Project Path="Tests/Api.Tests/Api.Tests.csproj" />
     <Project Path="Tests/Domain.Tests/Domain.Tests.csproj" />
     <Project Path="Tests/Application.Tests/Application.Tests.csproj" />
+    <Project Path="Tests/Infrastructure.Tests/Infrastructure.Tests.csproj" />
     <Project Path="Tests/Specs/Specs.csproj" />
   </Folder>
 </Solution>
