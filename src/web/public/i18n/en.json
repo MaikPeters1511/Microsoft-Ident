@@ -8,5 +8,33 @@
     "themeSystem": "System",
     "themeLight": "Light",
     "themeDark": "Dark"
+  },
+  "register": {
+    "title": "Create account",
+    "email": "Email address",
+    "password": "Password",
+    "passwordHint": "At least 12 characters. There are no other rules.",
+    "submit": "Sign up",
+    "checkMailTitle": "Almost done",
+    "checkMail": "Check your inbox. We sent you a message with the next steps.",
+    "resend": "Resend confirmation",
+    "resent": "If an unconfirmed account exists, the message has been sent again."
+  },
+  "confirm": {
+    "title": "Confirm email",
+    "checking": "Checking the link …",
+    "success": "Your account is confirmed.",
+    "failed": "The link is invalid or has expired. You can request a new message."
+  },
+  "errors": {
+    "email": {
+      "invalid": "Enter a valid email address."
+    },
+    "password": {
+      "tooShort": "The password needs at least 12 characters.",
+      "invalid": "This password is not allowed."
+    },
+    "tooManyRequests": "Too many requests. Wait a minute and try again.",
+    "unexpected": "Something went wrong. Try again."
   }
 }

@@ -1,0 +1,46 @@
+<ng-container *transloco="let t">
+  <h1 #heading tabindex="-1">{{ sentTo() ? t('register.checkMailTitle') : t('register.title') }}</h1>
+
+  @if (errors().length) {
+    <div class="alert theme-danger" role="alert">
+      @for (key of errors(); track key) {
+        <p class="mb-0">{{ t(key) }}</p>
+      }
+    </div>
+  }
+
+  @if (sentTo(); as email) {
+    <div role="status">
+      <p>{{ t('register.checkMail') }}</p>
+      @if (resent()) {
+        <p>{{ t('register.resent') }}</p>
+      }
+    </div>
+    <button type="button" class="btn-outline theme-primary" data-test="resend" [disabled]="busy()" (click)="resend(email)">
+      {{ t('register.resend') }}
+    </button>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="email">{{ t('register.email') }}</label>
+        <input #emailInput id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+          [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="invalid('email') ? 'email-error' : null" />
+        @if (invalid('email')) {
+          <p id="email-error" class="fg-danger">{{ t('errors.email.invalid') }}</p>
+        }
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="password">{{ t('register.password') }}</label>
+        <input #passwordInput id="password" type="password" class="form-control" formControlName="password"
+          autocomplete="new-password" [attr.aria-invalid]="invalid('password')"
+          [attr.aria-describedby]="invalid('password') ? 'password-error' : 'password-hint'" />
+        @if (invalid('password')) {
+          <p id="password-error" class="fg-danger">{{ t('errors.password.tooShort') }}</p>
+        } @else {
+          <p id="password-hint" class="form-text">{{ t('register.passwordHint') }}</p>
+        }
+      </div>
+      <button type="submit" class="btn-solid theme-primary" [disabled]="busy()">{{ t('register.submit') }}</button>
+    </form>
+  }
+</ng-container>

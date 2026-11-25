@@ -8,5 +8,33 @@
     "themeSystem": "System",
     "themeLight": "Hell",
     "themeDark": "Dunkel"
+  },
+  "register": {
+    "title": "Konto erstellen",
+    "email": "E-Mail-Adresse",
+    "password": "Passwort",
+    "passwordHint": "Mindestens 12 Zeichen. Weitere Vorgaben gibt es nicht.",
+    "submit": "Registrieren",
+    "checkMailTitle": "Fast geschafft",
+    "checkMail": "Prüfe dein Postfach. Wir haben dir eine Nachricht mit den nächsten Schritten geschickt.",
+    "resend": "Bestätigung erneut senden",
+    "resent": "Falls ein unbestätigtes Konto besteht, wurde die Nachricht erneut gesendet."
+  },
+  "confirm": {
+    "title": "E-Mail bestätigen",
+    "checking": "Der Link wird geprüft …",
+    "success": "Dein Konto ist bestätigt.",
+    "failed": "Der Link ist ungültig oder abgelaufen. Du kannst eine neue Nachricht anfordern."
+  },
+  "errors": {
+    "email": {
+      "invalid": "Gib eine gültige E-Mail-Adresse ein."
+    },
+    "password": {
+      "tooShort": "Das Passwort braucht mindestens 12 Zeichen.",
+      "invalid": "Dieses Passwort ist nicht zulässig."
+    },
+    "tooManyRequests": "Zu viele Anfragen. Warte eine Minute und versuche es erneut.",
+    "unexpected": "Etwas ist schiefgelaufen. Versuche es erneut."
   }
 }

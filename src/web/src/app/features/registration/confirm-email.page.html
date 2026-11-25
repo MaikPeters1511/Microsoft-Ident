@@ -1,0 +1,38 @@
+<ng-container *transloco="let t">
+  <h1>{{ t('confirm.title') }}</h1>
+
+  <div role="status">
+    @if (state() === 'checking') {
+      <p>{{ t('confirm.checking') }}</p>
+    }
+    @if (state() === 'confirmed') {
+      <p>{{ t('confirm.success') }}</p>
+    }
+    @if (resent()) {
+      <p>{{ t('register.resent') }}</p>
+    }
+  </div>
+
+  @if (state() === 'failed') {
+    <div class="alert theme-danger" role="alert">
+      @if (errors().length) {
+        @for (key of errors(); track key) {
+          <p class="mb-0">{{ t(key) }}</p>
+        }
+      } @else {
+        <p class="mb-0">{{ t('confirm.failed') }}</p>
+      }
+    </div>
+    <form [formGroup]="form" (ngSubmit)="resend()" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="email">{{ t('register.email') }}</label>
+        <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+          [attr.aria-invalid]="invalid()" [attr.aria-describedby]="invalid() ? 'email-error' : null" />
+        @if (invalid()) {
+          <p id="email-error" class="fg-danger">{{ t('errors.email.invalid') }}</p>
+        }
+      </div>
+      <button type="submit" class="btn-solid theme-primary" [disabled]="busy()">{{ t('register.resend') }}</button>
+    </form>
+  }
+</ng-container>
