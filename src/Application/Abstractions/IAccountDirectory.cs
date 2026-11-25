@@ -1,0 +1,26 @@
+using App.Domain.Accounts;
+
+namespace App.Application.Abstractions;
+
+public record NewAccount(EmailAddress Email, string Password, Language Language, Theme Theme);
+
+public record AccountRef(string Id, string Email, Language Language, bool Confirmed);
+
+public interface IAccountDirectory
+{
+    /// <summary>Liefert Fehlercodes; leer bedeutet gültig.</summary>
+    Task<IReadOnlyList<string>> ValidatePasswordAsync(string password);
+
+    Task<AccountRef?> FindByEmailAsync(EmailAddress email);
+
+    /// <summary>null, wenn die Adresse inzwischen vergeben ist.</summary>
+    Task<AccountRef?> TryCreateAsync(NewAccount account);
+
+    /// <summary>URL-sicheres Token.</summary>
+    Task<string> CreateConfirmationTokenAsync(AccountRef account);
+
+    Task<bool> ConfirmAsync(string accountId, string token);
+
+    /// <summary>Gleicht die Antwortzeit an den Fall "neues Konto" an.</summary>
+    void SpendPasswordHashTime(string password);
+}
