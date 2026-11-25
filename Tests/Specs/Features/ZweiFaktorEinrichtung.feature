@@ -37,6 +37,12 @@ Feature: 2FA einrichten und deaktivieren
 
   Scenario: Eigene Sitzung bleibt, wenn das Deaktivieren mit einer Sicherheitsprüfung zusammenfällt
     Given ein angemeldeter Inhaber mit 2FA
-    And seit der Anmeldung wurde die Sitzung erneut geprüft
+    And die Sicherheitsprüfung wird erst in der ändernden Anfrage fällig
     When er 2FA deaktiviert
+    Then bleibt die aktuelle Sitzung auch nach der nächsten Prüfung
+
+  Scenario: Eigene Sitzung bleibt, wenn das Aktivieren mit einer Sicherheitsprüfung zusammenfällt
+    Given ein angemeldeter Inhaber ohne 2FA
+    And die Sicherheitsprüfung wird erst in der ändernden Anfrage fällig
+    When er die App einrichtet und einen gültigen Code eingibt
     Then bleibt die aktuelle Sitzung auch nach der nächsten Prüfung

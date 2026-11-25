@@ -17,10 +17,25 @@ public sealed class ApiClient : IDisposable
 
     public Task<HttpResponseMessage> PutAsync(string path, object body) => SendAsync(HttpMethod.Put, path, body);
 
+    public Task<HttpResponseMessage> DeleteAsync(string path) => SendAsync(HttpMethod.Delete, path, new { });
+
+    /// <summary>Zum Nachstellen eines mitgeschnittenen Zustands.</summary>
+    public string CookieValue(string name) => _cookies.GetCookies(Origin)[name]!.Value;
+
+    public void SetCookie(string name, string value) =>
+        _cookies.Add(new Cookie(name, value, "/", Origin.Host) { Secure = true });
+
+    /// <summary>
+    /// Verzögert zwischen Token-Abruf und Änderung. Sonst übernimmt der Abruf die fällige Prüfung des
+    /// Security Stamps, und sie fällt nie in die ändernde Anfrage selbst.
+    /// </summary>
+    public TimeSpan PauseAfterToken { get; set; }
+
     private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object body)
     {
         await AppUnderTest.GetAsync();
         (await _http.GetAsync("/api/auth/antiforgery")).EnsureSuccessStatusCode();
+        await Task.Delay(PauseAfterToken);
         using var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(body) };
         request.Headers.Add("X-XSRF-TOKEN", _cookies.GetCookies(Origin)["XSRF-TOKEN"]!.Value);
         return await _http.SendAsync(request);

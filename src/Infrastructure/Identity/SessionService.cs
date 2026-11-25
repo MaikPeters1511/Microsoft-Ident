@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Identity;
 namespace App.Infrastructure.Identity;
 
 public sealed class SessionService(SignInManager<ApplicationUser> signIn, UserManager<ApplicationUser> users,
-    IHttpContextAccessor accessor, TimeProvider time) : ISessionService
+    IHttpContextAccessor accessor, TimeProvider time, AppDbContext database) : ISessionService
 {
     // Eigenschaften statt Claims: Claims gehen bei der Prüfung des Security Stamps verloren.
     private const string MethodKey = "app.method";
@@ -27,8 +27,14 @@ public sealed class SessionService(SignInManager<ApplicationUser> signIn, UserMa
         await signIn.SignInWithClaimsAsync(await RequireAsync(accountId), properties, []);
     }
 
-    public async Task RefreshAsync(string accountId) =>
-        await signIn.RefreshSignInAsync(await RequireAsync(accountId));
+    public async Task RefreshAsync(string accountId)
+    {
+        var user = await RequireAsync(accountId);
+        // Hat diese Anfrage selbst den Security Stamp geprüft, ist das Konto hier bereits geladen,
+        // und zwar mit dem Stand vor der Änderung. Ohne Neuladen entstünde ein sofort ungültiges Cookie.
+        await database.Entry(user).ReloadAsync();
+        await signIn.RefreshSignInAsync(user);
+    }
 
     public async Task<SessionInfo?> CurrentAsync()
     {

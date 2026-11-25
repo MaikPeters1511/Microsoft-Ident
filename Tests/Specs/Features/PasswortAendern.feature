@@ -16,6 +16,6 @@ Feature: Passwort ändern
   # Die ändernde Anfrage prüft hier selbst den Security Stamp.
   Scenario: Eigene Sitzung bleibt, wenn die Änderung mit einer Sicherheitsprüfung zusammenfällt
     Given ein angemeldeter Inhaber ohne 2FA
-    And seit der Anmeldung wurde die Sitzung erneut geprüft
+    And die Sicherheitsprüfung wird erst in der ändernden Anfrage fällig
     When er mit richtigem aktuellem ein gültiges neues Passwort setzt
     Then bleibt die aktuelle Sitzung auch nach der nächsten Prüfung

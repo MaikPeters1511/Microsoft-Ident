@@ -358,9 +358,13 @@ public sealed class AccountSteps : IDisposable
         await AssertSessionAsync(_api, true);
     }
 
+    [Given("die Sicherheitsprüfung wird erst in der ändernden Anfrage fällig")]
+    public void GivenRevalidationInsideTheChange() => _api.PauseAfterToken = TimeSpan.FromSeconds(3);
+
     [Then("bleibt die aktuelle Sitzung auch nach der nächsten Prüfung")]
     public async Task ThenOwnSessionSurvives()
     {
+        _api.PauseAfterToken = TimeSpan.Zero;
         await Task.Delay(TimeSpan.FromSeconds(4));
         await AssertSessionAsync(_api, true);
     }
