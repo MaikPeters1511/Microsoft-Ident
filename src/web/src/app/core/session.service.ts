@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import { AuthApi } from './auth-api';
 import type { AppLanguage, AppTheme } from './preferences.service';
@@ -9,6 +9,7 @@ export interface Session {
   displayName: string | null;
   language: AppLanguage;
   theme: AppTheme;
+  roles?: string[];
 }
 
 /** undefined: noch unbekannt, null: nicht angemeldet. */
@@ -22,6 +23,8 @@ export class SessionService {
   private readonly api = inject(AuthApi);
   private readonly _session = signal<SessionState>(undefined);
   readonly session = this._session.asReadonly();
+  /** Nur für die Anzeige; geschützt wird auf dem Server. */
+  readonly isAdministrator = computed(() => this._session()?.roles?.includes('Administrator') ?? false);
 
   load(): Observable<Session | null> {
     return this.http.get<Session>('/api/auth/me').pipe(

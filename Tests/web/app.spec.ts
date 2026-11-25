@@ -54,4 +54,9 @@ describe('App', () => {
     const { after } = await renderWith(200, { email: 'a@example.test' });
     expect(after).toEqual(['App', 'Profil', 'Abmelden']);
   });
+
+  it('zeigt den Admin-Menüpunkt nur Administratoren', async () => {
+    const { after } = await renderWith(200, { email: 'a@example.test', roles: ['User', 'Administrator'] });
+    expect(after).toEqual(['App', 'Profil', 'Administration', 'Abmelden']);
+  });
 });

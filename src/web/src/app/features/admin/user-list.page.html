@@ -1,0 +1,64 @@
+<ng-container *transloco="let t">
+  <h1>{{ t('admin.title') }}</h1>
+
+  <form class="d-flex flex-wrap gap-2 align-items-end mb-3" [formGroup]="form" (ngSubmit)="submit()" role="search"
+    novalidate>
+    <div>
+      <label class="form-label" for="search">{{ t('admin.search') }}</label>
+      <input id="search" type="search" class="form-control" formControlName="search" maxlength="254" />
+    </div>
+    <button type="submit" class="btn-solid theme-primary" [disabled]="busy()">{{ t('admin.searchSubmit') }}</button>
+  </form>
+
+  <app-admin-notices [failure]="failure()" />
+
+  <p role="status">
+    @if (result(); as current) {
+      {{ current.total ? t('admin.found', { total: current.total }) : t('admin.none') }}
+    }
+  </p>
+
+  @if (result(); as current) {
+    @if (current.items.length) {
+      <div class="table-responsive">
+        <table class="table">
+          <caption class="visually-hidden">{{ t('admin.caption') }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ t('admin.email') }}</th>
+              <th scope="col">{{ t('admin.displayName') }}</th>
+              <th scope="col">{{ t('admin.roles') }}</th>
+              <th scope="col">{{ t('admin.state') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (account of current.items; track account.id) {
+              <tr>
+                <th scope="row"><a [routerLink]="['/admin/users', account.id]">{{ account.email }}</a></th>
+                <td>{{ account.displayName }}</td>
+                <td>
+                  @for (role of account.roles; track role) {
+                    <span>{{ t('roles.' + role) }}{{ $last ? '' : ', ' }}</span>
+                  }
+                </td>
+                <td>
+                  {{ account.blocked ? t('admin.blocked') : account.confirmed ? t('admin.active') : t('admin.unconfirmed') }}
+                  @if (account.twoFactorEnabled) {
+                    · {{ t('admin.twoFactor') }}
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <nav class="d-flex gap-2 align-items-center" [attr.aria-label]="t('admin.pagination')">
+      <button type="button" class="btn-outline theme-primary" data-test="previous"
+        [disabled]="busy() || current.page <= 1" (click)="load(current.page - 1)">{{ t('admin.previous') }}</button>
+      <span>{{ t('admin.pageOf', { page: current.page, pages: pages() }) }}</span>
+      <button type="button" class="btn-outline theme-primary" data-test="next"
+        [disabled]="busy() || current.page >= pages()" (click)="load(current.page + 1)">{{ t('admin.next') }}</button>
+    </nav>
+  }
+</ng-container>

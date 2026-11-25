@@ -10,7 +10,8 @@
     "themeDark": "Dunkel",
     "login": "Anmelden",
     "profile": "Profil",
-    "logout": "Abmelden"
+    "logout": "Abmelden",
+    "admin": "Administration"
   },
   "register": {
     "title": "Konto erstellen",
@@ -76,7 +77,8 @@
     "passwordTitle": "Passwort",
     "currentPassword": "Aktuelles Passwort",
     "changePassword": "Passwort ändern",
-    "passwordChanged": "Dein Passwort ist geändert. Andere Sitzungen werden beendet."
+    "passwordChanged": "Dein Passwort ist geändert. Andere Sitzungen werden beendet.",
+    "roles": "Rollen:"
   },
   "forgot": {
     "title": "Passwort vergessen",
@@ -141,5 +143,37 @@
     "deleteNamed": "{{name}} löschen",
     "deleteTitle": "Passkey löschen?",
     "deleteWarning": "Mit diesem Passkey kannst du dich dann nicht mehr anmelden. Die Anmeldung mit Passwort bleibt möglich. Entferne ihn gegebenenfalls auch im Passwortmanager deines Geräts."
+  },
+  "roles": {
+    "User": "Benutzer",
+    "Administrator": "Administrator"
+  },
+  "admin": {
+    "title": "Benutzerverwaltung",
+    "search": "Suche nach E-Mail oder Anzeigename",
+    "searchSubmit": "Suchen",
+    "found": "Gefundene Konten: {{total}}",
+    "none": "Keine Konten gefunden.",
+    "caption": "Konten",
+    "email": "E-Mail-Adresse",
+    "displayName": "Anzeigename",
+    "roles": "Rollen",
+    "state": "Status",
+    "active": "Aktiv",
+    "unconfirmed": "Unbestätigt",
+    "blocked": "Gesperrt",
+    "twoFactor": "2FA",
+    "pagination": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {{page}} von {{pages}}",
+    "errors": {
+      "strongRequired": "Für die Administration brauchst du eine starke Anmeldung. Richte 2FA oder einen Passkey ein und melde dich damit neu an.",
+      "forbidden": "Du hast keinen Zugriff auf diese Funktion.",
+      "notFound": "Dieses Konto gibt es nicht.",
+      "self": "Diese Aktion kannst du nicht auf dein eigenes Konto anwenden.",
+      "unconfirmed": "Das Konto ist noch nicht bestätigt.",
+      "notApplicable": "Diese Aktion passt nicht zum aktuellen Zustand des Kontos."
+    }
   }
 }

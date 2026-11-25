@@ -6,7 +6,7 @@ import { ProfilePage } from '../../src/web/src/app/features/profile/profile.page
 import { QrCodeComponent } from '../../src/web/src/app/features/profile/qr-code.component';
 import { expectPost, render, setup, submit, type } from './testing';
 
-const me = { email: 'a@example.test', displayName: 'Alt', language: 'de', theme: 'system' };
+const me = { email: 'a@example.test', displayName: 'Alt', language: 'de', theme: 'system', roles: ['User', 'Administrator'] };
 
 describe('Profilseite', () => {
   beforeEach(() => {
@@ -47,6 +47,7 @@ describe('Profilseite', () => {
     expect(element.querySelectorAll('h1').length).toBe(1);
     expect(element.querySelectorAll('h2').length).toBe(4);
     expect(element.textContent).toContain('a@example.test');
+    expect(element.querySelector('[data-test="roles"]')?.textContent).toContain('Benutzer, Administrator');
     expect(element.querySelector<HTMLInputElement>('#displayName')!.value).toBe('Alt');
   });
 

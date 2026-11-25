@@ -11,6 +11,9 @@
           <a class="nav-link" routerLink="/register">{{ t('shell.register') }}</a>
         } @else if (sessions.session()) {
           <a class="nav-link" routerLink="/profile">{{ sessions.session()?.displayName || t('shell.profile') }}</a>
+          @if (sessions.isAdministrator()) {
+            <a class="nav-link" routerLink="/admin/users">{{ t('shell.admin') }}</a>
+          }
           <button type="button" class="btn-link" (click)="signOut()">{{ t('shell.logout') }}</button>
         }
         <div class="d-flex gap-2 ms-auto">

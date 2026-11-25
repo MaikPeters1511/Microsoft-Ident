@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SessionService } from '../../core/session.service';
@@ -22,11 +22,12 @@ import { SessionService } from '../../core/session.service';
 export class ReauthenticationNotice {
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
+  readonly returnUrl = input('/profile');
   protected readonly failed = signal(false);
 
   protected signInAgain(): void {
     this.sessions.signOut().subscribe({
-      next: () => void this.router.navigate(['/login'], { queryParams: { returnUrl: '/profile' } }),
+      next: () => void this.router.navigate(['/login'], { queryParams: { returnUrl: this.returnUrl() } }),
       error: () => this.failed.set(true),
     });
   }

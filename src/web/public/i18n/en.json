@@ -10,7 +10,8 @@
     "themeDark": "Dark",
     "login": "Sign in",
     "profile": "Profile",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "admin": "Administration"
   },
   "register": {
     "title": "Create account",
@@ -76,7 +77,8 @@
     "passwordTitle": "Password",
     "currentPassword": "Current password",
     "changePassword": "Change password",
-    "passwordChanged": "Your password has been changed. Other sessions will end."
+    "passwordChanged": "Your password has been changed. Other sessions will end.",
+    "roles": "Roles:"
   },
   "forgot": {
     "title": "Forgot password",
@@ -141,5 +143,37 @@
     "deleteNamed": "Delete {{name}}",
     "deleteTitle": "Delete passkey?",
     "deleteWarning": "You can no longer sign in with this passkey. Password sign-in keeps working. Also remove it from your device's password manager if needed."
+  },
+  "roles": {
+    "User": "User",
+    "Administrator": "Administrator"
+  },
+  "admin": {
+    "title": "User administration",
+    "search": "Search by email or display name",
+    "searchSubmit": "Search",
+    "found": "Accounts found: {{total}}",
+    "none": "No accounts found.",
+    "caption": "Accounts",
+    "email": "Email address",
+    "displayName": "Display name",
+    "roles": "Roles",
+    "state": "State",
+    "active": "Active",
+    "unconfirmed": "Unconfirmed",
+    "blocked": "Blocked",
+    "twoFactor": "2FA",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "errors": {
+      "strongRequired": "The administration requires a strong sign-in. Set up 2FA or a passkey and sign in with it again.",
+      "forbidden": "You do not have access to this function.",
+      "notFound": "This account does not exist.",
+      "self": "You cannot apply this action to your own account.",
+      "unconfirmed": "The account is not confirmed yet.",
+      "notApplicable": "This action does not match the current state of the account."
+    }
   }
 }

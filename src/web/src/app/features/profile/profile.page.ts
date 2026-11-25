@@ -15,6 +15,12 @@ import { TwoFactorSection } from './two-factor.section';
       <h1>{{ t('profile.title') }}</h1>
       @if (sessions.session(); as session) {
         <p>{{ t('profile.signedInAs') }} <strong>{{ session.email }}</strong></p>
+        <p data-test="roles">
+          {{ t('profile.roles') }}
+          @for (role of session.roles ?? []; track role) {
+            <span>{{ t('roles.' + role) }}{{ $last ? '' : ', ' }}</span>
+          }
+        </p>
         <app-display-name-section />
         <app-password-section />
         <app-passkeys-section />

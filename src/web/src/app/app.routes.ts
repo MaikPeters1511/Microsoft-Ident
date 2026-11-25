@@ -20,6 +20,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
   },
   {
+    path: 'admin/users',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/admin/user-list.page').then((m) => m.UserListPage),
+  },
+  {
     path: 'register',
     loadComponent: () => import('./features/registration/register.page').then((m) => m.RegisterPage),
   },
