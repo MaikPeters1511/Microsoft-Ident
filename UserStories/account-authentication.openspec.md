@@ -32,13 +32,17 @@
 ### ADDED Requirements
 
 #### Requirement: Registrierung
-Das System SHALL das Anlegen eines Kontos mit E-Mail-Adresse und Passwort ermöglichen. Das Passwort MUST mindestens 12 Zeichen lang sein; Zusammensetzungsregeln gibt es nicht. Die Antwort MUST NOT verraten, ob zu einer Adresse bereits ein Konto existiert.
+Das System SHALL das Anlegen eines Kontos mit E-Mail-Adresse und Passwort ermöglichen. Das Passwort MUST mindestens 12 Zeichen lang sein; Zusammensetzungsregeln gibt es nicht. Die Antwort MUST NOT verraten, ob zu einer Adresse bereits ein Konto existiert. Jede syntaktisch gültige Adresse MUST registrierbar sein, auch mit Sonderzeichen.
 
 ##### Scenario: Neues Konto registrieren
 - **GIVEN** zur Adresse existiert kein Konto
 - **WHEN** ein Besucher sich mit gültiger Adresse und gültigem Passwort registriert
 - **THEN** entsteht ein unbestätigtes Konto
 - **AND** eine Bestätigungsnachricht wird an die Adresse gesendet
+
+##### Scenario: Adresse mit Sonderzeichen
+- **WHEN** ein Besucher sich mit einer gültigen Adresse mit Apostroph oder Umlaut registriert
+- **THEN** wird die Registrierung angenommen und eine Bestätigungsnachricht gesendet
 
 ##### Scenario: Adresse ist bereits registriert
 - **GIVEN** zur Adresse existiert ein Konto
@@ -57,12 +61,17 @@ Das System SHALL das Anlegen eines Kontos mit E-Mail-Adresse und Passwort ermög
 - **THEN** wird die Registrierung abgelehnt und es entsteht kein Konto
 
 #### Requirement: E-Mail-Bestätigung
-Das System SHALL die Anmeldung erst für bestätigte Konten zulassen. Ein Bestätigungslink MUST nach 24 Stunden ungültig sein. Eine neue Bestätigungsnachricht MUST anforderbar sein.
+Das System SHALL die Anmeldung erst für bestätigte Konten zulassen. Die Bestätigung MUST sowohl den Link als auch das bei der Registrierung gewählte Passwort verlangen und MUST NOT allein durch das Öffnen des Links erfolgen. Fehlversuche MUST zur automatischen Sperre zählen. Ein Bestätigungslink MUST nach 24 Stunden ungültig sein. Eine neue Bestätigungsnachricht MUST anforderbar sein.
 
 ##### Scenario: Konto bestätigen
 - **GIVEN** ein unbestätigtes Konto mit gültigem Bestätigungslink
-- **WHEN** der Inhaber den Link öffnet
+- **WHEN** der Inhaber den Link öffnet und sein Passwort eingibt
 - **THEN** ist das Konto bestätigt
+
+##### Scenario: Link ohne richtiges Passwort
+- **GIVEN** ein Konto, das eine fremde Person mit eigenem Passwort angelegt hat
+- **WHEN** der Inhaber der Adresse den Link mit einem anderen Passwort verwendet
+- **THEN** bleibt das Konto unbestätigt
 
 ##### Scenario: Bestätigungslink ist abgelaufen oder verändert
 - **GIVEN** ein ungültiger Bestätigungslink
@@ -76,7 +85,7 @@ Das System SHALL die Anmeldung erst für bestätigte Konten zulassen. Ein Bestä
 - **AND** nur für ein unbestätigtes Konto wird eine Nachricht gesendet
 
 #### Requirement: Anmeldung mit Passwort
-Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, automatischer und administrativer Sperre unterscheiden.
+Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die Grenze MUST auch bei gleichzeitigen Anfragen gelten. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, automatischer und administrativer Sperre unterscheiden.
 
 ##### Scenario: Erfolgreiche Anmeldung
 - **GIVEN** ein bestätigtes Konto
@@ -100,6 +109,10 @@ Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermö
 - **WHEN** innerhalb von 15 Minuten das richtige Passwort eingegeben wird
 - **THEN** beginnt keine Sitzung
 - **AND** der Inhaber wird per Nachricht über die Sperre informiert
+
+##### Scenario: Gleichzeitige Fehlversuche
+- **WHEN** viele falsche Passwörter gleichzeitig für ein Konto eingehen
+- **THEN** werden höchstens 5 davon geprüft, bevor die Sperre greift
 
 #### Requirement: Sitzung und geschützte Bereiche
 Das System SHALL geschützte Inhalte nur in einer gültigen Sitzung bereitstellen. Eine Sitzung MUST nach 8 Stunden Inaktivität enden und durch Abmelden beendet werden können.
@@ -199,12 +212,12 @@ Das System SHALL Inhabern das Auflisten, Umbenennen und Löschen ausschließlich
 - **THEN** wird dies abgelehnt, ohne dessen Existenz zu bestätigen
 
 #### Requirement: Passwort-Wiederherstellung
-Das System SHALL das Zurücksetzen des Passworts über einen einmal verwendbaren, 1 Stunde gültigen Link ermöglichen. Ein erfolgreiches Zurücksetzen MUST bestehende Sitzungen innerhalb von 1 Minute beenden und eine automatische Sperre aufheben. Passkeys, 2FA und eine administrative Sperre bleiben unverändert.
+Das System SHALL das Zurücksetzen des Passworts über einen einmal verwendbaren, 1 Stunde gültigen Link ermöglichen. Ein erfolgreiches Zurücksetzen MUST bestehende Sitzungen innerhalb von 1 Minute beenden und eine automatische Sperre aufheben. Passkeys, 2FA und eine administrative Sperre bleiben unverändert. Die Wiederherstellung MUST auch für unbestätigte Konten möglich sein; ein erfolgreiches Zurücksetzen bestätigt die Adresse, weil es den Zugriff auf das Postfach belegt.
 
 ##### Scenario: Wiederherstellung anfordern
 - **WHEN** jemand für eine beliebige Adresse die Wiederherstellung anfordert
 - **THEN** ist die Rückmeldung immer gleich
-- **AND** nur für ein bestätigtes Konto wird ein Link gesendet
+- **AND** nur für ein vorhandenes Konto wird ein Link gesendet
 
 ##### Scenario: Passwort zurücksetzen
 - **GIVEN** ein gültiger Link
@@ -212,6 +225,11 @@ Das System SHALL das Zurücksetzen des Passworts über einen einmal verwendbaren
 - **THEN** gilt nur noch das neue Passwort
 - **AND** bestehende Sitzungen enden
 - **AND** der Inhaber wird benachrichtigt und aufgefordert, seine Passkeys zu prüfen
+
+##### Scenario: Vorab belegte Adresse zurückholen
+- **GIVEN** ein unbestätigtes Konto, das eine fremde Person angelegt hat
+- **WHEN** der Inhaber der Adresse das Passwort zurücksetzt
+- **THEN** ist das Konto bestätigt und nur sein neues Passwort gilt
 
 ##### Scenario: Link abgelaufen oder bereits verwendet
 - **WHEN** ein abgelaufener oder verwendeter Link benutzt wird
@@ -435,6 +453,9 @@ Entfällt.
 
 ### REMOVED Requirements
 Entfällt.
+
+## Änderungsprotokoll
+- **2026-11-25 (Security-Review):** *MODIFIED* „Registrierung“ (jede gültige Adresse), „E-Mail-Bestätigung“ (Link und Passwort; verhindert Übernahme durch Vorab-Registrierung), „Anmeldung mit Passwort“ (Grenze gilt auch parallel), „Passwort-Wiederherstellung“ (auch unbestätigte Konten).
 
 ## 4. UI/UX Requirements
 - **Seiten:** Registrieren, Bestätigung, Anmelden, zweiter Faktor, Passwort vergessen, Passwort zurücksetzen, Profil (Bereiche *Allgemein*, *Darstellung & Sprache*, *Sicherheit* mit Passwort, 2FA und Passkeys), Administration (Kontoliste, Kontodetail)
