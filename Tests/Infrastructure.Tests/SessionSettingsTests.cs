@@ -117,6 +117,8 @@ public class SessionSettingsTests
     public async Task UserTokens_AreStoredThroughTheProtectingStore()
     {
         var builder = Host.CreateApplicationBuilder();
+        builder.Configuration["Passkeys:ServerDomain"] = "app.test";
+        builder.Configuration["App:PublicUrl"] = "https://app.test";
         builder.AddInfrastructure();
         await using var provider = builder.Services.BuildServiceProvider();
         using var scope = provider.CreateScope();

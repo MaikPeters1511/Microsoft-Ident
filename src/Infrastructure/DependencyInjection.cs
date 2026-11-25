@@ -86,6 +86,27 @@ public static class DependencyInjection
         return services;
     }
 
+    public static IServiceCollection AddAccountPasskeys(this IServiceCollection services, IConfiguration configuration)
+    {
+        // Pflichtwert: Ohne ihn bestimmte der Host-Header die Relying-Party-ID.
+        var serverDomain = configuration["Passkeys:ServerDomain"];
+        if (string.IsNullOrWhiteSpace(serverDomain))
+            throw new InvalidOperationException("Passkeys:ServerDomain ist nicht konfiguriert.");
+        var origin = new Uri(configuration["App:PublicUrl"]
+            ?? throw new InvalidOperationException("App:PublicUrl ist nicht konfiguriert."))
+            .GetLeftPart(UriPartial.Authority);
+
+        services.Configure<IdentityPasskeyOptions>(options =>
+        {
+            options.ServerDomain = serverDomain;
+            options.UserVerificationRequirement = "required";
+            options.ResidentKeyRequirement = "required";
+            // Strenger als der Standard, der auch Subdomains zulässt.
+            options.ValidateOrigin = context => ValueTask.FromResult(!context.CrossOrigin && context.Origin == origin);
+        });
+        return services;
+    }
+
     public static IHostApplicationBuilder AddInfrastructure(this IHostApplicationBuilder builder)
     {
         // Ohne Connection String (API-Tests ohne Datenbank) bleibt der Provider unverbunden.
@@ -101,6 +122,8 @@ public static class DependencyInjection
         builder.Services.AddScoped<ISessionService, SessionService>();
         builder.Services.AddScoped<ISecondFactorService, SecondFactorService>();
         builder.Services.AddScoped<IProfileStore, ProfileStore>();
+        builder.Services.AddScoped<IPasskeyService, PasskeyService>();
+        builder.Services.AddAccountPasskeys(builder.Configuration);
         builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
         return builder;
     }

@@ -16,6 +16,8 @@ var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WaitFor(mailpit)
     .WithEnvironment("Smtp__Endpoint", mailpit.GetEndpoint("smtp"))
     .WithEnvironment("App__PublicUrl", "https://localhost:4200")
+    // Relying-Party-ID. Eine spätere Änderung macht vorhandene Passkeys unbrauchbar.
+    .WithEnvironment("Passkeys__ServerDomain", "localhost")
     .WithHttpHealthCheck("/health", endpointName: "https");
 
 if (builder.Configuration["RateLimit:PermitLimit"] is { } permitLimit)
