@@ -7,7 +7,10 @@
     "theme": "Darstellung",
     "themeSystem": "System",
     "themeLight": "Hell",
-    "themeDark": "Dunkel"
+    "themeDark": "Dunkel",
+    "login": "Anmelden",
+    "profile": "Profil",
+    "logout": "Abmelden"
   },
   "register": {
     "title": "Konto erstellen",
@@ -32,9 +35,21 @@
     },
     "password": {
       "tooShort": "Das Passwort braucht mindestens 12 Zeichen.",
-      "invalid": "Dieses Passwort ist nicht zulässig."
+      "invalid": "Dieses Passwort ist nicht zulässig.",
+      "required": "Gib dein Passwort ein."
     },
     "tooManyRequests": "Zu viele Anfragen. Warte eine Minute und versuche es erneut.",
-    "unexpected": "Etwas ist schiefgelaufen. Versuche es erneut."
+    "unexpected": "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "credentials": "E-Mail oder Passwort ist falsch, oder die Anmeldung ist vorübergehend gesperrt."
+  },
+  "login": {
+    "title": "Anmelden",
+    "submit": "Anmelden",
+    "forgot": "Passwort vergessen?",
+    "unconfirmed": "Dein Konto ist noch nicht bestätigt. Öffne den Link in unserer Nachricht."
+  },
+  "profile": {
+    "title": "Profil",
+    "signedInAs": "Angemeldet als"
   }
 }

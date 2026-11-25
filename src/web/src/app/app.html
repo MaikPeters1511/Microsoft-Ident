@@ -6,7 +6,13 @@
     <nav class="navbar" [attr.aria-label]="t('shell.navigation')">
       <div class="container d-flex flex-wrap gap-3 align-items-center">
         <a class="navbar-brand" routerLink="/">App</a>
-        <a class="nav-link" routerLink="/register">{{ t('shell.register') }}</a>
+        @if (sessions.session() === null) {
+          <a class="nav-link" routerLink="/login">{{ t('shell.login') }}</a>
+          <a class="nav-link" routerLink="/register">{{ t('shell.register') }}</a>
+        } @else if (sessions.session()) {
+          <a class="nav-link" routerLink="/profile">{{ t('shell.profile') }}</a>
+          <button type="button" class="btn-link" (click)="signOut()">{{ t('shell.logout') }}</button>
+        }
         <div class="d-flex gap-2 ms-auto">
           <app-language-switcher />
           <app-theme-switcher />

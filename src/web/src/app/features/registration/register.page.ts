@@ -5,7 +5,7 @@ import {
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { PreferencesService } from '../../core/preferences.service';
-import { errorKeys } from './error-keys';
+import { errorKeys } from '../../core/error-keys';
 import { RegistrationApiService } from './registration-api.service';
 
 @Component({

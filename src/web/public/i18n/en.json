@@ -7,7 +7,10 @@
     "theme": "Appearance",
     "themeSystem": "System",
     "themeLight": "Light",
-    "themeDark": "Dark"
+    "themeDark": "Dark",
+    "login": "Sign in",
+    "profile": "Profile",
+    "logout": "Sign out"
   },
   "register": {
     "title": "Create account",
@@ -32,9 +35,21 @@
     },
     "password": {
       "tooShort": "The password needs at least 12 characters.",
-      "invalid": "This password is not allowed."
+      "invalid": "This password is not allowed.",
+      "required": "Enter your password."
     },
     "tooManyRequests": "Too many requests. Wait a minute and try again.",
-    "unexpected": "Something went wrong. Try again."
+    "unexpected": "Something went wrong. Try again.",
+    "credentials": "Email or password is wrong, or sign-in is temporarily locked."
+  },
+  "login": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "forgot": "Forgot your password?",
+    "unconfirmed": "Your account is not confirmed yet. Open the link in our message."
+  },
+  "profile": {
+    "title": "Profile",
+    "signedInAs": "Signed in as"
   }
 }

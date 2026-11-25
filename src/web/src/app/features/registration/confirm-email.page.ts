@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { errorKeys } from './error-keys';
+import { errorKeys } from '../../core/error-keys';
 import { RegistrationApiService } from './registration-api.service';
 
 @Component({
