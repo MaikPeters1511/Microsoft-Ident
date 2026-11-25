@@ -11,7 +11,10 @@ public record SignInUnconfirmed;
 
 public record SignInDenied;
 
-public union SignInOutcome(SignInAllowed, SignInUnconfirmed, SignInDenied);
+/// <summary>Passwort richtig, der zweite Faktor steht noch aus. Es gibt noch keine Sitzung.</summary>
+public record SecondFactorRequired(string AccountId);
+
+public union SignInOutcome(SignInAllowed, SignInUnconfirmed, SignInDenied, SecondFactorRequired);
 
 public static class SignInWithPasswordHandler
 {
@@ -33,6 +36,7 @@ public static class SignInWithPasswordHandler
         if (!await PasswordGate.PassesAsync(account, password, accounts, credentials, outbox))
             return new SignInDenied();
 
-        return account.Confirmed ? new SignInAllowed(account.Id) : new SignInUnconfirmed();
+        if (!account.Confirmed) return new SignInUnconfirmed();
+        return account.TwoFactorEnabled ? new SecondFactorRequired(account.Id) : new SignInAllowed(account.Id);
     }
 }

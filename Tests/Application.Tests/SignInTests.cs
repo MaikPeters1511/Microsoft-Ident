@@ -17,6 +17,7 @@ public class SignInTests
         SignInAllowed => "allowed",
         SignInUnconfirmed => "unconfirmed",
         SignInDenied => "denied",
+        SecondFactorRequired => "second-factor",
     };
 
     [Test]

@@ -24,6 +24,18 @@ public static class MailTexts
             "Your password was changed. After signing in, check your passkeys. If this was not you, reset your password again."),
         (AccountMailKind.PasswordChanged, _) => ("Dein Passwort wurde geändert",
             "Dein Passwort wurde geändert. Prüfe nach der Anmeldung deine Passkeys. Warst du das nicht, setze dein Passwort erneut zurück."),
+        (AccountMailKind.TwoFactorEnabled, "en") => ("Two-factor authentication enabled",
+            "Two-factor authentication was enabled for your account. If this was not you, reset your password."),
+        (AccountMailKind.TwoFactorEnabled, _) => ("Zwei-Faktor-Authentifizierung aktiviert",
+            "Für dein Konto wurde die Zwei-Faktor-Authentifizierung aktiviert. Warst du das nicht, setze dein Passwort zurück."),
+        (AccountMailKind.TwoFactorDisabled, "en") => ("Two-factor authentication disabled",
+            "Two-factor authentication was disabled for your account. If this was not you, reset your password."),
+        (AccountMailKind.TwoFactorDisabled, _) => ("Zwei-Faktor-Authentifizierung deaktiviert",
+            "Für dein Konto wurde die Zwei-Faktor-Authentifizierung deaktiviert. Warst du das nicht, setze dein Passwort zurück."),
+        (AccountMailKind.RecoveryCodesRegenerated, "en") => ("New recovery codes",
+            "New recovery codes were created. The old ones no longer work. If this was not you, reset your password."),
+        (AccountMailKind.RecoveryCodesRegenerated, _) => ("Neue Wiederherstellungscodes",
+            "Es wurden neue Wiederherstellungscodes erzeugt. Die alten gelten nicht mehr. Warst du das nicht, setze dein Passwort zurück."),
         _ => throw new ArgumentOutOfRangeException(nameof(mail)),
     };
 }

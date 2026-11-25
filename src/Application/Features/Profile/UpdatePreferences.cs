@@ -1,0 +1,24 @@
+using App.Application.Abstractions;
+using App.Domain.Accounts;
+
+namespace App.Application.Features.Profile;
+
+public record UpdatePreferences(string AccountId, string? Language, string? Theme);
+
+public static class UpdatePreferencesHandler
+{
+    public static async Task<bool> Handle(UpdatePreferences command, IProfileStore profiles)
+    {
+        if (command.Language is not ("de" or "en")) return false;
+        Theme? theme = command.Theme switch
+        {
+            "system" => Theme.System,
+            "light" => Theme.Light,
+            "dark" => Theme.Dark,
+            _ => null,
+        };
+        if (theme is null) return false;
+        await profiles.SetPreferencesAsync(command.AccountId, Language.From(command.Language), theme.Value);
+        return true;
+    }
+}

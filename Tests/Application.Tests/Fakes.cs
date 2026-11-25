@@ -25,6 +25,12 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
         finally { _exclusive.Release(); }
     }
 
+    public bool HasTwoFactor(string id) => _accounts[id].TwoFactorEnabled;
+
+    public void SetTwoFactor(string id, bool enabled) => _accounts[id] = _accounts[id] with { TwoFactorEnabled = enabled };
+
+    public void SetPassword(string id, string password) => _passwords[id] = password;
+
     public int Failures(string email) => _failures.GetValueOrDefault(email);
 
     public string PasswordOf(string email) => _passwords[email];

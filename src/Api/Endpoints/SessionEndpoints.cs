@@ -31,6 +31,7 @@ public static class SessionEndpoints
             SignInAllowed allowed => await StartAsync(session, allowed.AccountId),
             SignInUnconfirmed => Failure(StatusCodes.Status403Forbidden, "account.unconfirmed"),
             SignInDenied => Failure(StatusCodes.Status401Unauthorized, "credentials.invalid"),
+            SecondFactorRequired => Failure(StatusCodes.Status401Unauthorized, "credentials.invalid"),
         };
     }
 

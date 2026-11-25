@@ -1,0 +1,25 @@
+using App.Application.Abstractions;
+
+namespace App.Application.Features.Session;
+
+/// <summary>AccountId stammt ausschließlich aus dem Zwischenzustand der Sitzung, nie aus der Anfrage.</summary>
+public record SignInWithSecondFactor(string? AccountId, string? Code, bool IsRecoveryCode);
+
+public static class SignInWithSecondFactorHandler
+{
+    public static async Task<bool> Handle(SignInWithSecondFactor command, IAccountDirectory accounts,
+        ICredentialService credentials, ISecondFactorService factor, IMailOutbox outbox)
+    {
+        var code = command.Code?.Trim() ?? "";
+        if (code.Length is 0 or > 64 || string.IsNullOrEmpty(command.AccountId)
+            || await accounts.FindByIdAsync(command.AccountId) is not { Confirmed: true, TwoFactorEnabled: true } account)
+            return false;
+
+        var (passed, _) = await CredentialGate.TryAsync(account,
+            () => command.IsRecoveryCode
+                ? factor.RedeemRecoveryCodeAsync(account.Id, code)
+                : factor.VerifyAuthenticatorCodeAsync(account.Id, code),
+            resetFailuresOnSuccess: true, credentials, outbox);
+        return passed;
+    }
+}
