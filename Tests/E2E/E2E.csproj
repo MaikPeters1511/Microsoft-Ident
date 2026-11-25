@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Playwright" />
+    <PackageReference Include="Deque.AxeCore.Playwright" />
+    <PackageReference Include="Aspire.Hosting.Testing" />
+    <ProjectReference Include="../../src/AppHost/AppHost.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Specs/Support/ExclusiveAppHost.cs" Link="Shared/ExclusiveAppHost.cs" />
+    <Compile Include="../Specs/Support/ApiClient.cs" Link="Shared/ApiClient.cs" />
+    <Compile Include="../Specs/Support/Mailbox.cs" Link="Shared/Mailbox.cs" />
+    <Compile Include="../Specs/Support/AccountFixture.cs" Link="Shared/AccountFixture.cs" />
+    <Compile Include="../Specs/Support/Totp.cs" Link="Shared/Totp.cs" />
+  </ItemGroup>
+</Project>

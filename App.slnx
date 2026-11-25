@@ -13,5 +13,6 @@
     <Project Path="Tests/Application.Tests/Application.Tests.csproj" />
     <Project Path="Tests/Infrastructure.Tests/Infrastructure.Tests.csproj" />
     <Project Path="Tests/Specs/Specs.csproj" />
+    <Project Path="Tests/E2E/E2E.csproj" />
   </Folder>
 </Solution>
