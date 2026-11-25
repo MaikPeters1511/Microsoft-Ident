@@ -30,7 +30,7 @@
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="mb-3">
       <label class="form-label" for="email">{{ t('register.email') }}</label>
-      <input #emailInput id="email" type="email" class="form-control" formControlName="email" autocomplete="username"
+      <input #emailInput id="email" type="email" class="form-control" formControlName="email" autocomplete="username webauthn"
         [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="invalid('email') ? 'email-error' : null" />
       @if (invalid('email')) {
         <p id="email-error" class="fg-danger">{{ t('errors.email.invalid') }}</p>
@@ -47,6 +47,7 @@
     </div>
     <button type="submit" class="btn-solid theme-primary" [disabled]="busy()">{{ t('login.submit') }}</button>
   </form>
+  <app-passkey-sign-in (signedIn)="afterPasskey()" />
   <p class="mt-3"><a routerLink="/forgot-password">{{ t('login.forgot') }}</a></p>
   }
 </ng-container>

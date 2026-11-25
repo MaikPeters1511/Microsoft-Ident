@@ -115,5 +115,12 @@
     "cancel": "Cancel",
     "reauthenticate": "Please sign in again. For this change your sign-in must be at most 5 minutes old.",
     "signInAgain": "Sign in again"
+  },
+  "passkeys": {
+    "signIn": "Sign in with a passkey",
+    "rejected": "This passkey was not accepted.",
+    "cancelled": "Passkey sign-in was cancelled. Try again or use your password.",
+    "exists": "This device already has a passkey for your account.",
+    "limit": "You have reached the limit of 10 passkeys."
   }
 }

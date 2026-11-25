@@ -7,11 +7,12 @@ import { errorKeys } from '../../core/error-keys';
 import { safeReturnUrl } from '../../core/return-url';
 import { SessionService } from '../../core/session.service';
 import { RegistrationApiService } from '../registration/registration-api.service';
+import { PasskeySignInComponent } from './passkey-sign-in.component';
 import { SecondFactorComponent } from './second-factor.component';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, SecondFactorComponent],
+  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, SecondFactorComponent, PasskeySignInComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.page.html',
 })
@@ -22,6 +23,8 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
   private readonly passwordInput = viewChild<ElementRef<HTMLInputElement>>('passwordInput');
+
+  private readonly passkeySignIn = viewChild(PasskeySignInComponent);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
@@ -48,6 +51,13 @@ export class LoginPage {
     const { email, password } = this.form.getRawValue();
     this.start();
     this.unconfirmedEmail.set(null);
+    // Erst die Passkey-Anfrage beenden; ohne laufende Anfrage geht es sofort weiter.
+    const waiting = this.passkeySignIn()?.stop();
+    if (waiting) void waiting.then(() => this.signIn(email, password));
+    else this.signIn(email, password);
+  }
+
+  private signIn(email: string, password: string): void {
     this.sessions.signIn(email, password).subscribe({
       next: (result) => {
         if (result === 'signedIn') return this.continue();
@@ -69,6 +79,11 @@ export class LoginPage {
 
   protected continue(): void {
     void this.router.navigateByUrl(safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')));
+  }
+
+  /** Wie nach dem Passwort: erst die Sitzung laden, dann weiter. */
+  protected afterPasskey(): void {
+    this.sessions.load().subscribe(() => this.continue());
   }
 
   protected restart(): void {

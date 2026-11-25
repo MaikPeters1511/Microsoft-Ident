@@ -24,7 +24,7 @@ describe('LoginPage', () => {
 
   it('nutzt passende autocomplete-Werte', async () => {
     const { element } = await render(LoginPage);
-    expect(element.querySelector('#email')?.getAttribute('autocomplete')).toBe('username');
+    expect(element.querySelector('#email')?.getAttribute('autocomplete')).toBe('username webauthn');
     expect(element.querySelector('#password')?.getAttribute('autocomplete')).toBe('current-password');
   });
 

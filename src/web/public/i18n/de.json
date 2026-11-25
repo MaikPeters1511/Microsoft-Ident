@@ -115,5 +115,12 @@
     "cancel": "Abbrechen",
     "reauthenticate": "Bitte melde dich erneut an. Für diese Änderung darf die Anmeldung höchstens 5 Minuten alt sein.",
     "signInAgain": "Erneut anmelden"
+  },
+  "passkeys": {
+    "signIn": "Mit Passkey anmelden",
+    "rejected": "Dieser Passkey wurde nicht angenommen.",
+    "cancelled": "Die Anmeldung mit Passkey wurde abgebrochen. Du kannst es erneut versuchen oder dein Passwort verwenden.",
+    "exists": "Auf diesem Gerät gibt es bereits einen Passkey für dein Konto.",
+    "limit": "Du hast die Höchstzahl von 10 Passkeys erreicht."
   }
 }
