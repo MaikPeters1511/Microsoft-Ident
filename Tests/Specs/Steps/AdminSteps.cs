@@ -376,6 +376,9 @@ public sealed class AdminSteps : IDisposable
     {
         foreach (var (first, second) in _pairs)
         {
+            // Erst Token holen, dann gemeinsam senden. Ohne diese Ausrichtung überschneiden sich die Anfragen
+            // nicht verlässlich, und das Scenario bliebe auch ohne die Sperre grün.
+            first.Api.PauseAfterToken = second.Api.PauseAfterToken = TimeSpan.FromMilliseconds(300);
             var responses = await Task.WhenAll(
                 ActAsync("revoke", second.Id, by: first), ActAsync("revoke", first.Id, by: second));
             _pairResults.Add((responses[0].StatusCode, responses[1].StatusCode));
