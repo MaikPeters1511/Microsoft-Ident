@@ -30,7 +30,7 @@ Du bist der Frontend-Entwickler.
 - Verwende für Passkey-Flows das [Passkey Service Template](./resources/passkey.service.template.ts).
 
 ## Projektlayout
-`src/web` ist ein npm-Workspace des Repository-Roots, damit Tests in `Tests/web` die Pakete auflösen. Tests laufen mit `npm run test:web`. Das `include` in `angular.json` ist relativ zu `src/web/src`.
+`src/web` ist ein npm-Workspace des Repository-Roots, damit Tests in `Tests/web` die Pakete auflösen. Tests laufen mit `npm run test:web`; die Testumgebung meldet als Browsersprache `en-US`, deshalb legt `Tests/web/testing.ts` sie fest. Das `include` in `angular.json` ist relativ zu `src/web/src`.
 
 ## Versionen
 | Paket | Vorgabe |

@@ -1,7 +1,7 @@
 # App
 
 Anwendung mit .NET 11, Aspire 17, PostgreSQL und Angular 22 (Bootstrap 6 Alpha).
-Stand: Grundgerüst. Registrierung und Anmeldung folgen, siehe [Spec](UserStories/account-authentication.openspec.md).
+Stand: Sprach- und Theme-Umschaltung, Registrierung und E-Mail-Bestätigung. Die Anmeldung folgt, siehe [Spec](UserStories/account-authentication.openspec.md).
 
 ## Voraussetzungen
 - .NET 11 SDK
@@ -24,6 +24,11 @@ Das Skript legt Zertifikat **und unverschlüsselten privaten Schlüssel** in `.c
 aspire run
 ```
 Frontend: <https://localhost:4200>. Den Link zum Dashboard gibt der Befehl aus. `/api` wird an die API weitergeleitet.
+
+## Lokale Daten und Nachrichten
+- Nachrichten werden nicht versendet, sondern von Mailpit abgefangen. Die Adresse der Oberfläche steht im Dashboard bei `mailpit` (Endpoint `ui`).
+- Die Datenbank liegt im Docker-Volume `app-postgres-data`. Zurücksetzen (löscht alle lokalen Konten): Anwendung beenden, dann `docker volume rm app-postgres-data`.
+- Migrationen laufen beim Start nur in Development. Neue Migration: `dotnet ef migrations add <Name> --project src/Infrastructure --startup-project src/Api --output-dir Migrations` mit `ASPNETCORE_ENVIRONMENT=Development`.
 
 ## Tests
 ```bash

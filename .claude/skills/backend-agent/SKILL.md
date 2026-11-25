@@ -47,6 +47,11 @@ Du bist der Backend-Entwickler.
 - **Gruppierung:** `[Category("Unit")]` / `[Category("Integration")]` zum gezielten Filtern in CI.
 - **Domain-Tests:** Domain-Layer ohne Mocks/Infrastruktur testen; Application-Tests mit Fakes/Mocks der Repository-Interfaces.
 
+## Erfahrungen aus diesem Projekt
+- **Wolverine 6:** `WolverineFx.RuntimeCompilation` ist im Modus `Dynamic` nötig. Service Location ist verboten; braucht ein Dienst sie zwingend (z.B. wegen `UserManager`/`DbContext`), gezielt `CodeGeneration.AlwaysUseServiceLocationFor<T>()` statt die Policy global zu lockern.
+- **MailKit 5:** `SmtpClient.SendAsync(new SendRequest(message), ct)`.
+- **Identity-Token:** Der Ablauf folgt nicht einem registrierten `TimeProvider`. Ablauf mit kurzer `TokenLifespan` testen.
+
 ## BDD mit Reqnroll + TUnit
 - **Pakete:** `Reqnroll.TUnit` (3.3.x) und `TUnit`. Kein zweiter Runner (`Reqnroll.xUnit`/`.NUnit`/`.MsTest`).
 - **Ablage:** `Tests/<Projekt>.Specs/Features/*.feature` und `Steps/*.cs`.

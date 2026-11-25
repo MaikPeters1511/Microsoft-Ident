@@ -67,7 +67,7 @@ Tests/{Domain.Tests,Application.Tests,Infrastructure.Tests}/
 
 **Interfaces:** Produces `GET /api/auth/antiforgery` (204, setzt Cookie `XSRF-TOKEN`), Header `X-XSRF-TOKEN`, Policy-Name `AuthRateLimit.Policy = "auth"`.
 
-- [ ] **Step 1: Failing Tests**
+- [x] **Step 1: Failing Tests**
 ```csharp
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
@@ -103,8 +103,8 @@ public class RequestProtectionTests
     }
 }
 ```
-- [ ] **Step 2:** `dotnet test --project Tests/Api.Tests` → 2 neue Tests FAIL.
-- [ ] **Step 3: Implementierung**
+- [x] **Step 2:** `dotnet test --project Tests/Api.Tests` → 2 neue Tests FAIL.
+- [x] **Step 3: Implementierung**
 ```csharp
 using Microsoft.AspNetCore.Antiforgery;
 
@@ -171,7 +171,7 @@ public static class AuthRateLimit
 }
 ```
 In `Program.cs`: `AddSpaAntiforgery()`, `AddAuthRateLimit()`; Reihenfolge `UseRateLimiter()` nach `UseAuthentication()`, dann `UseApiAntiforgery()`, dann `UseAuthorization()`; `app.MapAntiforgeryToken()`. Kommentar an der Rate-Limit-Klasse: Hinter dem Dev-Proxy ist die Quelle immer localhost; produktiv sind `ForwardedHeaders` mit `KnownProxies` nötig.
-- [ ] **Step 4:** Tests → 4 bestanden. **Commit** `feat(api): add antiforgery and auth rate limiting`
+- [x] **Step 4:** Tests → 4 bestanden. **Commit** `feat(api): add antiforgery and auth rate limiting`
 
 ### Task 2: Domain
 
@@ -179,7 +179,7 @@ In `Program.cs`: `AddSpaAntiforgery()`, `AddAuthRateLimit()`; Reihenfolge `UseRa
 
 **Interfaces:** Produces `EmailAddress.TryCreate(string?, out EmailAddress)`, `EmailAddress.Value`; `Language.From(string?)` mit `Language.German`/`.English`, `.Code`; `enum Theme { System, Light, Dark }`.
 
-- [ ] **Step 1: Failing Tests**
+- [x] **Step 1: Failing Tests**
 ```csharp
 using App.Domain.Accounts;
 
@@ -216,8 +216,8 @@ public class AccountValueTests
         await Assert.That(Language.From(input).Code).IsEqualTo(expected);
 }
 ```
-- [ ] **Step 2:** `dotnet test --project Tests/Domain.Tests` → Build-FAIL.
-- [ ] **Step 3: Implementierung**
+- [x] **Step 2:** `dotnet test --project Tests/Domain.Tests` → Build-FAIL.
+- [x] **Step 3: Implementierung**
 ```csharp
 using System.Net.Mail;
 
@@ -259,7 +259,7 @@ namespace App.Domain.Accounts;
 
 public enum Theme { System, Light, Dark }
 ```
-- [ ] **Step 4:** Tests bestanden. **Commit** `feat(domain): add account value objects`
+- [x] **Step 4:** Tests bestanden. **Commit** `feat(domain): add account value objects`
 
 ### Task 3: Application-Use-Cases
 
@@ -293,7 +293,7 @@ public enum AccountMailKind { Confirmation, AlreadyRegistered }
 public record AccountMail(AccountMailKind Kind, string To, string LanguageCode, string? Link);
 ```
 
-- [ ] **Step 1: Fake und failing Tests.** `Fakes.cs`: `FakeAccounts : IAccountDirectory` mit `Dictionary<string, AccountRef>` (Schlüssel: Adresse in Kleinschreibung); `ValidatePasswordAsync` liefert `["password.tooShort"]` bei Länge < 12; `CreateConfirmationTokenAsync` liefert `"tok"`; `ConfirmAsync` ist wahr bei Token `"tok"`; zählt `int HashSpent`. `int Count` liefert die Anzahl der Konten, `void MarkConfirmed(string email)` setzt `Confirmed = true`; `TryCreateAsync` verwendet die Adresse als `Id` und legt das Konto unbestätigt an. `RecordingOutbox : IMailOutbox` sammelt `List<AccountMail> Sent`.
+- [x] **Step 1: Fake und failing Tests.** `Fakes.cs`: `FakeAccounts : IAccountDirectory` mit `Dictionary<string, AccountRef>` (Schlüssel: Adresse in Kleinschreibung); `ValidatePasswordAsync` liefert `["password.tooShort"]` bei Länge < 12; `CreateConfirmationTokenAsync` liefert `"tok"`; `ConfirmAsync` ist wahr bei Token `"tok"`; zählt `int HashSpent`. `int Count` liefert die Anzahl der Konten, `void MarkConfirmed(string email)` setzt `Confirmed = true`; `TryCreateAsync` verwendet die Adresse als `Id` und legt das Konto unbestätigt an. `RecordingOutbox : IMailOutbox` sammelt `List<AccountMail> Sent`.
 
 Zusätzliche Abstraktion in `Abstractions/IMailSender.cs`, damit Handler ohne Wolverine testbar sind:
 ```csharp
@@ -374,8 +374,8 @@ public class RegistrationTests
     }
 }
 ```
-- [ ] **Step 2:** Run → Build-FAIL.
-- [ ] **Step 3: Implementierung**
+- [x] **Step 2:** Run → Build-FAIL.
+- [x] **Step 3: Implementierung**
 ```csharp
 public static class ConfirmationMail
 {
@@ -463,7 +463,7 @@ public static class MailTexts
 }
 ```
 Der Fake nutzt die Adresse als `Id`, deshalb enthält der erwartete Link `neu%40example.test`. Jede Klasse in die in „Dateistruktur“ genannte Datei; `Application.csproj` referenziert nur `Domain`.
-- [ ] **Step 4:** Tests bestanden. **Commit** `feat(application): add registration and confirmation use cases`
+- [x] **Step 4:** Tests bestanden. **Commit** `feat(application): add registration and confirmation use cases`
 
 ### Task 4: Persistenz, Identity, Mailversand, Endpoints
 
@@ -471,8 +471,8 @@ Der Fake nutzt die Adresse als `Id`, deshalb enthält der erwartete Link `neu%40
 
 **Interfaces:** Consumes `IAccountDirectory`, `IMailSender`, `IMailOutbox`, `PublicUrl`. Produces `POST /api/auth/register` (202 | 400 `ValidationProblem`, Schlüssel `errors`), `POST /api/auth/confirm-email` (204 | 400), `POST /api/auth/resend-confirmation` (202).
 
-- [ ] **Step 1: Gemeinsame Test-Anwendung.** `AppUnderTest` (Reqnroll `[BeforeTestRun]`/`[AfterTestRun]`, statische Instanz ist hier die einzige erlaubte, da pro Lauf genau ein AppHost wegen Port 4200 möglich ist) startet den AppHost mit den Argumenten `--Persistence:UseVolume=false`, `--RateLimit:PermitLimit=1000` und wartet auf `web` und `api`. `OrchestrationSteps` verwendet diese Instanz. `ApiClient` ruft über `https://localhost:4200` zuerst `/api/auth/antiforgery` auf, hält Cookies in einem `CookieContainer` und setzt `X-XSRF-TOKEN` aus dem Cookie `XSRF-TOKEN`. `Mailbox` liest Mailpit über den Endpoint `ui` und wartet bis zu 15 s auf eine Nachricht an eine Adresse. Jede Szenario-Adresse enthält eine GUID.
-- [ ] **Step 2: Failing Scenarios** — Titel wörtlich aus der Spec.
+- [x] **Step 1: Gemeinsame Test-Anwendung.** `AppUnderTest` (Reqnroll `[BeforeTestRun]`/`[AfterTestRun]`, statische Instanz ist hier die einzige erlaubte, da pro Lauf genau ein AppHost wegen Port 4200 möglich ist) startet den AppHost mit den Argumenten `--Persistence:UseVolume=false`, `--RateLimit:PermitLimit=1000` und wartet auf `web` und `api`. `OrchestrationSteps` verwendet diese Instanz. `ApiClient` ruft über `https://localhost:4200` zuerst `/api/auth/antiforgery` auf, hält Cookies in einem `CookieContainer` und setzt `X-XSRF-TOKEN` aus dem Cookie `XSRF-TOKEN`. `Mailbox` liest Mailpit über den Endpoint `ui` und wartet bis zu 15 s auf eine Nachricht an eine Adresse. Jede Szenario-Adresse enthält eine GUID.
+- [x] **Step 2: Failing Scenarios** — Titel wörtlich aus der Spec.
 ```gherkin
 Feature: Registrierung
 
@@ -516,9 +516,9 @@ Feature: E-Mail-Bestätigung
     And an die unbekannte Adresse geht keine Nachricht
 ```
 Nachweise: „unbestätigt“ wird beobachtbar geprüft, indem `resend-confirmation` weiterhin eine Nachricht erzeugt; „bestätigt“, indem es keine mehr erzeugt. „Keine Nachricht“ = 3 s nach einer nachfolgend eingetroffenen Kontrollnachricht liegt für die Adresse nichts vor. „Öffnet den Link“ = `accountId` und `token` aus dem Link an `confirm-email` senden. Die Step Definitions binden genau diese Sätze.
-- [ ] **Step 3:** `dotnet test --project Tests/Specs` → neue Scenarios FAIL (404 bzw. 401).
-- [ ] **Step 4: Infrastructure-Test** `Tests/Infrastructure.Tests/ConfirmationTokenTests.cs`: baut `ServiceCollection` mit `AddAccountIdentity()` und einem In-Test-`IUserStore<ApplicationUser>` (nur `GetUserIdAsync`/`GetUserNameAsync`, Rest `NotSupportedException`) sowie `EphemeralDataProtectionProvider`. Test 1: `IOptions<ConfirmationTokenOptions>.Value.TokenLifespan == TimeSpan.FromHours(24)`. Test 2: nach `Configure<ConfirmationTokenOptions>(o => o.TokenLifespan = TimeSpan.FromSeconds(1))` und `await Task.Delay(2000)` liefert `VerifyUserTokenAsync(user, ConfirmationTokenProvider.Name, "EmailConfirmation", token)` `false`, unmittelbar nach Erzeugung `true`. Test 3: `IOptions<IdentityOptions>.Value.Password` hat `RequiredLength == 12`, `RequiredUniqueChars == 1` und alle `Require*`-Flags `false`. Zuerst rot sehen.
-- [ ] **Step 5: Implementierung Infrastructure**
+- [x] **Step 3:** `dotnet test --project Tests/Specs` → neue Scenarios FAIL (404 bzw. 401).
+- [x] **Step 4: Infrastructure-Test** `Tests/Infrastructure.Tests/ConfirmationTokenTests.cs`: baut `ServiceCollection` mit `AddAccountIdentity()` und einem In-Test-`IUserStore<ApplicationUser>` (nur `GetUserIdAsync`/`GetUserNameAsync`, Rest `NotSupportedException`) sowie `EphemeralDataProtectionProvider`. Test 1: `IOptions<ConfirmationTokenOptions>.Value.TokenLifespan == TimeSpan.FromHours(24)`. Test 2: nach `Configure<ConfirmationTokenOptions>(o => o.TokenLifespan = TimeSpan.FromSeconds(1))` und `await Task.Delay(2000)` liefert `VerifyUserTokenAsync(user, ConfirmationTokenProvider.Name, "EmailConfirmation", token)` `false`, unmittelbar nach Erzeugung `true`. Test 3: `IOptions<IdentityOptions>.Value.Password` hat `RequiredLength == 12`, `RequiredUniqueChars == 1` und alle `Require*`-Flags `false`. Zuerst rot sehen.
+- [x] **Step 5: Implementierung Infrastructure**
 ```csharp
 public sealed class ApplicationUser : IdentityUser
 {
@@ -564,7 +564,7 @@ public static IdentityBuilder AddAccountIdentity(this IServiceCollection service
 `SmtpMailSender(IConfiguration)`: liest `Smtp:Endpoint` (URI `tcp://host:port`) und `Smtp:From` (Standard `no-reply@app.test`), sendet mit MailKit `SmtpClient`, `SecureSocketOptions.None` **nur** wenn die Umgebung Development ist, sonst `StartTls`.
 
 `AddInfrastructure(IHostApplicationBuilder)`: `AddDbContext<AppDbContext>(UseNpgsql(ConnectionStrings:appdb))`, `AddAccountIdentity().AddEntityFrameworkStores<AppDbContext>()`, `AddDataProtection().SetApplicationName("App")`, Registrierung von `IAccountDirectory`, `IMailSender`.
-- [ ] **Step 6: API**
+- [x] **Step 6: API**
 ```csharp
 builder.Host.UseWolverine(o =>
 {
@@ -578,9 +578,9 @@ builder.Host.UseWolverine(o =>
 `RegistrationEndpoints.Map`: Gruppe `/api/auth` mit `AllowAnonymous()` und `RequireRateLimiting(AuthRateLimit.Policy)`; `register` ruft `bus.InvokeAsync<RegisterAccountResult>` und bildet ohne `_`-Zweig ab: `RegistrationAccepted => Results.Accepted()`, `RegistrationRejected r => Results.ValidationProblem(new Dictionary<string, string[]> { ["errors"] = [.. r.Errors] })`; `confirm-email` → `InvokeAsync<bool>` → 204 | 400; `resend-confirmation` → `InvokeAsync` → 202. Damit Antwortzeiten nichts verraten, veröffentlicht `resend-confirmation` den Befehl mit `PublishAsync` statt ihn inline auszuführen.
 
 Migration beim Start nur in Development: `await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();` und nur, wenn eine Connection String konfiguriert ist (API-Tests ohne DB).
-- [ ] **Step 7:** `dotnet ef migrations add InitialIdentity --project src/Infrastructure --startup-project src/Api`. Prüfen: Tabelle `AspNetUserPasskeys` ist enthalten, Index auf `NormalizedUserName` ist unique.
-- [ ] **Step 8: AppHost.** `AddPostgres("postgres")`; wenn `builder.Configuration.GetValue("Persistence:UseVolume", true)`, dann `.WithDataVolume("app-postgres-data")`. API: `.WithEnvironment("App__PublicUrl", "https://localhost:4200")`, `RateLimit__PermitLimit` aus der AppHost-Konfiguration durchreichen, falls gesetzt.
-- [ ] **Step 9:** `dotnet test --solution App.slnx` → alles grün. Bei Fehlern zuerst `aspire describe` und Ressourcen-Logs. **Commit** `feat(auth): add registration with email confirmation`
+- [x] **Step 7:** `dotnet ef migrations add InitialIdentity --project src/Infrastructure --startup-project src/Api`. Prüfen: Tabelle `AspNetUserPasskeys` ist enthalten, Index auf `NormalizedUserName` ist unique.
+- [x] **Step 8: AppHost.** `AddPostgres("postgres")`; wenn `builder.Configuration.GetValue("Persistence:UseVolume", true)`, dann `.WithDataVolume("app-postgres-data")`. API: `.WithEnvironment("App__PublicUrl", "https://localhost:4200")`, `RateLimit__PermitLimit` aus der AppHost-Konfiguration durchreichen, falls gesetzt.
+- [x] **Step 9:** `dotnet test --solution App.slnx` → alles grün. Bei Fehlern zuerst `aspire describe` und Ressourcen-Logs. **Commit** `feat(auth): add registration with email confirmation`
 
 ### Task 5: Oberflächengerüst mit Sprache und Theme
 
@@ -588,9 +588,9 @@ Migration beim Start nur in Development: `await scope.ServiceProvider.GetRequire
 
 **Interfaces:** Produces `PreferencesService` mit `language: Signal<'de'|'en'>`, `theme: Signal<'system'|'light'|'dark'>`, `setLanguage(l)`, `setTheme(t)`.
 
-- [ ] **Step 1:** `npm install @jsverse/transloco@8.4.0 --workspace web`.
-- [ ] **Step 2: Failing Tests** für `PreferencesService` (Scenarios „Sprache als Besucher wechseln“, „Theme wechseln“, „Systemeinstellung folgen“): (a) ohne Speicher und mit `navigator.language = 'en-US'` ist die Sprache `en`, mit `fr-FR` `de`; (b) gespeichertes `lang=de` schlägt Browsersprache; (c) `setLanguage('en')` speichert, setzt `document.documentElement.lang` und ruft `TranslocoService.setActiveLang('en')`; (d) `setTheme('dark')` setzt `data-bs-theme="dark"` und speichert; (e) `setTheme('system')` entfernt das Attribut, damit CSS dem System folgt; (f) wirft `localStorage` beim Zugriff, funktioniert der Dienst ohne Persistenz. Vor jedem Test Speicher und Attribute zurücksetzen. Zusätzlich ein Test, dass `de.json` und `en.json` dieselben Schlüssel haben.
-- [ ] **Step 3:** Rot sehen, dann implementieren:
+- [x] **Step 1:** `npm install @jsverse/transloco@8.4.0 --workspace web`.
+- [x] **Step 2: Failing Tests** für `PreferencesService` (Scenarios „Sprache als Besucher wechseln“, „Theme wechseln“, „Systemeinstellung folgen“): (a) ohne Speicher und mit `navigator.language = 'en-US'` ist die Sprache `en`, mit `fr-FR` `de`; (b) gespeichertes `lang=de` schlägt Browsersprache; (c) `setLanguage('en')` speichert, setzt `document.documentElement.lang` und ruft `TranslocoService.setActiveLang('en')`; (d) `setTheme('dark')` setzt `data-bs-theme="dark"` und speichert; (e) `setTheme('system')` entfernt das Attribut, damit CSS dem System folgt; (f) wirft `localStorage` beim Zugriff, funktioniert der Dienst ohne Persistenz. Vor jedem Test Speicher und Attribute zurücksetzen. Zusätzlich ein Test, dass `de.json` und `en.json` dieselben Schlüssel haben.
+- [x] **Step 3:** Rot sehen, dann implementieren:
 ```ts
 export type AppLanguage = 'de' | 'en';
 export type AppTheme = 'system' | 'light' | 'dark';
@@ -662,7 +662,7 @@ try {
 ```
 Transloco: `provideTransloco({ config: { availableLangs: ['de','en'], defaultLang: 'de', reRenderOnLangChange: true, prodMode: !isDevMode() }, loader: TranslocoHttpLoader })`, Loader lädt `/i18n/{lang}.json`. `provideHttpClient()` (die XSRF-Unterstützung von Angular nutzt standardmäßig `XSRF-TOKEN`/`X-XSRF-TOKEN`; durch Build und E2E belegen).
 Switcher: je ein `<fieldset>` mit visuell versteckter `<legend>` bzw. `<label>` + `<select class="form-control">`; Optionen mit `[selected]` binden (siehe Select-Gotcha im Skill). Shell: Skip-Link, `<header><nav class="navbar">` mit Produktname, Link „Registrieren“ und Switchern, darunter `<main class="container" id="main">`. Der bestehende Test `main h1` wird auf den Produktnamen in `header .navbar-brand` umgestellt, da `h1` künftig die Seiten setzen.
-- [ ] **Step 4:** `npm run test:web`, `npm run build:web` → grün. **Commit** `feat(web): add shell with language and theme switching`
+- [x] **Step 4:** `npm run test:web`, `npm run build:web` → grün. **Commit** `feat(web): add shell with language and theme switching`
 
 ### Task 6: Registrierungs- und Bestätigungsseiten
 
@@ -670,7 +670,7 @@ Switcher: je ein `<fieldset>` mit visuell versteckter `<legend>` bzw. `<label>` 
 
 **Interfaces:** Consumes die Endpoints aus Task 4 und `PreferencesService`. Produces Routen `/register`, `/confirm-email`.
 
-- [ ] **Step 1:** API-Service:
+- [x] **Step 1:** API-Service:
 ```ts
 @Injectable({ providedIn: 'root' })
 export class RegistrationApiService {
@@ -690,15 +690,26 @@ export class RegistrationApiService {
   }
 }
 ```
-- [ ] **Step 2: Failing Tests** mit `HttpTestingController` und `TranslocoTestingModule`: (a) leeres Formular sendet nichts und markiert Felder mit `aria-invalid="true"` und per `aria-describedby` verknüpfter Meldung; (b) Passwort unter 12 Zeichen sendet nichts; (c) gültige Eingabe sendet Sprache und Theme aus `PreferencesService`; nach 202 erscheint in einem `role="status"` der Hinweis „Prüfe dein Postfach“ samt „erneut senden“; (d) 400 mit `errors.errors = ['password.invalid']` zeigt die übersetzte Meldung; (e) 429 zeigt „zu viele Anfragen“; (f) Bestätigungsseite: Erfolg bei 204, bei 400 Fehlermeldung und Formular zum erneuten Senden; (g) die Bestätigungsseite entfernt `token` aus der Adresszeile (`router.navigate([], { replaceUrl: true })`); (h) während eines Requests ist der Button deaktiviert.
-- [ ] **Step 3:** Rot sehen, implementieren. Reactive Forms, `autocomplete="email"` und `autocomplete="new-password"`, Einfügen nie blockieren, jede Seite genau ein `<h1>`, Fokus beim Fehler auf das erste ungültige Feld, nach Erfolg auf die Überschrift der Statusmeldung. Texte nur über Transloco; Fehlercodes als Schlüssel `errors.<code>`.
-- [ ] **Step 4:** `npm run test:web`, `npm run build:web` → grün. **Commit** `feat(web): add registration and email confirmation pages`
+- [x] **Step 2: Failing Tests** mit `HttpTestingController` und `TranslocoTestingModule`: (a) leeres Formular sendet nichts und markiert Felder mit `aria-invalid="true"` und per `aria-describedby` verknüpfter Meldung; (b) Passwort unter 12 Zeichen sendet nichts; (c) gültige Eingabe sendet Sprache und Theme aus `PreferencesService`; nach 202 erscheint in einem `role="status"` der Hinweis „Prüfe dein Postfach“ samt „erneut senden“; (d) 400 mit `errors.errors = ['password.invalid']` zeigt die übersetzte Meldung; (e) 429 zeigt „zu viele Anfragen“; (f) Bestätigungsseite: Erfolg bei 204, bei 400 Fehlermeldung und Formular zum erneuten Senden; (g) die Bestätigungsseite entfernt `token` aus der Adresszeile (`router.navigate([], { replaceUrl: true })`); (h) während eines Requests ist der Button deaktiviert.
+- [x] **Step 3:** Rot sehen, implementieren. Reactive Forms, `autocomplete="email"` und `autocomplete="new-password"`, Einfügen nie blockieren, jede Seite genau ein `<h1>`, Fokus beim Fehler auf das erste ungültige Feld, nach Erfolg auf die Überschrift der Statusmeldung. Texte nur über Transloco; Fehlercodes als Schlüssel `errors.<code>`.
+- [x] **Step 4:** `npm run test:web`, `npm run build:web` → grün. **Commit** `feat(web): add registration and email confirmation pages`
 
 ### Task 7: Verifikation und Doku
 
-- [ ] **Step 1:** `dotnet build App.slnx --no-incremental`, `dotnet test --solution App.slnx`, `npm run test:web`, `npm run build:web`, `npm audit`, `dotnet list App.slnx package --vulnerable --include-transitive`.
-- [ ] **Step 2: Manuell im Browser** mit `aspire run`: Sprache und Theme wechseln und neu laden; nur per Tastatur registrieren; Nachricht in Mailpit öffnen, Link folgen; Konsole ohne Fehler; schmaler Viewport.
-- [ ] **Step 3:** README-Stand aktualisieren (Mailpit-Adresse im Dashboard, Volume `app-postgres-data`, Migrationen). Spec-Tasks 3 und 4 abhaken, bei Task 5 den erledigten Teil vermerken. Abweichungen unten im Plan notieren. **Commit** `docs: record stage 2 results`
+- [x] **Step 1:** `dotnet build App.slnx --no-incremental`, `dotnet test --solution App.slnx`, `npm run test:web`, `npm run build:web`, `npm audit`, `dotnet list App.slnx package --vulnerable --include-transitive`.
+- [x] **Step 2: Manuell im Browser** mit `aspire run`: Sprache und Theme wechseln und neu laden; nur per Tastatur registrieren; Nachricht in Mailpit öffnen, Link folgen; Konsole ohne Fehler; schmaler Viewport.
+- [x] **Step 3:** README-Stand aktualisieren (Mailpit-Adresse im Dashboard, Volume `app-postgres-data`, Migrationen). Spec-Tasks 3 und 4 abhaken, bei Task 5 den erledigten Teil vermerken. Abweichungen unten im Plan notieren. **Commit** `docs: record stage 2 results`
 
 ## Bewusst nicht in diesem Plan
 Anmeldung, Sitzung, Speichern von Sprache/Theme im angemeldeten Konto (Plan 3/4); dauerhafte Mail-Zustellung (Outbox, laut Spec nicht Teil dieser Stufe): Nachrichten in der In-Memory-Queue gehen bei einem API-Neustart verloren, „erneut senden“ ist der Ausweg.
+
+---
+
+## Abweichungen und Ergebnisse der Ausführung (2026-11-25)
+- **MailKit 5.0.0:** `SendAsync(new SendRequest(message), ct)`.
+- **Roslyn-Konflikt:** JasperFx (>= 5.0.0) und EF Core Design (5.9.0). Gelöst durch transitives Pinning der `Microsoft.CodeAnalysis*`-Pakete auf 5.9.0.
+- **Wolverine:** `InvalidServiceLocationException` für `IAccountDirectory`; gezielte Ausnahme per `AlwaysUseServiceLocationFor`.
+- **Mailpit-API:** Annahmen bestätigt (Scenarios laufen gegen den echten Dienst). Transloco-APIs durch Build und Tests bestätigt.
+- **Angular-Tests:** Browsersprache der Testumgebung ist `en-US` und wird im Setup festgelegt.
+- **Offen:** Production-Budget (500 kB) überschritten, rund 707 kB (Fehlergrenze 1 MB).
+- **Offen:** Seitentitel (`<title>`) ändert sich je Seite und Sprache noch nicht (WCAG 2.4.2), Prüfung in Plan 7.
