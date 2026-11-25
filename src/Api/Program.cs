@@ -30,6 +30,7 @@ builder.Host.UseWolverine(options =>
     options.CodeGeneration.AlwaysUseServiceLocationFor<ICredentialService>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<ISecondFactorService>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IProfileStore>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IPasskeyService>();
     // Mailserver kurzzeitig nicht erreichbar: erneut versuchen.
     options.Policies.OnException<SocketException>().RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds());
 });
@@ -51,6 +52,7 @@ app.MapSession();
 app.MapRecovery();
 app.MapTwoFactor();
 app.MapProfile();
+app.MapPasskeys();
 
 // Migrationen beim Start nur lokal; produktiv gehört das in das Deployment.
 if (app.Environment.IsDevelopment() && !string.IsNullOrEmpty(app.Configuration.GetConnectionString("appdb")))
