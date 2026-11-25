@@ -1,0 +1,73 @@
+<section class="mb-5" aria-labelledby="two-factor-heading" *transloco="let t">
+  <h2 id="two-factor-heading">{{ t('twoFactor.title') }}</h2>
+
+  @if (needsReauthentication()) {
+    <div class="alert theme-warning" role="alert">
+      <p>{{ t('twoFactor.reauthenticate') }}</p>
+      <button type="button" class="btn-solid theme-primary" data-test="reauthenticate" (click)="reauthenticate()">
+        {{ t('twoFactor.signInAgain') }}
+      </button>
+    </div>
+  }
+  @if (errors().length) {
+    <div class="alert theme-danger" role="alert">
+      @for (key of errors(); track key) {
+        <p class="mb-0">{{ t(key) }}</p>
+      }
+    </div>
+  }
+
+  @if (codes(); as list) {
+    <div role="status">
+      <p>{{ t('twoFactor.codesHint') }}</p>
+      <ul>
+        @for (code of list; track code) {
+          <li><code>{{ code }}</code></li>
+        }
+      </ul>
+    </div>
+    <button type="button" class="btn-solid theme-primary" data-test="codes-saved" (click)="codes.set(null)">
+      {{ t('twoFactor.codesSaved') }}
+    </button>
+  } @else if (setup(); as current) {
+    <p>{{ t('twoFactor.scan') }}</p>
+    <app-qr-code [value]="current.uri" [label]="t('twoFactor.qrLabel')" />
+    <p>{{ t('twoFactor.manualKey') }} <code>{{ current.sharedKey }}</code></p>
+    <form [formGroup]="form" (ngSubmit)="enable()" data-test="enable-form" novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="setupCode">{{ t('secondFactor.code') }}</label>
+        <input id="setupCode" type="text" class="form-control" formControlName="code" autocomplete="one-time-code"
+          inputmode="numeric" />
+      </div>
+      <button type="submit" class="btn-solid theme-primary" [disabled]="busy()">{{ t('twoFactor.activate') }}</button>
+    </form>
+  } @else if (status(); as current) {
+    @if (current.enabled) {
+      <p>{{ t('twoFactor.enabled') }} {{ t('twoFactor.codesLeft') }} {{ current.recoveryCodesLeft }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn-outline theme-primary" data-test="regenerate" [disabled]="busy()"
+          (click)="regenerate()">{{ t('twoFactor.regenerate') }}</button>
+        <button type="button" class="btn-outline theme-danger" data-test="disable" [disabled]="busy()"
+          (click)="askToDisable()">{{ t('twoFactor.disable') }}</button>
+      </div>
+    } @else {
+      <p>{{ t('twoFactor.disabled') }}</p>
+      <button type="button" class="btn-solid theme-primary" data-test="setup" [disabled]="busy()" (click)="beginSetup()">
+        {{ t('twoFactor.setUp') }}
+      </button>
+    }
+  }
+
+  <dialog #dialog class="dialog" aria-labelledby="disable-title">
+    <div class="dialog-header">
+      <h3 class="dialog-title" id="disable-title">{{ t('twoFactor.disableTitle') }}</h3>
+    </div>
+    <div class="dialog-body">{{ t('twoFactor.disableWarning') }}</div>
+    <div class="dialog-footer">
+      <button type="button" class="btn-solid theme-secondary" (click)="closeDialog()">{{ t('twoFactor.cancel') }}</button>
+      <button type="button" class="btn-solid theme-danger" data-test="confirm-disable" (click)="disable()">
+        {{ t('twoFactor.disable') }}
+      </button>
+    </div>
+  </dialog>
+</section>

@@ -1,17 +1,22 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SessionService } from '../../core/session.service';
+import { DisplayNameSection } from './display-name.section';
+import { PasswordSection } from './password.section';
+import { TwoFactorSection } from './two-factor.section';
 
-// Platzhalter; Einstellungen folgen mit der Profil-Stufe.
 @Component({
   selector: 'app-profile-page',
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, DisplayNameSection, PasswordSection, TwoFactorSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
       <h1>{{ t('profile.title') }}</h1>
       @if (sessions.session(); as session) {
         <p>{{ t('profile.signedInAs') }} <strong>{{ session.email }}</strong></p>
+        <app-display-name-section />
+        <app-password-section />
+        <app-two-factor-section />
       }
     </ng-container>
   `,

@@ -45,6 +45,12 @@
     "credentials": "E-Mail oder Passwort ist falsch, oder die Anmeldung ist vorübergehend gesperrt.",
     "token": {
       "invalid": "Der Link ist ungültig oder abgelaufen."
+    },
+    "displayName": {
+      "invalid": "Der Anzeigename darf höchstens 50 Zeichen ohne Steuerzeichen enthalten."
+    },
+    "code": {
+      "invalid": "Der Code ist falsch oder wurde schon benutzt."
     }
   },
   "login": {
@@ -55,7 +61,16 @@
   },
   "profile": {
     "title": "Profil",
-    "signedInAs": "Angemeldet als"
+    "signedInAs": "Angemeldet als",
+    "general": "Allgemein",
+    "preferencesHint": "Sprache und Darstellung wählst du oben in der Kopfzeile. Angemeldet werden sie in deinem Konto gespeichert.",
+    "displayName": "Anzeigename (optional, höchstens 50 Zeichen)",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "passwordTitle": "Passwort",
+    "currentPassword": "Aktuelles Passwort",
+    "changePassword": "Passwort ändern",
+    "passwordChanged": "Dein Passwort ist geändert. Andere Sitzungen werden beendet."
   },
   "forgot": {
     "title": "Passwort vergessen",
@@ -80,5 +95,25 @@
     "restart": "Anmeldung neu beginnen",
     "failed": "Der Code wurde nicht angenommen. Er ist falsch, schon benutzt oder die Anmeldung ist abgelaufen oder gesperrt.",
     "required": "Gib einen Code ein."
+  },
+  "twoFactor": {
+    "title": "Zwei-Faktor-Authentifizierung",
+    "enabled": "2FA ist aktiv.",
+    "disabled": "2FA ist nicht aktiv.",
+    "codesLeft": "Verbleibende Wiederherstellungscodes:",
+    "setUp": "2FA einrichten",
+    "scan": "Scanne den QR-Code mit deiner Authenticator-App und gib dann den angezeigten Code ein.",
+    "qrLabel": "QR-Code zur Einrichtung der Authenticator-App",
+    "manualKey": "Schlüssel zum manuellen Eintragen:",
+    "activate": "Aktivieren",
+    "codesHint": "Speichere diese Wiederherstellungscodes an einem sicheren Ort. Sie werden nur jetzt angezeigt, jeder gilt einmal.",
+    "codesSaved": "Ich habe die Codes gespeichert",
+    "regenerate": "Neue Codes erzeugen",
+    "disable": "2FA deaktivieren",
+    "disableTitle": "2FA deaktivieren?",
+    "disableWarning": "Dein Konto ist dann nur noch durch das Passwort geschützt. Alle Wiederherstellungscodes werden ungültig.",
+    "cancel": "Abbrechen",
+    "reauthenticate": "Bitte melde dich erneut an. Für diese Änderung darf die Anmeldung höchstens 5 Minuten alt sein.",
+    "signInAgain": "Erneut anmelden"
   }
 }

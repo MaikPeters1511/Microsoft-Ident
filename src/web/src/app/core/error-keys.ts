@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-const known = new Set(['email.invalid', 'password.tooShort', 'password.invalid', 'token.invalid', 'password.wrong']);
+const known = new Set(['email.invalid', 'password.tooShort', 'password.invalid', 'token.invalid', 'password.wrong', 'displayName.invalid', 'code.invalid']);
 
 /** Bildet API-Fehler auf Übersetzungsschlüssel ab; unbekannte Details werden nie angezeigt. */
 export function errorKeys(error: HttpErrorResponse): string[] {

@@ -45,6 +45,12 @@
     "credentials": "Email or password is wrong, or sign-in is temporarily locked.",
     "token": {
       "invalid": "The link is invalid or has expired."
+    },
+    "displayName": {
+      "invalid": "The display name may have up to 50 characters without control characters."
+    },
+    "code": {
+      "invalid": "The code is wrong or has already been used."
     }
   },
   "login": {
@@ -55,7 +61,16 @@
   },
   "profile": {
     "title": "Profile",
-    "signedInAs": "Signed in as"
+    "signedInAs": "Signed in as",
+    "general": "General",
+    "preferencesHint": "Choose language and appearance in the header. While signed in they are saved to your account.",
+    "displayName": "Display name (optional, up to 50 characters)",
+    "save": "Save",
+    "saved": "Saved.",
+    "passwordTitle": "Password",
+    "currentPassword": "Current password",
+    "changePassword": "Change password",
+    "passwordChanged": "Your password has been changed. Other sessions will end."
   },
   "forgot": {
     "title": "Forgot password",
@@ -80,5 +95,25 @@
     "restart": "Start sign-in again",
     "failed": "The code was not accepted. It is wrong or already used, or the sign-in expired or is locked.",
     "required": "Enter a code."
+  },
+  "twoFactor": {
+    "title": "Two-factor authentication",
+    "enabled": "2FA is on.",
+    "disabled": "2FA is off.",
+    "codesLeft": "Recovery codes left:",
+    "setUp": "Set up 2FA",
+    "scan": "Scan the QR code with your authenticator app, then enter the code it shows.",
+    "qrLabel": "QR code to set up the authenticator app",
+    "manualKey": "Key for manual entry:",
+    "activate": "Activate",
+    "codesHint": "Store these recovery codes in a safe place. They are shown only now, and each works once.",
+    "codesSaved": "I have saved the codes",
+    "regenerate": "Create new codes",
+    "disable": "Turn off 2FA",
+    "disableTitle": "Turn off 2FA?",
+    "disableWarning": "Your account is then protected by the password only. All recovery codes stop working.",
+    "cancel": "Cancel",
+    "reauthenticate": "Please sign in again. For this change your sign-in must be at most 5 minutes old.",
+    "signInAgain": "Sign in again"
   }
 }
