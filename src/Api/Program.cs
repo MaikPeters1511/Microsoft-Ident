@@ -3,6 +3,7 @@ using App.Api;
 using App.Api.Endpoints;
 using App.Api.Security;
 using App.Application.Abstractions;
+using App.Application.Features.Administration;
 using App.Application.Features.Registration;
 using App.Infrastructure;
 using App.Infrastructure.Identity;
@@ -21,6 +22,7 @@ builder.AddInfrastructure();
 builder.Services.AddScoped<IMailOutbox, WolverineMailOutbox>();
 builder.Services.AddSingleton(new PublicUrl(new Uri(builder.Configuration["App:PublicUrl"]
     ?? throw new InvalidOperationException("App:PublicUrl ist nicht konfiguriert."))));
+builder.Services.AddSingleton(InitialAdministrator.From(builder.Configuration["Admin:InitialEmail"]));
 builder.Host.UseWolverine(options =>
 {
     options.Discovery.IncludeAssembly(typeof(RegisterAccount).Assembly);
@@ -31,12 +33,14 @@ builder.Host.UseWolverine(options =>
     options.CodeGeneration.AlwaysUseServiceLocationFor<ISecondFactorService>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IProfileStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IPasskeyService>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IAdministrationStore>();
     // Mailserver kurzzeitig nicht erreichbar: erneut versuchen.
     options.Policies.OnException<SocketException>().RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds());
 });
 builder.Services.AddAccountSessions(builder.Configuration);
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+builder.Services.AddAdminAccess();
 
 var app = builder.Build();
 app.UseExceptionHandler();
@@ -53,12 +57,18 @@ app.MapRecovery();
 app.MapTwoFactor();
 app.MapProfile();
 app.MapPasskeys();
+app.MapAdmin();
 
-// Migrationen beim Start nur lokal; produktiv gehört das in das Deployment.
-if (app.Environment.IsDevelopment() && !string.IsNullOrEmpty(app.Configuration.GetConnectionString("appdb")))
+if (!string.IsNullOrEmpty(app.Configuration.GetConnectionString("appdb")))
 {
     using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    var services = scope.ServiceProvider;
+    // Migrationen beim Start nur lokal; produktiv gehört das in das Deployment.
+    if (app.Environment.IsDevelopment())
+        await services.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    // Für den Fall, dass das konfigurierte Konto beim Start schon bestätigt ist.
+    await EnsureInitialAdministratorHandler.Handle(new(), services.GetRequiredService<InitialAdministrator>(),
+        services.GetRequiredService<IAccountDirectory>(), services.GetRequiredService<IAdministrationStore>());
 }
 
 app.Run();

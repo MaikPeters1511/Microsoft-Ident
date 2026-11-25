@@ -20,6 +20,9 @@ var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithEnvironment("Passkeys__ServerDomain", "localhost")
     .WithHttpHealthCheck("/health", endpointName: "https");
 
+// Aus User Secrets oder Environment Variable, nie fest im Repository.
+if (builder.Configuration["Admin:InitialEmail"] is { } initialAdmin)
+    api.WithEnvironment("Admin__InitialEmail", initialAdmin);
 if (builder.Configuration["RateLimit:PermitLimit"] is { } permitLimit)
     api.WithEnvironment("RateLimit__PermitLimit", permitLimit);
 if (builder.Configuration["Auth:SecurityStampInterval"] is { } stampInterval)

@@ -1,5 +1,6 @@
 using App.Api.Security;
 using App.Application.Abstractions;
+using App.Application.Features.Administration;
 using App.Application.Features.Recovery;
 using Wolverine;
 
@@ -21,6 +22,8 @@ public static class RecoveryEndpoints
         group.MapPost("/reset-password", async (ResetPassword command, IMessageBus bus, CancellationToken ct) =>
         {
             var outcome = await bus.InvokeAsync<PasswordResetOutcome>(command, ct);
+            if (outcome.Status == PasswordResetStatus.Succeeded)
+                await bus.InvokeAsync(new EnsureInitialAdministrator(), ct);
             return outcome.Status switch
             {
                 PasswordResetStatus.Succeeded => Results.NoContent(),

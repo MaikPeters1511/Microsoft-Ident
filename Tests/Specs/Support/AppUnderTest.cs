@@ -27,7 +27,9 @@ public static class AppUnderTest
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         var builder = await DistributedApplicationTestingBuilder.CreateAsync(
             typeof(App.AppHost.AppHostMarker),
-            ["--Persistence:UseVolume=false", "--RateLimit:PermitLimit=1000", "--Auth:SecurityStampInterval=00:00:02"],
+            // Das Rate Limit selbst prüft Api.Tests mit eigener Einstellung.
+            ["--Persistence:UseVolume=false", "--RateLimit:PermitLimit=10000", "--Auth:SecurityStampInterval=00:00:02",
+                $"--Admin:InitialEmail={AdminFixture.InitialAddress}"],
             timeout.Token);
         var app = await builder.BuildAsync(timeout.Token);
         await app.StartAsync(timeout.Token);

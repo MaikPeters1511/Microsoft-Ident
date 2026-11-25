@@ -64,6 +64,10 @@ public class SecureByDefaultTests
             "/api/auth/passkeys/{id}", "/api/auth/passkeys/{id}",
             "/api/auth/two-factor/disable", "/api/auth/two-factor/enable", "/api/auth/two-factor/recovery-codes",
             "/api/auth/two-factor/setup", "/api/profile", "/api/profile/display-name", "/api/profile/preferences",
+            "/api/admin/users/search", "/api/admin/users/{id}",
+            "/api/admin/users/{id}/administrator", "/api/admin/users/{id}/administrator",
+            "/api/admin/users/{id}/block", "/api/admin/users/{id}/unblock",
+            "/api/admin/users/{id}/reset-two-factor", "/api/admin/users/{id}/resend-confirmation",
         }.Order());
     }
 }
