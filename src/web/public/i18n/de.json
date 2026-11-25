@@ -68,5 +68,17 @@
     "submit": "Passwort speichern",
     "done": "Dein Passwort ist geändert. Bestehende Sitzungen werden beendet.",
     "requestNew": "Neuen Link anfordern"
+  },
+  "secondFactor": {
+    "title": "Gib den Code aus deiner Authenticator-App ein.",
+    "recoveryTitle": "Gib einen deiner Wiederherstellungscodes ein.",
+    "code": "App-Code",
+    "recoveryCode": "Wiederherstellungscode",
+    "submit": "Bestätigen",
+    "useRecovery": "Wiederherstellungscode verwenden",
+    "useApp": "App-Code verwenden",
+    "restart": "Anmeldung neu beginnen",
+    "failed": "Der Code wurde nicht angenommen. Er ist falsch, schon benutzt oder die Anmeldung ist abgelaufen oder gesperrt.",
+    "required": "Gib einen Code ein."
   }
 }

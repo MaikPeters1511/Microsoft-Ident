@@ -1,6 +1,10 @@
 <ng-container *transloco="let t">
   <h1>{{ t('login.title') }}</h1>
 
+  @if (secondFactor()) {
+    <app-second-factor (completed)="continue()" (restart)="restart()" />
+  } @else {
+
   @if (errors().length || unconfirmedEmail()) {
     <div class="alert theme-danger" role="alert">
       @if (unconfirmedEmail()) {
@@ -44,4 +48,5 @@
     <button type="submit" class="btn-solid theme-primary" [disabled]="busy()">{{ t('login.submit') }}</button>
   </form>
   <p class="mt-3"><a routerLink="/forgot-password">{{ t('login.forgot') }}</a></p>
+  }
 </ng-container>

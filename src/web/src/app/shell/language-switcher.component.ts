@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AccountPreferences } from '../core/account-preferences';
 import { AppLanguage, PreferencesService } from '../core/preferences.service';
 
 @Component({
@@ -22,12 +23,13 @@ import { AppLanguage, PreferencesService } from '../core/preferences.service';
 })
 export class LanguageSwitcherComponent {
   protected readonly preferences = inject(PreferencesService);
+  private readonly account = inject(AccountPreferences);
   protected readonly options = [
     { value: 'de', label: 'Deutsch' },
     { value: 'en', label: 'English' },
   ];
 
   protected change(event: Event): void {
-    this.preferences.setLanguage((event.target as HTMLSelectElement).value as AppLanguage);
+    this.account.setLanguage((event.target as HTMLSelectElement).value as AppLanguage);
   }
 }

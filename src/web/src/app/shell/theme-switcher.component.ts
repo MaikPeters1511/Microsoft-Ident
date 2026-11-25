@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AccountPreferences } from '../core/account-preferences';
 import { AppTheme, PreferencesService } from '../core/preferences.service';
 
 @Component({
@@ -21,6 +22,7 @@ import { AppTheme, PreferencesService } from '../core/preferences.service';
 })
 export class ThemeSwitcherComponent {
   protected readonly preferences = inject(PreferencesService);
+  private readonly account = inject(AccountPreferences);
   protected readonly options = [
     { value: 'system', key: 'shell.themeSystem' },
     { value: 'light', key: 'shell.themeLight' },
@@ -28,6 +30,6 @@ export class ThemeSwitcherComponent {
   ];
 
   protected change(event: Event): void {
-    this.preferences.setTheme((event.target as HTMLSelectElement).value as AppTheme);
+    this.account.setTheme((event.target as HTMLSelectElement).value as AppTheme);
   }
 }

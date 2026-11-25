@@ -68,5 +68,17 @@
     "submit": "Save password",
     "done": "Your password has been changed. Existing sessions will end.",
     "requestNew": "Request a new link"
+  },
+  "secondFactor": {
+    "title": "Enter the code from your authenticator app.",
+    "recoveryTitle": "Enter one of your recovery codes.",
+    "code": "App code",
+    "recoveryCode": "Recovery code",
+    "submit": "Confirm",
+    "useRecovery": "Use a recovery code",
+    "useApp": "Use an app code",
+    "restart": "Start sign-in again",
+    "failed": "The code was not accepted. It is wrong or already used, or the sign-in expired or is locked.",
+    "required": "Enter a code."
   }
 }

@@ -15,7 +15,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
 };
 
 // Bei diesen Aufrufen ist 401 eine normale Antwort, die der Aufrufer behandelt.
-const handledByCaller = ['/api/auth/me', '/api/auth/login'];
+const handledByCaller = [
+  '/api/auth/me', '/api/auth/login', '/api/auth/login/two-factor', '/api/auth/login/recovery-code',
+];
 
 /** Einzige Stelle, die eine abgelaufene Sitzung behandelt. */
 export const sessionExpiredInterceptor: HttpInterceptorFn = (request, next) => {

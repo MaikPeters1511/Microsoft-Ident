@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { PreferencesService } from './core/preferences.service';
+import { AccountPreferences } from './core/account-preferences';
 import { SessionService } from './core/session.service';
 import { LanguageSwitcherComponent } from './shell/language-switcher.component';
 import { ThemeSwitcherComponent } from './shell/theme-switcher.component';
@@ -18,7 +18,7 @@ export class App {
   private readonly router = inject(Router);
 
   constructor() {
-    inject(PreferencesService); // wendet Sprache und Theme beim Start an
+    inject(AccountPreferences); // wendet Sprache und Theme an, mit Vorrang für das Konto
     this.sessions.load().subscribe();
   }
 

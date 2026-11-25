@@ -44,7 +44,7 @@ describe('Zugriffsschutz', () => {
     expect(navigate).toHaveBeenCalledWith(['/login'], expect.anything());
   });
 
-  it.each(['/api/auth/me', '/api/auth/login'])('lässt 401 von %s beim Aufrufer', (url) => {
+  it.each(['/api/auth/me', '/api/auth/login', '/api/auth/login/two-factor', '/api/auth/login/recovery-code'])('lässt 401 von %s beim Aufrufer', (url) => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     TestBed.inject(HttpClient).get(url).subscribe({ error: () => undefined });

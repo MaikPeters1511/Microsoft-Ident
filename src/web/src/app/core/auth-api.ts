@@ -6,8 +6,16 @@ import { Observable, switchMap } from 'rxjs';
 export class AuthApi {
   private readonly http = inject(HttpClient);
 
-  /** Frisches Antiforgery-Token vor jedem POST (es ist an die Sitzung gebunden). */
-  post(url: string, body: unknown): Observable<void> {
-    return this.http.get('/api/auth/antiforgery').pipe(switchMap(() => this.http.post<void>(url, body)));
+  post<T = void>(url: string, body: unknown): Observable<T> {
+    return this.withToken(() => this.http.post<T>(url, body));
+  }
+
+  put(url: string, body: unknown): Observable<void> {
+    return this.withToken(() => this.http.put<void>(url, body));
+  }
+
+  /** Frisches Antiforgery-Token vor jeder Änderung (es ist an die Sitzung gebunden). */
+  private withToken<T>(request: () => Observable<T>): Observable<T> {
+    return this.http.get('/api/auth/antiforgery').pipe(switchMap(request));
   }
 }

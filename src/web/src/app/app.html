@@ -10,7 +10,7 @@
           <a class="nav-link" routerLink="/login">{{ t('shell.login') }}</a>
           <a class="nav-link" routerLink="/register">{{ t('shell.register') }}</a>
         } @else if (sessions.session()) {
-          <a class="nav-link" routerLink="/profile">{{ t('shell.profile') }}</a>
+          <a class="nav-link" routerLink="/profile">{{ sessions.session()?.displayName || t('shell.profile') }}</a>
           <button type="button" class="btn-link" (click)="signOut()">{{ t('shell.logout') }}</button>
         }
         <div class="d-flex gap-2 ms-auto">
