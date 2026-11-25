@@ -3,6 +3,14 @@ import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   {
+    path: 'forgot-password',
+    loadComponent: () => import('./features/recovery/forgot-password.page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./features/recovery/reset-password.page').then((m) => m.ResetPasswordPage),
+  },
+  {
     path: 'login',
     loadComponent: () => import('./features/session/login.page').then((m) => m.LoginPage),
   },

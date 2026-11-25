@@ -40,7 +40,10 @@
     },
     "tooManyRequests": "Too many requests. Wait a minute and try again.",
     "unexpected": "Something went wrong. Try again.",
-    "credentials": "Email or password is wrong, or sign-in is temporarily locked."
+    "credentials": "Email or password is wrong, or sign-in is temporarily locked.",
+    "token": {
+      "invalid": "The link is invalid or has expired."
+    }
   },
   "login": {
     "title": "Sign in",
@@ -51,5 +54,17 @@
   "profile": {
     "title": "Profile",
     "signedInAs": "Signed in as"
+  },
+  "forgot": {
+    "title": "Forgot password",
+    "submit": "Request link",
+    "sent": "If a confirmed account exists, a link has been sent."
+  },
+  "reset": {
+    "title": "Set a new password",
+    "newPassword": "New password",
+    "submit": "Save password",
+    "done": "Your password has been changed. Existing sessions will end.",
+    "requestNew": "Request a new link"
   }
 }

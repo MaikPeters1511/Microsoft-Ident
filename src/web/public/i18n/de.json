@@ -40,7 +40,10 @@
     },
     "tooManyRequests": "Zu viele Anfragen. Warte eine Minute und versuche es erneut.",
     "unexpected": "Etwas ist schiefgelaufen. Versuche es erneut.",
-    "credentials": "E-Mail oder Passwort ist falsch, oder die Anmeldung ist vorübergehend gesperrt."
+    "credentials": "E-Mail oder Passwort ist falsch, oder die Anmeldung ist vorübergehend gesperrt.",
+    "token": {
+      "invalid": "Der Link ist ungültig oder abgelaufen."
+    }
   },
   "login": {
     "title": "Anmelden",
@@ -51,5 +54,17 @@
   "profile": {
     "title": "Profil",
     "signedInAs": "Angemeldet als"
+  },
+  "forgot": {
+    "title": "Passwort vergessen",
+    "submit": "Link anfordern",
+    "sent": "Falls ein bestätigtes Konto besteht, wurde ein Link gesendet."
+  },
+  "reset": {
+    "title": "Neues Passwort vergeben",
+    "newPassword": "Neues Passwort",
+    "submit": "Passwort speichern",
+    "done": "Dein Passwort ist geändert. Bestehende Sitzungen werden beendet.",
+    "requestNew": "Neuen Link anfordern"
   }
 }
