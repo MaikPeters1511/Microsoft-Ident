@@ -174,6 +174,32 @@
       "self": "Diese Aktion kannst du nicht auf dein eigenes Konto anwenden.",
       "unconfirmed": "Das Konto ist noch nicht bestätigt.",
       "notApplicable": "Diese Aktion passt nicht zum aktuellen Zustand des Kontos."
+    },
+    "detailTitle": "Konto",
+    "backToList": "Zurück zur Liste",
+    "confirmation": "E-Mail bestätigt",
+    "passkeys": "Passkeys",
+    "block": "Administrative Sperre",
+    "lockout": "Automatische Sperre",
+    "yes": "Ja",
+    "no": "Nein",
+    "since": "seit {{date}}",
+    "until": "bis {{date}}",
+    "done": "Die Aktion wurde ausgeführt.",
+    "actionsTitle": "Aktionen",
+    "actions": {
+      "grant": "Zum Administrator machen",
+      "revoke": "Administratorrolle entziehen",
+      "block": "Konto sperren",
+      "unblock": "Konto entsperren",
+      "resetTwoFactor": "2FA zurücksetzen",
+      "resend": "Bestätigung erneut senden"
+    },
+    "warnings": {
+      "grant": "Das Konto darf danach alle Konten verwalten.",
+      "revoke": "Das Konto verliert sofort den Zugriff auf die Administration.",
+      "block": "Die Anmeldung mit Passwort und Passkey wird gesperrt, laufende Sitzungen enden.",
+      "resetTwoFactor": "2FA und Wiederherstellungscodes werden entfernt, laufende Sitzungen enden. Prüfe vorher die Identität der Person."
     }
   }
 }

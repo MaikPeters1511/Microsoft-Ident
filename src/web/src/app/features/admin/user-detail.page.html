@@ -1,0 +1,58 @@
+<ng-container *transloco="let t">
+  <p><a routerLink="/admin/users">{{ t('admin.backToList') }}</a></p>
+  <h1>{{ t('admin.detailTitle') }}</h1>
+
+  <app-admin-notices [failure]="failure()" [returnUrl]="returnUrl" />
+  <p role="status">{{ done() ? t('admin.done') : '' }}</p>
+
+  @if (account(); as current) {
+    <dl>
+      <dt>{{ t('admin.email') }}</dt>
+      <dd>{{ current.email }}</dd>
+      <dt>{{ t('admin.displayName') }}</dt>
+      <dd>{{ current.displayName || '–' }}</dd>
+      <dt>{{ t('admin.roles') }}</dt>
+      <dd>
+        @for (role of current.roles; track role) {
+          <span>{{ t('roles.' + role) }}{{ $last ? '' : ', ' }}</span>
+        }
+      </dd>
+      <dt>{{ t('admin.confirmation') }}</dt>
+      <dd>{{ current.confirmed ? t('admin.yes') : t('admin.no') }}</dd>
+      <dt>{{ t('admin.twoFactor') }}</dt>
+      <dd>{{ current.twoFactorEnabled ? t('admin.yes') : t('admin.no') }}</dd>
+      <dt>{{ t('admin.passkeys') }}</dt>
+      <dd>{{ current.passkeyCount }}</dd>
+      <dt>{{ t('admin.block') }}</dt>
+      <dd>{{ current.blockedAt ? t('admin.since', { date: date(current.blockedAt) }) : t('admin.no') }}</dd>
+      <dt>{{ t('admin.lockout') }}</dt>
+      <dd>{{ current.lockedOutUntil ? t('admin.until', { date: date(current.lockedOutUntil) }) : t('admin.no') }}</dd>
+    </dl>
+
+    <h2>{{ t('admin.actionsTitle') }}</h2>
+    <div class="d-flex flex-wrap gap-2" data-test="actions">
+      @for (action of actions(); track action) {
+        <button type="button" class="btn-outline theme-primary" [attr.data-test]="action" [disabled]="busy()"
+          (click)="choose(action)">{{ t('admin.actions.' + action) }}</button>
+      }
+    </div>
+  }
+
+  <dialog #dialog class="dialog" aria-labelledby="admin-confirm-title">
+    @if (pending(); as action) {
+      <div class="dialog-header">
+        <h2 class="dialog-title" id="admin-confirm-title">{{ t('admin.actions.' + action) }}</h2>
+      </div>
+      <div class="dialog-body">
+        <p><strong>{{ account()?.email }}</strong></p>
+        <p class="mb-0">{{ t('admin.warnings.' + action) }}</p>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-solid theme-secondary" (click)="closeDialog()">{{ t('twoFactor.cancel') }}</button>
+        <button type="button" class="btn-solid theme-danger" data-test="confirm" (click)="confirm()">
+          {{ t('admin.actions.' + action) }}
+        </button>
+      </div>
+    }
+  </dialog>
+</ng-container>
