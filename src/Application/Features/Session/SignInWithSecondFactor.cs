@@ -23,6 +23,7 @@ public static class SignInWithSecondFactorHandler
                 ? factor.RedeemRecoveryCodeAsync(account.Id, code)
                 : factor.VerifyAuthenticatorCodeAsync(account.Id, code),
             resetFailuresOnSuccess: true, credentials, outbox);
-        return passed;
+        // Während der Prüfung kann das Konto gesperrt worden sein.
+        return passed && await accounts.FindByIdAsync(account.Id) is { Blocked: false };
     }
 }

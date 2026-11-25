@@ -39,8 +39,10 @@ public static class SignInWithPasswordHandler
         if (!await PasswordGate.PassesAsync(account, password, accounts, credentials, outbox))
             return new SignInDenied();
 
+        // Neu lesen: Der Stand von vor der Kontosperre kann veraltet sein, etwa wenn gerade gesperrt wurde.
         // Nach dem Passwort und ohne eigene Meldung: Die Sperre ist von außen nicht erkennbar.
-        if (account.Blocked) return new SignInDenied();
+        if (await accounts.FindByIdAsync(account.Id) is not { Blocked: false } current) return new SignInDenied();
+        account = current;
 
         if (!account.Confirmed) return new SignInUnconfirmed();
         return account.TwoFactorEnabled ? new SecondFactorRequired(account.Id) : new SignInAllowed(account.Id);

@@ -18,10 +18,17 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
 
     private readonly SemaphoreSlim _exclusive = new(1, 1);
 
+    /// <summary>Stellt eine Änderung nach, die zwischen Nachschlagen und Kontosperre wirksam wird.</summary>
+    public Action? OnExclusive { get; set; }
+
     public async Task<T> ExclusiveAsync<T>(AccountRef account, Func<Task<T>> action)
     {
         await _exclusive.WaitAsync();
-        try { return await action(); }
+        try
+        {
+            OnExclusive?.Invoke();
+            return await action();
+        }
         finally { _exclusive.Release(); }
     }
 
