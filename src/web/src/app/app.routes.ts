@@ -4,37 +4,45 @@ import { authGuard } from './core/auth.guard';
 export const routes: Routes = [
   {
     path: 'forgot-password',
+    title: 'forgot.title',
     loadComponent: () => import('./features/recovery/forgot-password.page').then((m) => m.ForgotPasswordPage),
   },
   {
     path: 'reset-password',
+    title: 'reset.title',
     loadComponent: () => import('./features/recovery/reset-password.page').then((m) => m.ResetPasswordPage),
   },
   {
     path: 'login',
+    title: 'login.title',
     loadComponent: () => import('./features/session/login.page').then((m) => m.LoginPage),
   },
   {
     path: 'profile',
+    title: 'profile.title',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
   },
   {
     path: 'admin/users',
+    title: 'admin.title',
     canActivate: [authGuard],
     loadComponent: () => import('./features/admin/user-list.page').then((m) => m.UserListPage),
   },
   {
     path: 'admin/users/:id',
+    title: 'admin.detailTitle',
     canActivate: [authGuard],
     loadComponent: () => import('./features/admin/user-detail.page').then((m) => m.UserDetailPage),
   },
   {
     path: 'register',
+    title: 'register.title',
     loadComponent: () => import('./features/registration/register.page').then((m) => m.RegisterPage),
   },
   {
     path: 'confirm-email',
+    title: 'confirm.title',
     loadComponent: () => import('./features/registration/confirm-email.page').then((m) => m.ConfirmEmailPage),
   },
 ];

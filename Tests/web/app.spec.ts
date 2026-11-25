@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { App } from '../../src/web/src/app/app';
 import de from '../../src/web/public/i18n/de.json';
@@ -17,7 +17,7 @@ describe('App', () => {
       translocoConfig: { availableLangs: ['de', 'en'], defaultLang: 'de' },
       preloadLangs: true,
     })],
-    providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    providers: [provideRouter([{ path: '', children: [] }]), provideHttpClient(), provideHttpClientTesting()],
   }));
 
   it('zeigt Produktnamen, Hauptbereich und beschriftete Umschalter', async () => {
@@ -31,6 +31,21 @@ describe('App', () => {
       expect(element.querySelector(`label[for="${id}"]`)).not.toBeNull();
       expect(element.querySelector(`select#${id}`)).not.toBeNull();
     }
+  });
+
+  it('setzt den Fokus auf den Hauptbereich, wenn er beim Seitenwechsel verloren ginge', async () => {
+    const fixture = TestBed.createComponent(App);
+    document.body.appendChild(fixture.nativeElement);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    (document.activeElement as HTMLElement | null)?.blur();
+
+    await router.navigateByUrl('/?weiter');
+    await fixture.whenStable();
+
+    expect(document.activeElement?.id).toBe('main');
+    document.body.replaceChildren();
   });
 
   async function renderWith(status: number, body: unknown) {
