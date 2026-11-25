@@ -4,10 +4,11 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthApi } from '../../core/auth-api';
 import { errorKeys } from '../../core/error-keys';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 @Component({
   selector: 'app-forgot-password-page',
-  imports: [ReactiveFormsModule, TranslocoDirective],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './forgot-password.page.html',
 })

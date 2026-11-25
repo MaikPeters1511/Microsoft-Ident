@@ -7,6 +7,7 @@ import { AuthApi } from '../../core/auth-api';
 import { PasskeyService, passkeyErrorKeys } from '../../core/passkey.service';
 import { PreferencesService } from '../../core/preferences.service';
 import { ReauthenticationNotice, needsReauthentication } from './reauthentication-notice.component';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 interface Passkey {
   id: string;
@@ -16,7 +17,7 @@ interface Passkey {
 
 @Component({
   selector: 'app-passkeys-section',
-  imports: [ReactiveFormsModule, TranslocoDirective, ReauthenticationNotice],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective, ReauthenticationNotice],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './passkeys.section.html',
 })

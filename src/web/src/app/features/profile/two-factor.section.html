@@ -28,11 +28,15 @@
     <p>{{ t('twoFactor.scan') }}</p>
     <app-qr-code [value]="current.uri" [label]="t('twoFactor.qrLabel')" />
     <p>{{ t('twoFactor.manualKey') }} <code>{{ current.sharedKey }}</code></p>
-    <form [formGroup]="form" (ngSubmit)="enable()" data-test="enable-form" novalidate>
+    <form appFocusInvalid [formGroup]="form" (ngSubmit)="enable()" data-test="enable-form" novalidate>
       <div class="mb-3">
         <label class="form-label" for="setupCode">{{ t('secondFactor.code') }}</label>
         <input id="setupCode" type="text" class="form-control" formControlName="code" autocomplete="one-time-code"
-          inputmode="numeric" />
+          inputmode="numeric" [attr.aria-invalid]="codeSubmitted() && form.controls.code.invalid"
+          [attr.aria-describedby]="codeSubmitted() && form.controls.code.invalid ? 'setupCode-error' : null" />
+        @if (codeSubmitted() && form.controls.code.invalid) {
+          <p id="setupCode-error" class="fg-danger">{{ t('secondFactor.required') }}</p>
+        }
       </div>
       <button type="submit" class="btn-solid theme-primary" [disabled]="busy()">{{ t('twoFactor.activate') }}</button>
     </form>

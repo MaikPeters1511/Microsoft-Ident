@@ -4,10 +4,11 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthApi } from '../../core/auth-api';
 import { errorKeys } from '../../core/error-keys';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 @Component({
   selector: 'app-password-section',
-  imports: [ReactiveFormsModule, TranslocoDirective],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mb-5" aria-labelledby="password-heading" *transloco="let t">
@@ -19,7 +20,7 @@ import { errorKeys } from '../../core/error-keys';
           }
         </div>
       }
-      <form [formGroup]="form" (ngSubmit)="change()" data-test="password-form" novalidate>
+      <form appFocusInvalid [formGroup]="form" (ngSubmit)="change()" data-test="password-form" novalidate>
         <div class="mb-3">
           <label class="form-label" for="currentPassword">{{ t('profile.currentPassword') }}</label>
           <input id="currentPassword" type="password" class="form-control" formControlName="currentPassword"

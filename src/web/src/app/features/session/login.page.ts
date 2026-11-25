@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -9,10 +9,11 @@ import { SessionService } from '../../core/session.service';
 import { RegistrationApiService } from '../registration/registration-api.service';
 import { PasskeySignInComponent } from './passkey-sign-in.component';
 import { SecondFactorComponent } from './second-factor.component';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective, SecondFactorComponent, PasskeySignInComponent],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, RouterLink, TranslocoDirective, SecondFactorComponent, PasskeySignInComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.page.html',
 })
@@ -21,8 +22,6 @@ export class LoginPage {
   private readonly registration = inject(RegistrationApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
-  private readonly passwordInput = viewChild<ElementRef<HTMLInputElement>>('passwordInput');
 
   private readonly passkeySignIn = viewChild(PasskeySignInComponent);
 
@@ -43,11 +42,7 @@ export class LoginPage {
 
   protected submit(): void {
     this.submitted.set(true);
-    if (this.form.invalid) {
-      const first = this.form.controls.email.invalid ? this.emailInput() : this.passwordInput();
-      first?.nativeElement.focus();
-      return;
-    }
+    if (this.form.invalid) return;
     const { email, password } = this.form.getRawValue();
     this.start();
     this.unconfirmedEmail.set(null);

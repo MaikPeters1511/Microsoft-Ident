@@ -6,10 +6,11 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorKeys } from '../../core/error-keys';
 import { SessionService } from '../../core/session.service';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 @Component({
   selector: 'app-second-factor',
-  imports: [ReactiveFormsModule, TranslocoDirective],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
@@ -21,7 +22,7 @@ import { SessionService } from '../../core/session.service';
           }
         </div>
       }
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <form appFocusInvalid [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="mb-3">
           <label class="form-label" for="code">
             {{ recovery() ? t('secondFactor.recoveryCode') : t('secondFactor.code') }}

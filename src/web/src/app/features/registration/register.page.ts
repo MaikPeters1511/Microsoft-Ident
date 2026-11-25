@@ -7,10 +7,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { PreferencesService } from '../../core/preferences.service';
 import { errorKeys } from '../../core/error-keys';
 import { RegistrationApiService } from './registration-api.service';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, TranslocoDirective],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './register.page.html',
 })
@@ -19,8 +20,6 @@ export class RegisterPage {
   private readonly preferences = inject(PreferencesService);
   private readonly injector = inject(Injector);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
-  private readonly emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
-  private readonly passwordInput = viewChild<ElementRef<HTMLInputElement>>('passwordInput');
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email]],
@@ -38,11 +37,7 @@ export class RegisterPage {
 
   protected submit(): void {
     this.submitted.set(true);
-    if (this.form.invalid) {
-      const first = this.form.controls.email.invalid ? this.emailInput() : this.passwordInput();
-      first?.nativeElement.focus();
-      return;
-    }
+    if (this.form.invalid) return;
     const { email, password } = this.form.getRawValue();
     this.start();
     this.api

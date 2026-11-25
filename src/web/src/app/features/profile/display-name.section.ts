@@ -5,10 +5,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthApi } from '../../core/auth-api';
 import { errorKeys } from '../../core/error-keys';
 import { SessionService } from '../../core/session.service';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 @Component({
   selector: 'app-display-name-section',
-  imports: [ReactiveFormsModule, TranslocoDirective],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mb-5" aria-labelledby="general-heading" *transloco="let t">
@@ -21,7 +22,7 @@ import { SessionService } from '../../core/session.service';
           }
         </div>
       }
-      <form [formGroup]="form" (ngSubmit)="save()" data-test="name-form" novalidate>
+      <form appFocusInvalid [formGroup]="form" (ngSubmit)="save()" data-test="name-form" novalidate>
         <div class="mb-3">
           <label class="form-label" for="displayName">{{ t('profile.displayName') }}</label>
           <input id="displayName" type="text" class="form-control" formControlName="displayName" autocomplete="nickname"

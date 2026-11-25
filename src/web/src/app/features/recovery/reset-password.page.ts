@@ -8,10 +8,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthApi } from '../../core/auth-api';
 import { errorKeys } from '../../core/error-keys';
 import { SessionService } from '../../core/session.service';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 @Component({
   selector: 'app-reset-password-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, RouterLink, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reset-password.page.html',
 })

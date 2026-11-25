@@ -7,10 +7,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { errorKeys } from '../../core/error-keys';
 import { RegistrationApiService } from './registration-api.service';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 @Component({
   selector: 'app-confirm-email-page',
-  imports: [ReactiveFormsModule, RouterLink, TranslocoDirective],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, RouterLink, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './confirm-email.page.html',
 })

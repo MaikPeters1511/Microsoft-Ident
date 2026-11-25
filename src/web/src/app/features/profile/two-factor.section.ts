@@ -7,6 +7,7 @@ import { AuthApi } from '../../core/auth-api';
 import { errorKeys } from '../../core/error-keys';
 import { QrCodeComponent } from './qr-code.component';
 import { ReauthenticationNotice, needsReauthentication } from './reauthentication-notice.component';
+import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
 
 interface Status {
   enabled: boolean;
@@ -24,7 +25,7 @@ interface RecoveryCodes {
 
 @Component({
   selector: 'app-two-factor-section',
-  imports: [ReactiveFormsModule, TranslocoDirective, QrCodeComponent, ReauthenticationNotice],
+  imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective, QrCodeComponent, ReauthenticationNotice],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './two-factor.section.html',
 })
@@ -37,6 +38,7 @@ export class TwoFactorSection {
     code: ['', [Validators.required, Validators.maxLength(64)]],
   });
   protected readonly status = signal<Status | null>(null);
+  protected readonly codeSubmitted = signal(false);
   protected readonly setup = signal<Setup | null>(null);
   /** Nur bis zur Bestätigung im Speicher; der Server zeigt sie kein zweites Mal. */
   protected readonly codes = signal<string[] | null>(null);
@@ -51,11 +53,13 @@ export class TwoFactorSection {
   protected beginSetup(): void {
     this.run(this.api.post<Setup>('/api/auth/two-factor/setup', {}), (setup) => {
       this.form.reset();
+      this.codeSubmitted.set(false);
       this.setup.set(setup);
     });
   }
 
   protected enable(): void {
+    this.codeSubmitted.set(true);
     if (this.form.invalid) return;
     const code = this.form.getRawValue().code.trim();
     this.run(this.api.post<RecoveryCodes>('/api/auth/two-factor/enable', { code }), (result) => {

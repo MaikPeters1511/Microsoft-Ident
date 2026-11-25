@@ -21,7 +21,7 @@
       @for (passkey of list; track passkey.id) {
         <li class="list-group-item d-flex flex-wrap gap-2 align-items-center justify-content-between">
           @if (editing() === passkey.id) {
-            <form class="w-100" [formGroup]="form" (ngSubmit)="rename(passkey.id)" novalidate>
+            <form appFocusInvalid class="w-100" [formGroup]="form" (ngSubmit)="rename(passkey.id)" novalidate>
               <label class="form-label" for="passkeyName">{{ t('passkeys.name') }}</label>
               <input id="passkeyName" type="text" class="form-control mb-2" formControlName="name"
                 [attr.aria-invalid]="submitted() && form.controls.name.invalid"
