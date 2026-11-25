@@ -1,0 +1,167 @@
+using App.Application.Abstractions;
+using App.Application.Features.Administration;
+using App.Application.Features.Mail;
+using App.Domain.Accounts;
+
+namespace App.Application.Tests;
+
+public class AdministrationTests
+{
+    private const string Admin = "admin@example.test";
+    private const string Target = "ziel@example.test";
+
+    private readonly FakeAccounts _accounts = new();
+    private readonly FakeAdministration _store = new();
+    private readonly RecordingOutbox _outbox = new();
+    private readonly PublicUrl _url = new(new Uri("https://app.test"));
+
+    public AdministrationTests()
+    {
+        _accounts.Add(Admin, "ein-langes-passwort", confirmed: true);
+        _accounts.Add(Target, "ein-langes-passwort", confirmed: true);
+        _store.Add(Admin, a => a.IsAdministrator = true);
+        _store.Add(Target);
+    }
+
+    private Task<ChangeAccountStatus> ChangeAsync(AdminAction action, string target = Target, string actor = Admin) =>
+        ChangeAccountHandler.Handle(new(actor, target, action), _store, _accounts,
+            new FakeSecondFactor(_accounts), _outbox, _url);
+
+    [Test]
+    [Arguments(AdminAction.GrantAdministrator, AccountMailKind.AdministratorGranted)]
+    [Arguments(AdminAction.Block, AccountMailKind.AccountBlocked)]
+    public async Task Action_IsRecorded_AndNotifiesTheTarget(AdminAction action, AccountMailKind mail)
+    {
+        await Assert.That(await ChangeAsync(action)).IsEqualTo(ChangeAccountStatus.Done);
+
+        await Assert.That(_store.Records).IsEquivalentTo([((string?)Admin, Target, action)]);
+        await Assert.That(_outbox.Sent.Single().Kind).IsEqualTo(mail);
+        await Assert.That(_outbox.Sent.Single().To).IsEqualTo(Target);
+    }
+
+    [Test]
+    [Arguments(AdminAction.RevokeAdministrator, AccountMailKind.AdministratorRevoked)]
+    [Arguments(AdminAction.Unblock, AccountMailKind.AccountUnblocked)]
+    [Arguments(AdminAction.ResetTwoFactor, AccountMailKind.TwoFactorReset)]
+    public async Task ReversingAction_IsRecorded_AndNotifies(AdminAction action, AccountMailKind mail)
+    {
+        var target = _store.Accounts[Target];
+        target.IsAdministrator = target.Blocked = target.TwoFactor = true;
+        _accounts.SetTwoFactor(Target, true);
+
+        await Assert.That(await ChangeAsync(action)).IsEqualTo(ChangeAccountStatus.Done);
+
+        await Assert.That(_store.Records.Single().Action).IsEqualTo(action);
+        await Assert.That(_outbox.Sent.Single().Kind).IsEqualTo(mail);
+        if (action == AdminAction.ResetTwoFactor)
+            await Assert.That(_accounts.HasTwoFactor(Target)).IsFalse();
+    }
+
+    [Test]
+    public async Task ActionWithoutEffect_IsNeitherRecordedNorAnnounced()
+    {
+        await Assert.That(await ChangeAsync(AdminAction.Unblock)).IsEqualTo(ChangeAccountStatus.Done);
+
+        await Assert.That(_store.Records).IsEmpty();
+        await Assert.That(_outbox.Sent).IsEmpty();
+    }
+
+    [Test]
+    public async Task ActionAgainstOneself_IsRefused()
+    {
+        await Assert.That(await ChangeAsync(AdminAction.Block, target: Admin)).IsEqualTo(ChangeAccountStatus.Self);
+
+        await Assert.That(_store.Accounts[Admin].Blocked).IsFalse();
+    }
+
+    [Test]
+    public async Task ActorWithoutActiveRole_ChangesNothing()
+    {
+        _store.Accounts[Admin].Blocked = true;
+
+        await Assert.That(await ChangeAsync(AdminAction.Block)).IsEqualTo(ChangeAccountStatus.NotAdministrator);
+
+        await Assert.That(_store.Accounts[Target].Blocked).IsFalse();
+    }
+
+    [Test]
+    public async Task UnknownTarget_IsNotFound() =>
+        await Assert.That(await ChangeAsync(AdminAction.Block, target: "fehlt")).IsEqualTo(ChangeAccountStatus.NotFound);
+
+    [Test]
+    public async Task TwoAdministrators_RevokingEachOther_LeaveOne()
+    {
+        _store.Accounts[Target].IsAdministrator = true;
+
+        var results = await Task.WhenAll(
+            ChangeAsync(AdminAction.RevokeAdministrator, Target, Admin),
+            ChangeAsync(AdminAction.RevokeAdministrator, Admin, Target));
+
+        await Assert.That(results.Order()).IsEquivalentTo(
+            [ChangeAccountStatus.Done, ChangeAccountStatus.NotAdministrator]);
+        await Assert.That(_store.Accounts.Values.Count(a => a.IsAdministrator)).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ResendingConfirmation_SendsALink()
+    {
+        _store.Accounts[Target].Confirmed = false;
+
+        await Assert.That(await ChangeAsync(AdminAction.ResendConfirmation)).IsEqualTo(ChangeAccountStatus.Done);
+
+        await Assert.That(_outbox.Sent.Single().Kind).IsEqualTo(AccountMailKind.Confirmation);
+        await Assert.That(_outbox.Sent.Single().Link).Contains("/confirm-email?");
+    }
+
+    [Test]
+    public async Task Search_UsesFixedPageSize_AndSanitizesInput()
+    {
+        await SearchAccountsHandler.Handle(new("  max  ", -3), _store);
+        await Assert.That(_store.LastSearch).IsEqualTo(("max", 1, 20));
+
+        await SearchAccountsHandler.Handle(new(new string('a', 400), int.MaxValue), _store);
+        await Assert.That(_store.LastSearch.Search.Length).IsEqualTo(254);
+        await Assert.That(_store.LastSearch.Page).IsEqualTo(100_000);
+    }
+
+    private Task EnsureAsync(string? configured) => EnsureInitialAdministratorHandler.Handle(
+        new(), InitialAdministrator.From(configured), _accounts, _store);
+
+    [Test]
+    public async Task ConfiguredConfirmedAccount_BecomesFirstAdministrator()
+    {
+        _store.Accounts[Admin].IsAdministrator = false;
+
+        await EnsureAsync(Target);
+
+        await Assert.That(_store.Accounts[Target].IsAdministrator).IsTrue();
+        await Assert.That(_store.Records)
+            .IsEquivalentTo([((string?)null, Target, AdminAction.GrantAdministrator)]);
+    }
+
+    [Test]
+    public async Task WithExistingAdministrator_ConfigurationHasNoEffect()
+    {
+        await EnsureAsync(Target);
+
+        await Assert.That(_store.Accounts[Target].IsAdministrator).IsFalse();
+    }
+
+    [Test]
+    public async Task UnconfirmedOrMissingAccount_GetsNothing()
+    {
+        _store.Accounts[Admin].IsAdministrator = false;
+        _accounts.Add("offen@example.test", "ein-langes-passwort", confirmed: false);
+        _store.Add("offen@example.test", a => a.Confirmed = false);
+
+        await EnsureAsync("offen@example.test");
+        await EnsureAsync("niemand@example.test");
+        await EnsureAsync(null);
+
+        await Assert.That(_store.Records).IsEmpty();
+    }
+
+    [Test]
+    public void InvalidConfiguration_FailsLoudly() =>
+        Assert.Throws<InvalidOperationException>(() => InitialAdministrator.From("kein-at-zeichen"));
+}

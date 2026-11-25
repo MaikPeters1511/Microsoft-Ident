@@ -36,6 +36,9 @@ public static class SignInWithPasswordHandler
         if (!await PasswordGate.PassesAsync(account, password, accounts, credentials, outbox))
             return new SignInDenied();
 
+        // Nach dem Passwort und ohne eigene Meldung: Die Sperre ist von außen nicht erkennbar.
+        if (account.Blocked) return new SignInDenied();
+
         if (!account.Confirmed) return new SignInUnconfirmed();
         return account.TwoFactorEnabled ? new SecondFactorRequired(account.Id) : new SignInAllowed(account.Id);
     }

@@ -12,7 +12,7 @@ public static class SignInWithSecondFactorHandler
     {
         var code = command.Code?.Trim() ?? "";
         if (code.Length is 0 or > 64 || string.IsNullOrEmpty(command.AccountId)
-            || await accounts.FindByIdAsync(command.AccountId) is not { Confirmed: true, TwoFactorEnabled: true } account)
+            || await accounts.FindByIdAsync(command.AccountId) is not { Confirmed: true, TwoFactorEnabled: true, Blocked: false } account)
             return false;
 
         var (passed, _) = await CredentialGate.TryAsync(account,

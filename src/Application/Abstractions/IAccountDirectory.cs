@@ -4,7 +4,8 @@ namespace App.Application.Abstractions;
 
 public record NewAccount(EmailAddress Email, string Password, Language Language, Theme Theme);
 
-public record AccountRef(string Id, string Email, Language Language, bool Confirmed, bool TwoFactorEnabled = false);
+public record AccountRef(string Id, string Email, Language Language, bool Confirmed, bool TwoFactorEnabled = false,
+    bool Blocked = false);
 
 public interface IAccountDirectory
 {

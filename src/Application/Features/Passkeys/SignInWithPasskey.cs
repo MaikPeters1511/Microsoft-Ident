@@ -22,6 +22,6 @@ public static class SignInWithPasskeyHandler
             || await passkeys.VerifyAssertionAsync(command.CredentialJson!) is not { } accountId)
             return null;
         // Die Prüfung durch Identity berücksichtigt den Kontostatus nicht.
-        return await accounts.FindByIdAsync(accountId) is { Confirmed: true } ? accountId : null;
+        return await accounts.FindByIdAsync(accountId) is { Confirmed: true, Blocked: false } ? accountId : null;
     }
 }
