@@ -516,8 +516,8 @@ Jede Stufe ist für sich lauffähig. Je Stufe: Scenarios als `.feature` (Red), d
 - [x] 4. Registrierung und E-Mail-Bestätigung
 - [x] 5. Passwort-Anmeldung, Sitzung, Abmelden, geschützte Seiten, Antiforgery, Rate Limiting
 - [x] 6. Passwort-Wiederherstellung
-- [ ] 7. Profilseite: Anzeigename, Sprache und Theme im Konto, Passwort ändern
-- [ ] 8. 2FA: Einrichtung, Anmeldung, Wiederherstellungscodes
+- [x] 7. Profilseite: Anzeigename, Sprache und Theme im Konto, Passwort ändern
+- [x] 8. 2FA: Einrichtung, Anmeldung, Wiederherstellungscodes
 - [ ] 9. Passkeys: Hinzufügen, Anmelden, Verwalten
 - [ ] 10. Rollen, erster Administrator, Admin-Oberfläche und Protokoll
 - [ ] 11. i18n-, Theme-Kontrast- und Barrierefreiheitsprüfung

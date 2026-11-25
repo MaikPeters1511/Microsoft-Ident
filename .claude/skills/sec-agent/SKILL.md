@@ -57,6 +57,8 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **Rate Limit:** Den Antiforgery-Abruf nicht in dasselbe Kontingent wie die Anmeldefunktionen legen.
 - **Sperre und Parallelität:** "Gesperrt?" prüfen, Passwort prüfen und Fehlversuch zählen ist ohne Kontosperre umgehbar (gemessen: 18 statt 5 Prüfungen). Jede Passwort- oder Codeprüfung läuft über `PasswordGate` bzw. `ICredentialService.ExclusiveAsync` (Zeilensperre). Das gilt auch für 2FA-Codes.
 - **Kontobestätigung:** Nie allein durch einen Link (Übernahme durch Vorab-Registrierung); Passwort verlangen und nicht automatisch beim Laden der Seite absenden.
+- **2FA:** Identity akzeptiert denselben TOTP-Code mehrfach (eigener Replay-Schutz nötig) und speichert Schlüssel und Wiederherstellungscodes im Klartext (`ProtectedUserStore`). Bei aktiver 2FA darf ein richtiges Passwort den Fehlerzähler nicht zurücksetzen.
+- **Sitzungsdaten:** Methode und Zeit in `AuthenticationProperties.Items`, nicht als Claims. Nach Änderungen am Security Stamp `RefreshSignInAsync`.
 - **Benutzername = E-Mail:** `AllowedUserNameCharacters = ""`, sonst scheitern gültige Adressen mit 500.
 
 ### Tests
