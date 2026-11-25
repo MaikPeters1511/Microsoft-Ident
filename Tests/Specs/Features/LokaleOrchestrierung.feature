@@ -10,3 +10,4 @@ Feature: Lokale Orchestrierung
         | postgres |
         | mailpit  |
         | api      |
+        | web      |

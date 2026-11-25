@@ -14,6 +14,7 @@ var api = builder.AddDotnetProject("api", "../[Api]/[Api].csproj")
 // WebAuthn braucht HTTPS: Zertifikat im Angular-Dev-Server und festen Port konfigurieren.
 builder.AddJavaScriptApp("web", "../[web]", "start")
     .WithReference(api).WaitFor(api)
-    .WithHttpsEndpoint(env: "PORT");
+    .WithHttpsEndpoint(port: 4200, env: "PORT", isProxied: false)
+    .WithHttpHealthCheck("/", endpointName: "https");
 
 builder.Build().Run();

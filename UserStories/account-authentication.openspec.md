@@ -1,6 +1,6 @@
 # Change: Anwendungsgrundgerüst mit Konto, Anmeldung, 2FA, Profil und Administration
 
-> **Status:** proposed
+> **Status:** in-progress
 > Ablage: `UserStories/account-authentication.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-account-authentication.openspec.md`)
 
 ## 1. Proposal (Why & What)
@@ -489,8 +489,8 @@ Tests/
 
 ## 8. Tasks (Implementierungs-Checkliste)
 Jede Stufe ist für sich lauffähig. Je Stufe: Scenarios als `.feature` (Red), dann TDD.
-- [ ] 1. ADRs schreiben
-- [ ] 2. Grundgerüst: Solution, AppHost, ServiceDefaults, PostgreSQL, Mailpit, leere Angular-App, Testprojekte
+- [x] 1. ADRs schreiben
+- [x] 2. Grundgerüst: Solution, AppHost, ServiceDefaults, PostgreSQL, Mailpit, leere Angular-App, Testprojekte
 - [ ] 3. Oberflächengerüst: Navigation, Sprach- und Theme-Umschaltung für Besucher
 - [ ] 4. Registrierung und E-Mail-Bestätigung
 - [ ] 5. Passwort-Anmeldung, Sitzung, Abmelden, geschützte Seiten, Antiforgery, Rate Limiting

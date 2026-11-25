@@ -23,7 +23,7 @@ Du bist der Infrastruktur- und Platform-Experte des Teams.
 
 ## Aspire 17
 Vorlage: [AppHost Template](./resources/AppHost.template.cs).
-- **Voraussetzung:** Aspire 17 verlangt mindestens .NET 10; dieses Projekt nutzt `net11.0`.
+- **Voraussetzung:** Aspire 17 verlangt mindestens .NET 10; dieses Projekt nutzt `net11.0`. C#-AppHosts brauchen zwingend das Aspire-CLI-Bundle passender Version (`ASPIRE013`).
 - **AppHost-Projekt:** `Sdk="Microsoft.NET.Sdk"` mit `PackageReference` auf `Aspire.Hosting.AppHost` und `Aspire.Hosting.Dotnet` (17.0.0). `Aspire.AppHost.Sdk` ist obsolet (`ASPIRE012`).
 - **Projekte registrieren:** `builder.AddDotnetProject("api", "../Api/Api.csproj")`. `AddProject` ist deprecated, `AddCSharpApp` obsolet.
 - **Integrationstests:** `DistributedApplicationTestingBuilder.CreateAsync<Projects.AppHost>()` braucht weiterhin die passende Projektreferenz auf den AppHost.

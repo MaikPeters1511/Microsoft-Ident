@@ -51,7 +51,7 @@ Jeder Folgeplan wird nach Abschluss des vorherigen geschrieben.
 
 **Interfaces:** Produces die verbindlichen Entscheidungen für alle Folgepläne.
 
-- [ ] **Step 1:** Jede Datei mit den Abschnitten `# NNNN – Titel`, `Status: angenommen (2026-11-25)`, `## Kontext`, `## Entscheidung`, `## Konsequenzen` anlegen. Inhalt:
+- [x] **Step 1:** Jede Datei mit den Abschnitten `# NNNN – Titel`, `Status: angenommen (2026-11-25)`, `## Kontext`, `## Entscheidung`, `## Konsequenzen` anlegen. Inhalt:
 
 | ADR | Kontext | Entscheidung | Konsequenzen |
 |---|---|---|---|
@@ -61,7 +61,7 @@ Jeder Folgeplan wird nach Abschluss des vorherigen geschrieben.
 | 0004 | Gewünscht ist Bootstrap 6; stabil ist nur 5.3 | `6.0.0-alpha.2` exakt gepinnt, ohne `ng-bootstrap` | Brüche bis zur Beta möglich; Browser ab Chrome/Edge 138, Firefox 147, Safari 26 |
 | 0005 | Admin-Funktionen sind besonders schützenswert | Feste Rollen Benutzer/Administrator; Admin nur mit Passkey oder Passwort + zweitem Faktor; erster Admin über `Admin:InitialEmail`; administrative Sperre getrennt von automatischer Sperre | Policy prüft Rolle, Methode und Aktualität serverseitig; Verlust aller Faktoren des einzigen Admins ist nicht über die UI behebbar |
 
-- [ ] **Step 2: Commit** `docs(adr): record auth, i18n and UI decisions`
+- [x] **Step 2: Commit** `docs(adr): record auth, i18n and UI decisions`
 
 ### Task 2: Solution mit standardmäßig abgesicherter API
 
@@ -71,7 +71,7 @@ Jeder Folgeplan wird nach Abschluss des vorherigen geschrieben.
 
 **Interfaces:** Produces `builder.AddServiceDefaults()`, `app.MapDefaultEndpoints()`, `public partial class Program`, Endpoint `GET /health`.
 
-- [ ] **Step 1:** `global.json`, `Directory.Build.props`, `Directory.Packages.props`:
+- [x] **Step 1:** `global.json`, `Directory.Build.props`, `Directory.Packages.props`:
 
 ```json
 {
@@ -112,7 +112,7 @@ Jeder Folgeplan wird nach Abschluss des vorherigen geschrieben.
 </Project>
 ```
 
-- [ ] **Step 2:** Projekte erzeugen. `Domain`, `Application`, `Infrastructure`, `ServiceDefaults`: `Sdk="Microsoft.NET.Sdk"`; `Api`: `Sdk="Microsoft.NET.Sdk.Web"`. Referenzen: `Application → Domain`, `Infrastructure → Application`, `Api → Application, Infrastructure, ServiceDefaults`. `Domain` hat keine Referenzen und keine Pakete.
+- [x] **Step 2:** Projekte erzeugen. `Domain`, `Application`, `Infrastructure`, `ServiceDefaults`: `Sdk="Microsoft.NET.Sdk"`; `Api`: `Sdk="Microsoft.NET.Sdk.Web"`. Referenzen: `Application → Domain`, `Infrastructure → Application`, `Api → Application, Infrastructure, ServiceDefaults`. `Domain` hat keine Referenzen und keine Pakete.
 
 `ServiceDefaults.csproj`:
 ```xml
@@ -130,7 +130,7 @@ Jeder Folgeplan wird nach Abschluss des vorherigen geschrieben.
 </Project>
 ```
 
-- [ ] **Step 3: Failing Test** `Tests/Api.Tests` (`OutputType Exe`, Pakete `TUnit`, `Microsoft.AspNetCore.Mvc.Testing`, Referenz `src/Api`):
+- [x] **Step 3: Failing Test** `Tests/Api.Tests` (`OutputType Exe`, Pakete `TUnit`, `Microsoft.AspNetCore.Mvc.Testing`, Referenz `src/Api`):
 
 ```csharp
 using System.Net;
@@ -165,8 +165,8 @@ public class SecureByDefaultTests
 }
 ```
 
-- [ ] **Step 4:** Run `dotnet test --project Tests/Api.Tests`. Expected: FAIL (`Program` bzw. Endpoints fehlen).
-- [ ] **Step 5:** `src/ServiceDefaults/Extensions.cs`:
+- [x] **Step 4:** Run `dotnet test --project Tests/Api.Tests`. Expected: FAIL (`Program` bzw. Endpoints fehlen).
+- [x] **Step 5:** `src/ServiceDefaults/Extensions.cs`:
 
 ```csharp
 using Microsoft.AspNetCore.Builder;
@@ -243,8 +243,8 @@ app.Run();
 public partial class Program;
 ```
 
-- [ ] **Step 6:** Run `dotnet test --project Tests/Api.Tests`. Expected: 2 bestanden. `dotnet build App.slnx`: 0 Warnungen.
-- [ ] **Step 7: Commit** `feat: add solution skeleton with secure-by-default api`
+- [x] **Step 6:** Run `dotnet test --project Tests/Api.Tests`. Expected: 2 bestanden. `dotnet build App.slnx`: 0 Warnungen.
+- [x] **Step 7: Commit** `feat: add solution skeleton with secure-by-default api`
 
 ### Task 3: AppHost mit PostgreSQL, Mailpit und API
 
@@ -254,8 +254,8 @@ public partial class Program;
 
 **Interfaces:** Produces Ressourcennamen `postgres`, `appdb`, `mailpit` (Endpoints `smtp`, `ui`), `api`; Typ `App.AppHost.AppHostMarker`.
 
-- [ ] **Step 1:** CLI aktualisieren (nach Freigabe): `dotnet tool update --global Aspire.Cli --version 17.0.0`, dann `aspire --version`. Expected: `17.0.0+…`.
-- [ ] **Step 2: Failing Scenario.** `Specs.csproj` (`OutputType Exe`, Pakete `TUnit`, `Reqnroll.TUnit`, `Aspire.Hosting.Testing`, Referenz `src/AppHost`).
+- [x] **Step 1:** CLI aktualisieren (nach Freigabe): `dotnet tool update --global Aspire.Cli --version 17.0.0`, dann `aspire --version`. Expected: `17.0.0+…`.
+- [x] **Step 2: Failing Scenario.** `Specs.csproj` (`OutputType Exe`, Pakete `TUnit`, `Reqnroll.TUnit`, `Aspire.Hosting.Testing`, Referenz `src/AppHost`).
 
 ```gherkin
 Feature: Lokale Orchestrierung
@@ -315,8 +315,8 @@ public sealed class OrchestrationSteps : IAsyncDisposable
 }
 ```
 
-- [ ] **Step 3:** Run `dotnet test --project Tests/Specs`. Expected: FAIL, `AppHostMarker` fehlt. Falls `CreateAsync(Type, CancellationToken)` nicht existiert, Signatur in der Aspire-17-API nachschlagen, bevor Code geändert wird.
-- [ ] **Step 4:** AppHost anlegen. `AppHost.csproj`: `Sdk="Microsoft.NET.Sdk"`, `OutputType Exe`, `UserSecretsId app-apphost`, Pakete `Aspire.Hosting.AppHost`, `.Dotnet`, `.PostgreSQL`, `.JavaScript`. `AppHostMarker.cs`: `namespace App.AppHost; public sealed class AppHostMarker;`
+- [x] **Step 3:** Run `dotnet test --project Tests/Specs`. Expected: FAIL, `AppHostMarker` fehlt. Falls `CreateAsync(Type, CancellationToken)` nicht existiert, Signatur in der Aspire-17-API nachschlagen, bevor Code geändert wird.
+- [x] **Step 4:** AppHost anlegen. `AppHost.csproj`: `Sdk="Microsoft.NET.Sdk"`, `OutputType Exe`, `UserSecretsId app-apphost`, Pakete `Aspire.Hosting.AppHost`, `.Dotnet`, `.PostgreSQL`, `.JavaScript`. `AppHostMarker.cs`: `namespace App.AppHost; public sealed class AppHostMarker;`
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
@@ -339,8 +339,8 @@ builder.Build().Run();
 ```
 Ein Daten-Volume folgt in Plan 2 zusammen mit den Migrationen, damit Tests mit leerer Datenbank starten.
 
-- [ ] **Step 5:** `launchSettings.json` mit Profil `https` erzeugen (Vorlage: `dotnet new aspire-apphost` in einem Wegwerfordner; Ports übernehmen). `dotnet test --project Tests/Specs`. Expected: 1 Scenario bestanden. Bei Fehlern zuerst die Ressourcen-Logs lesen.
-- [ ] **Step 6: Commit** `feat: orchestrate postgres, mailpit and api with aspire 17`
+- [x] **Step 5:** `launchSettings.json` mit Profil `https` erzeugen (Vorlage: `dotnet new aspire-apphost` in einem Wegwerfordner; Ports übernehmen). `dotnet test --project Tests/Specs`. Expected: 1 Scenario bestanden. Bei Fehlern zuerst die Ressourcen-Logs lesen.
+- [x] **Step 6: Commit** `feat: orchestrate postgres, mailpit and api with aspire 17`
 
 ### Task 4: Angular-App mit Bootstrap 6 im AppHost
 
@@ -351,8 +351,8 @@ Ein Daten-Volume folgt in Plan 2 zusammen mit den Migrationen, damit Tests mit l
 
 **Interfaces:** Produces Ressource `web` auf `https://localhost:4200`; Pfad `/api` wird an die Ressource `api` weitergeleitet.
 
-- [ ] **Step 1: Failing Scenario:** in der Tabelle der Feature-Datei die Zeile `| web |` ergänzen. Run `dotnet test --project Tests/Specs`. Expected: FAIL (Ressource `web` unbekannt).
-- [ ] **Step 2:** App erzeugen:
+- [x] **Step 1: Failing Scenario:** in der Tabelle der Feature-Datei die Zeile `| web |` ergänzen. Run `dotnet test --project Tests/Specs`. Expected: FAIL (Ressource `web` unbekannt).
+- [x] **Step 2:** App erzeugen:
 ```bash
 npx @angular/cli@22.3 new web --directory src/web --style=scss --routing --ssr=false --skip-git --package-manager=npm
 ```
@@ -363,7 +363,7 @@ npm --prefix src/web install --save-exact bootstrap@6.0.0-alpha.2
 npm --prefix src/web install @floating-ui/dom@^1.8.0
 ```
 `src/web/src/styles.scss`: `@use "bootstrap/scss/bootstrap";`
-- [ ] **Step 3: Angular-Test** `Tests/web/app.spec.ts`:
+- [x] **Step 3: Angular-Test** `Tests/web/app.spec.ts`:
 ```ts
 import { TestBed } from '@angular/core/testing';
 import { App } from '../../src/web/src/app/app';
@@ -377,7 +377,7 @@ describe('App', () => {
 });
 ```
 Die erzeugte Datei `src/web/src/app/app.spec.ts` entfernen und `Tests/web` in `angular.json` (`test`-Target, `include`) und `tsconfig.spec.json` aufnehmen. Run `npm --prefix src/web test -- --watch=false`. Expected: FAIL (kein `main`). Findet der Runner Tests außerhalb des Projektordners nicht, Ursache anhand der Builder-Doku klären; Tests nicht nach `src/` verschieben.
-- [ ] **Step 4:** `app.html` ersetzen durch
+- [x] **Step 4:** `app.html` ersetzen durch
 ```html
 <main class="container">
   <h1>App</h1>
@@ -385,7 +385,7 @@ Die erzeugte Datei `src/web/src/app/app.spec.ts` entfernen und `Tests/web` in `a
 </main>
 ```
 Test erneut: Expected PASS.
-- [ ] **Step 5:** Proxy und Zertifikat. `proxy.conf.mjs`:
+- [x] **Step 5:** Proxy und Zertifikat. `proxy.conf.mjs`:
 ```js
 const target = process.env['services__api__https__0'];
 if (!target) throw new Error('API-Adresse fehlt: Anwendung über den AppHost starten.');
@@ -401,7 +401,7 @@ dotnet dev-certs https --export-path .certs/localhost.pem --format Pem --no-pass
 chmod 600 .certs/localhost.key
 ```
 `.gitignore` um `.certs/` ergänzen. In `angular.json` unter `serve.options`: `"proxyConfig": "proxy.conf.mjs"`, `"host": "localhost"`, `"ssl": true`, `"sslCert": "../../.certs/localhost.pem"`, `"sslKey": "../../.certs/localhost.key"`.
-- [ ] **Step 6:** In `src/AppHost/Program.cs` den API-Ausdruck einer Variable `api` zuweisen und vor `builder.Build()` einfügen:
+- [x] **Step 6:** In `src/AppHost/Program.cs` den API-Ausdruck einer Variable `api` zuweisen und vor `builder.Build()` einfügen:
 ```csharp
 builder.AddJavaScriptApp("web", "../web", "start")
     .WithReference(api).WaitFor(api)
@@ -409,7 +409,17 @@ builder.AddJavaScriptApp("web", "../web", "start")
     .WithHttpHealthCheck("/", endpointName: "https");
 ```
 Script `start` in `package.json`: `ng serve --port ${PORT:-4200}`.
-- [ ] **Step 7:** `scripts/export-dev-cert.sh`, dann `dotnet test`. Expected: alle Tests bestanden, 4 Dienste betriebsbereit.
-- [ ] **Step 8: Manuelle Prüfung:** `aspire run`; Dashboard zeigt vier gesunde Ressourcen; `https://localhost:4200` zeigt „App“ ohne Zertifikatswarnung; `https://localhost:4200/api/anything` liefert 401.
-- [ ] **Step 9:** `README.md` mit Voraussetzungen (.NET 11 SDK, Node ≥ 22.22.3/24.15/26, Docker, Aspire CLI 17), `scripts/export-dev-cert.sh`, `aspire run`, `dotnet test`. Im Skill `devops-agent` unter „Aspire 17“ ergänzen: „C#-AppHosts brauchen zwingend das Aspire-CLI-Bundle passender Version (`ASPIRE013`).“
-- [ ] **Step 10:** Spec-Tasks 1 und 2 abhaken, Status auf `in-progress`. **Commit** `feat(web): add angular 22 app with bootstrap 6 to apphost`
+- [x] **Step 7:** `scripts/export-dev-cert.sh`, dann `dotnet test`. Expected: alle Tests bestanden, 4 Dienste betriebsbereit.
+- [x] **Step 8: Manuelle Prüfung:** `aspire run`; Dashboard zeigt vier gesunde Ressourcen; `https://localhost:4200` zeigt „App“ ohne Zertifikatswarnung; `https://localhost:4200/api/anything` liefert 401.
+- [x] **Step 9:** `README.md` mit Voraussetzungen (.NET 11 SDK, Node ≥ 22.22.3/24.15/26, Docker, Aspire CLI 17), `scripts/export-dev-cert.sh`, `aspire run`, `dotnet test`. Im Skill `devops-agent` unter „Aspire 17“ ergänzen: „C#-AppHosts brauchen zwingend das Aspire-CLI-Bundle passender Version (`ASPIRE013`).“
+- [x] **Step 10:** Spec-Tasks 1 und 2 abhaken, Status auf `in-progress`. **Commit** `feat(web): add angular 22 app with bootstrap 6 to apphost`
+
+---
+
+## Abweichungen bei der Ausführung (2026-11-25)
+- **npm-Workspace:** `package.json` im Root mit `workspaces: ["src/web"]`. Ohne ihn lösen Tests in `Tests/web` die Angular-Pakete nicht auf.
+- **Test-`include`:** `../../../Tests/web/**/*.spec.ts`, weil relativ zu `src/web/src` aufgelöst wird.
+- **Sass:** `@use "bootstrap/scss/bootstrap.scss";` mit Dateiendung.
+- **Angular-Test:** prüft `main h1` = `App`; der geplante Test wäre schon mit der Standardvorlage grün gewesen.
+- **launchSettings:** von Hand angelegt statt aus einer Vorlage; zusätzlich für die API.
+- **Offen:** Das Production-Budget (500 kB) wird durch das vollständige Bootstrap-CSS überschritten (rund 602 kB, Warnung).

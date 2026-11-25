@@ -29,6 +29,9 @@ Du bist der Frontend-Entwickler.
 - Verwende für Backend-Anbindungen das [API Service Template](./resources/api-service.template.ts).
 - Verwende für Passkey-Flows das [Passkey Service Template](./resources/passkey.service.template.ts).
 
+## Projektlayout
+`src/web` ist ein npm-Workspace des Repository-Roots, damit Tests in `Tests/web` die Pakete auflösen. Tests laufen mit `npm run test:web`. Das `include` in `angular.json` ist relativ zu `src/web/src`.
+
 ## Versionen
 | Paket | Vorgabe |
 |---|---|
@@ -42,8 +45,8 @@ Du bist der Frontend-Entwickler.
 ## Bootstrap 6 (Alpha)
 Bis zur Beta können sich Klassen und APIs ändern. **Modellwissen und die meisten Beispiele beschreiben Bootstrap 5:** Markup immer gegen die [v6-Doku](https://getbootstrap.com/docs/6.0/guides/migration/) prüfen. Kein DaisyUI, kein Tailwind; der Skill `daisyui:daisyui` gilt in diesem Projekt nicht. `ng-bootstrap` nicht verwenden (Stand 21.0: Popper-basiert, Bootstrap 5); weitere UI-Bibliotheken nur per ADR.
 
-- **Installation:** `npm install --save-exact bootstrap@6.0.0-alpha.2` und `npm install @floating-ui/dom`. Upgrades bewusst und mit Sichtprüfung.
-- **Sass:** `@use "bootstrap/scss/bootstrap";`, Anpassungen über `with (...)`. `@import` wird für Anpassungen nicht mehr unterstützt.
+- **Installation:** im Repository-Root (npm-Workspace): `npm install --save-exact bootstrap@6.0.0-alpha.2 --workspace web` und `npm install @floating-ui/dom --workspace web`. Upgrades bewusst und mit Sichtprüfung.
+- **Sass:** `@use "bootstrap/scss/bootstrap.scss";` (mit Dateiendung, sonst scheitert der Angular-Build am `exports`-Feld des Pakets), Anpassungen über `with (...)`. `@import` wird für Anpassungen nicht mehr unterstützt.
 - **JavaScript:** nur ESM, kein globales `window.bootstrap`: `import { Tooltip } from 'bootstrap';`. In Angular in Components/Directives kapseln, erst in `afterNextRender` initialisieren, beim Zerstören `dispose()`. `show`/`hide` liefern Promises. Die `data-bs-*`-Attribute bleiben.
 - **Dark Mode:** folgt standardmäßig dem System; erzwingen mit `data-bs-theme="light"` bzw. `"dark"`.
 - **Browser (Alpha 2 laut Migration Guide):** Chrome/Edge 138, Firefox 147, Safari 26, ohne Fallbacks. Die Ankündigung zu Alpha 1 nannte niedrigere Werte.
