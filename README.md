@@ -1,7 +1,7 @@
 # App
 
 Anwendung mit .NET 11, Aspire 17, PostgreSQL und Angular 22 (Bootstrap 6 Alpha).
-Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort, Passwort-Wiederherstellung, Profilseite und 2FA per Authenticator-App. Passkeys und Administration folgen, siehe [Spec](UserStories/account-authentication.openspec.md).
+Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort oder Passkey, Passwort-Wiederherstellung, Profilseite, 2FA per Authenticator-App und Passkey-Verwaltung. Die Administration folgt, siehe [Spec](UserStories/account-authentication.openspec.md).
 
 ## Voraussetzungen
 - .NET 11 SDK
@@ -31,6 +31,8 @@ Frontend: <https://localhost:4200>. Den Link zum Dashboard gibt der Befehl aus. 
 - Migrationen laufen beim Start nur in Development. Neue Migration: `dotnet ef migrations add <Name> --project src/Infrastructure --startup-project src/Api --output-dir Migrations` mit `ASPNETCORE_ENVIRONMENT=Development`.
 
 2FA-Schlüssel und Wiederherstellungscodes sind mit den Data-Protection-Schlüsseln verschlüsselt. Lokal liegen diese im Benutzerprofil. Gehen sie verloren, ist 2FA bestehender Konten nicht mehr nutzbar (dann Datenbank-Volume zurücksetzen). Produktiv ist eine gesicherte, gemeinsame Schlüsselablage Pflicht.
+
+Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDomain`) und funktionieren nur unter `https://localhost:4200`.
 
 ## Tests
 ```bash

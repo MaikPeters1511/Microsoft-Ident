@@ -36,7 +36,7 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 | Ablauf | Optionen erzeugen | Antwort prüfen |
 |---|---|---|
 | Registrierung | `MakePasskeyCreationOptionsAsync` | `PerformPasskeyAttestationAsync`, dann `UserManager.AddOrUpdatePasskeyAsync` |
-| Anmeldung | `MakePasskeyRequestOptionsAsync` (`null` für Conditional UI) | `PasskeySignInAsync` |
+| Anmeldung | `MakePasskeyRequestOptionsAsync` (`null` für Conditional UI) | `PerformPasskeyAssertionAsync`, Kontostatus prüfen, `AddOrUpdatePasskeyAsync`, eigene Sitzung |
 
 ### Verbindliche Regeln
 - **Keine eigene WebAuthn-Kryptografie.** Eingebaute APIs verwenden; sie decken nur Authentifizierung ab, nicht WebAuthn im Allgemeinen.
@@ -55,6 +55,9 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 ### Erfahrungen aus diesem Projekt
 - **Passwort-Anmeldung:** `PasswordSignInAsync`/`CheckPasswordSignInAsync` nicht verwenden. Für unbestätigte Konten liefern sie auch bei falschem Passwort `NotAllowed` und zählen keinen Fehlversuch (Account-Enumeration, Sperre umgangen). Reihenfolge: Sperre, Passwort, erst dann Kontostatus.
 - **Rate Limit:** Den Antiforgery-Abruf nicht in dasselbe Kontingent wie die Anmeldefunktionen legen.
+- **Passkey-Replay (gemessen):** Antwort plus Zustands-Cookie lassen sich erneut einspielen, bei Signaturzähler 0 auch nach erfolgreicher Anmeldung. Jede Challenge serverseitig genau einmal einlösen.
+- **`PasskeySignInAsync` meiden:** blockiert bei automatischer Sperre. `PerformPasskeyAssertionAsync` prüft weder Sperre noch Bestätigung.
+- **Sicherheitsprüfung in der ändernden Anfrage:** Vor `RefreshSignInAsync` das Konto neu laden (`ReloadAsync`), sonst entsteht ein sofort ungültiges Cookie. Test: Token holen, Prüfintervall abwarten, erst dann ändern.
 - **Sperre und Parallelität:** "Gesperrt?" prüfen, Passwort prüfen und Fehlversuch zählen ist ohne Kontosperre umgehbar (gemessen: 18 statt 5 Prüfungen). Jede Passwort- oder Codeprüfung läuft über `PasswordGate` bzw. `ICredentialService.ExclusiveAsync` (Zeilensperre). Das gilt auch für 2FA-Codes.
 - **Kontobestätigung:** Nie allein durch einen Link (Übernahme durch Vorab-Registrierung); Passwort verlangen und nicht automatisch beim Laden der Seite absenden.
 - **2FA:** Identity akzeptiert denselben TOTP-Code mehrfach (eigener Replay-Schutz nötig) und speichert Schlüssel und Wiederherstellungscodes im Klartext (`ProtectedUserStore`). Bei aktiver 2FA darf ein richtiges Passwort den Fehlerzähler nicht zurücksetzen.

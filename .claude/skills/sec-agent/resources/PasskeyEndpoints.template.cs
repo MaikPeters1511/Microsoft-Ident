@@ -7,6 +7,16 @@ namespace App.Api.Auth;
 
 public record PasskeyCredentialRequest(string CredentialJson);
 
+/// <summary>
+/// Pflicht: Identity hält den Vorgang nur im Cookie. Antwort und Cookie lassen sich sonst erneut einspielen.
+/// Umsetzung: Hash der Challenge aus clientDataJSON in eine Tabelle mit Primärschlüssel einfügen
+/// (INSERT ... ON CONFLICT DO NOTHING) und nur bei genau einer eingefügten Zeile true liefern.
+/// </summary>
+public interface IPasskeyCeremonyLog
+{
+    Task<bool> TryConsumeAsync(string credentialJson);
+}
+
 public static class PasskeyEndpoints
 {
     public static IServiceCollection AddPasskeyIdentity(this IServiceCollection services, IConfiguration configuration)
@@ -66,14 +76,15 @@ public static class PasskeyEndpoints
         }).RequireAuthorization();
 
         group.MapPost("/register", async (
-            PasskeyCredentialRequest request, HttpContext http,
+            PasskeyCredentialRequest request, HttpContext http, IPasskeyCeremonyLog ceremonies,
             UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn) =>
         {
             var user = await users.GetUserAsync(http.User);
             if (user is null) return Results.Unauthorized();
 
             var attestation = await signIn.PerformPasskeyAttestationAsync(request.CredentialJson);
-            if (!attestation.Succeeded || attestation.UserEntity.Id != await users.GetUserIdAsync(user))
+            if (!attestation.Succeeded || attestation.UserEntity.Id != await users.GetUserIdAsync(user)
+                || !await ceremonies.TryConsumeAsync(request.CredentialJson))
                 return Results.BadRequest();
 
             var stored = await users.AddOrUpdatePasskeyAsync(user, attestation.Passkey);
@@ -85,12 +96,31 @@ public static class PasskeyEndpoints
             Results.Content(await signIn.MakePasskeyRequestOptionsAsync(null), "application/json"))
             .AllowAnonymous();
 
-        group.MapPost("/sign-in", async (PasskeyCredentialRequest request, SignInManager<ApplicationUser> signIn) =>
+        // Nicht PasskeySignInAsync: Es blockiert bei automatischer Sperre (die Fremde auslösen können)
+        // und erlaubt weder Einmal-Verwendung noch eigene Sitzungsdaten.
+        group.MapPost("/sign-in", async (PasskeyCredentialRequest request, IPasskeyCeremonyLog ceremonies,
+            UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn) =>
         {
-            // Ohne vorheriges request-options wirft PasskeySignInAsync eine InvalidOperationException
-            // (zentrale Fehlerbehandlung). Abgelaufener State ergibt SignInResult.Failed.
-            var result = await signIn.PasskeySignInAsync(request.CredentialJson);
-            return result.Succeeded ? Results.NoContent() : Results.Unauthorized();
+            PasskeyAssertionResult<ApplicationUser> assertion;
+            try
+            {
+                assertion = await signIn.PerformPasskeyAssertionAsync(request.CredentialJson);
+            }
+            catch (InvalidOperationException)
+            {
+                return Results.Unauthorized(); // kein passender Vorgang offen
+            }
+
+            if (!assertion.Succeeded || !await ceremonies.TryConsumeAsync(request.CredentialJson))
+                return Results.Unauthorized();
+            // Die Prüfung berücksichtigt den Kontostatus nicht.
+            if (!await users.IsEmailConfirmedAsync(assertion.User))
+                return Results.Unauthorized();
+
+            var stored = await users.AddOrUpdatePasskeyAsync(assertion.User, assertion.Passkey); // Signaturzähler
+            if (!stored.Succeeded) return Results.Unauthorized();
+            await signIn.SignInAsync(assertion.User, isPersistent: false);
+            return Results.NoContent();
         }).AllowAnonymous();
 
         return app;

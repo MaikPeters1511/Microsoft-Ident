@@ -13,6 +13,11 @@ Passkeys sind an die Relying-Party-ID gebunden, und Geräte gehen verloren.
 - Attestation wird nicht geprüft.
 - Die Sicherheit eines Kontos hängt auch am E-Mail-Postfach.
 
+## Ergänzung zur Umsetzung (2026-11-25)
+- Jede Passkey-Challenge wird serverseitig genau einmal eingelöst (Tabelle `UsedPasskeyChallenges`), weil Identity den Vorgang nur im Cookie hält.
+- Anmeldung über `PerformPasskeyAssertionAsync` mit eigener Prüfung des Kontostatus; `PasskeySignInAsync` wird nicht verwendet.
+- Erlaubt ist ausschließlich die Origin aus `App:PublicUrl`.
+
 ## Ergänzung nach dem Security-Review (2026-11-25)
 - Die Bestätigung verlangt Link **und** Passwort. Sonst könnte jemand ein Konto auf eine fremde Adresse anlegen, das der Inhaber mit einem Klick freischaltet.
 - Die Wiederherstellung gilt auch für unbestätigte Konten und bestätigt sie. So holt der Inhaber des Postfachs eine vorab belegte Adresse zurück.
