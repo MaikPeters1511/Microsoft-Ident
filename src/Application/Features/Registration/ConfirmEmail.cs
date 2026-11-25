@@ -18,8 +18,8 @@ public static class ConfirmEmailHandler
     public static async Task<ConfirmEmailStatus> Handle(ConfirmEmail command,
         IAccountDirectory accounts, ICredentialService credentials, IMailOutbox outbox)
     {
-        if (string.IsNullOrEmpty(command.AccountId) || string.IsNullOrEmpty(command.Token)
-            || await accounts.FindByIdAsync(command.AccountId) is not { Confirmed: false } account
+        if (!AccountIdInput.IsPlausible(command.AccountId) || string.IsNullOrEmpty(command.Token)
+            || await accounts.FindByIdAsync(command.AccountId!) is not { Confirmed: false } account
             || !await accounts.VerifyConfirmationTokenAsync(account, command.Token))
             return ConfirmEmailStatus.InvalidLink;
 

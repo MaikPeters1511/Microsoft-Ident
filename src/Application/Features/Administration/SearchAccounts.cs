@@ -14,7 +14,7 @@ public static class SearchAccountsHandler
 
     public static Task<AccountPage> Handle(SearchAccounts query, IAdministrationStore store)
     {
-        var search = query.Search?.Trim() ?? "";
+        var search = new string([.. (query.Search ?? "").Where(c => !char.IsControl(c))]).Trim();
         if (search.Length > 254) search = search[..254];
         return store.SearchAsync(search, Math.Clamp(query.Page ?? 1, 1, MaxPage), PageSize);
     }

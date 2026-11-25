@@ -124,6 +124,15 @@ public class AdministrationTests
         await Assert.That(_store.LastSearch.Page).IsEqualTo(100_000);
     }
 
+    // PostgreSQL nimmt keine Nullzeichen an; die Suche darf daran nicht scheitern.
+    [Test]
+    public async Task Search_DropsControlCharacters()
+    {
+        await SearchAccountsHandler.Handle(new("ma\0x\r\n", 1), _store);
+
+        await Assert.That(_store.LastSearch.Search).IsEqualTo("max");
+    }
+
     private Task EnsureAsync(string? configured) => EnsureInitialAdministratorHandler.Handle(
         new(), InitialAdministrator.From(configured), _accounts, _store);
 

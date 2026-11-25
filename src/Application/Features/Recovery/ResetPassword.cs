@@ -13,9 +13,9 @@ public static class ResetPasswordHandler
     public static async Task<PasswordResetOutcome> Handle(
         ResetPassword command, ICredentialService credentials, IMailOutbox outbox)
     {
-        if (string.IsNullOrEmpty(command.AccountId) || string.IsNullOrEmpty(command.Token))
+        if (!AccountIdInput.IsPlausible(command.AccountId) || string.IsNullOrEmpty(command.Token))
             return new(PasswordResetStatus.InvalidLink, null, []);
-        var outcome = await credentials.ResetPasswordAsync(command.AccountId, command.Token, command.Password ?? "");
+        var outcome = await credentials.ResetPasswordAsync(command.AccountId!, command.Token, command.Password ?? "");
         if (outcome is { Status: PasswordResetStatus.Succeeded, Account: { } account })
             await outbox.QueueAsync(new(AccountMailKind.PasswordChanged, account.Email, account.Language.Code, null));
         return outcome;
