@@ -1,0 +1,23 @@
+# macOS / IDE
+.DS_Store
+.idea/
+.vs/
+*.user
+
+# .NET
+bin/
+obj/
+TestResults/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Secrets und lokale Einstellungen
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+.claude/settings.local.json
