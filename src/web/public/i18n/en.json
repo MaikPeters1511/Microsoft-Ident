@@ -58,6 +58,9 @@
     },
     "passkeyName": {
       "invalid": "Enter a name with 1 to 50 characters."
+    },
+    "admin": {
+      "strongRequired": "As an administrator you can only change sign-in methods after signing in with a passkey or with 2FA."
     }
   },
   "login": {

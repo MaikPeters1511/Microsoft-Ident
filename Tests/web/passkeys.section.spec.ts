@@ -152,6 +152,17 @@ describe('Passkeys im Profil', () => {
     http.expectOne('/api/auth/passkeys').flush([items[0]]);
   });
 
+  it('erklärt Administratoren, dass dafür eine starke Anmeldung nötig ist', async () => {
+    const { fixture, element, http } = await page();
+
+    await click(fixture, '[data-test="add"]');
+    expectPost(http, '/api/auth/passkeys/creation-options')
+      .flush({ code: 'admin.strong_authentication_required' }, { status: 403, statusText: 'Forbidden' });
+    await advance(fixture);
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('Passkey oder mit 2FA');
+  });
+
   it('verlangt bei alter Anmeldung eine erneute Anmeldung', async () => {
     const { fixture, element, http } = await page();
 

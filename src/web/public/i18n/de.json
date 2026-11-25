@@ -58,6 +58,9 @@
     },
     "passkeyName": {
       "invalid": "Gib einen Namen mit 1 bis 50 Zeichen ein."
+    },
+    "admin": {
+      "strongRequired": "Als Administrator änderst du Anmeldeverfahren nur nach einer Anmeldung mit Passkey oder mit 2FA."
     }
   },
   "login": {

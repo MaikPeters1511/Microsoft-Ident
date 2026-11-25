@@ -50,7 +50,8 @@ public static class PasskeyEndpoints
         });
 
         // Neue und entfernte Zugangswege verlangen eine frische Anmeldung.
-        var changes = app.MapGroup("/api/auth/passkeys").AddEndpointFilter<RecentAuthenticationFilter>();
+        var changes = app.MapGroup("/api/auth/passkeys").AddEndpointFilter<RecentAuthenticationFilter>()
+            .AddEndpointFilter<AdminFactorProtectionFilter>();
 
         changes.MapPost("/creation-options", async (HttpContext http, IMessageBus bus, CancellationToken ct) =>
             await bus.InvokeAsync<string?>(new CreatePasskeyOptions(http.User.AccountId()), ct) is { } json

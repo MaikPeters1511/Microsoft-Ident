@@ -14,7 +14,8 @@ public static class TwoFactorEndpoints
             Results.Ok(await bus.InvokeAsync<TwoFactorStatus>(new GetTwoFactorStatus(user.AccountId()), ct)));
 
         // Jede Änderung an 2FA verlangt eine frische Anmeldung.
-        var changes = app.MapGroup("/api/auth/two-factor").AddEndpointFilter<RecentAuthenticationFilter>();
+        var changes = app.MapGroup("/api/auth/two-factor").AddEndpointFilter<RecentAuthenticationFilter>()
+            .AddEndpointFilter<AdminFactorProtectionFilter>();
 
         changes.MapPost("/setup", async (HttpContext http, ISessionService session, IMessageBus bus, CancellationToken ct) =>
         {

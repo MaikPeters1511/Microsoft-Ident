@@ -60,6 +60,15 @@ public class AdministrationRuleTests
             .IsEqualTo(AdminDecision.Apply);
 
     [Test]
+    [Arguments(true, true, false, true)]
+    [Arguments(true, false, true, true)]
+    [Arguments(true, false, false, false)]
+    [Arguments(false, true, true, false)]
+    public async Task AdministratorsWithAStrongFactor_AreProtected(
+        bool administrator, bool passkey, bool twoFactor, bool expected) =>
+        await Assert.That(FactorProtection.RequiresStrongSignIn(administrator, passkey, twoFactor)).IsEqualTo(expected);
+
+    [Test]
     public async Task Confirmation_IsOnlyResentToUnconfirmedAccounts()
     {
         await Assert.That(AdministrationRules.Decide(AdminAction.ResendConfirmation, Plain, self: false))
