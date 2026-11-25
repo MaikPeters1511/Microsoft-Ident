@@ -51,7 +51,7 @@ src/web/src/app/features/admin/ admin.service.ts  admin-errors.ts  admin-notices
 **Interfaces:**
 - Produces: `AccountRoles.User`, `AccountRoles.Administrator`, `AccountRoles.For(bool) → IReadOnlyList<string>`; `SignInStrength.IsStrong(SignInMethod)`; `enum AdminAction`; `record AdminTarget(bool Confirmed, bool IsAdministrator, bool Blocked, bool TwoFactorEnabled, bool LockedOut)`; `enum AdminDecision`; `AdministrationRules.Decide(AdminAction, AdminTarget, bool self) → AdminDecision`.
 
-- [ ] **Step 1: Failing Test** – `Tests/Domain.Tests/AdministrationRuleTests.cs`
+- [x] **Step 1: Failing Test** – `Tests/Domain.Tests/AdministrationRuleTests.cs`
 ```csharp
 using App.Domain.Accounts;
 
@@ -125,8 +125,8 @@ public class AdministrationRuleTests
     }
 }
 ```
-- [ ] **Step 2:** `dotnet test --project Tests/Domain.Tests` → FAIL (Typen fehlen).
-- [ ] **Step 3: Implementierung**
+- [x] **Step 2:** `dotnet test --project Tests/Domain.Tests` → FAIL (Typen fehlen).
+- [x] **Step 3: Implementierung**
 
 `AccountRoles.cs`
 ```csharp
@@ -183,8 +183,8 @@ public static class AdministrationRules
     private static AdminDecision ApplyIf(bool changes) => changes ? AdminDecision.Apply : AdminDecision.Unchanged;
 }
 ```
-- [ ] **Step 4:** `dotnet test --project Tests/Domain.Tests` → PASS.
-- [ ] **Step 5:** `git add src/Domain Tests/Domain.Tests && git commit -m "feat(domain): add role and administration rules"`
+- [x] **Step 4:** `dotnet test --project Tests/Domain.Tests` → PASS.
+- [x] **Step 5:** `git add src/Domain Tests/Domain.Tests && git commit -m "feat(domain): add role and administration rules"`
 
 ---
 
@@ -199,7 +199,7 @@ public static class AdministrationRules
 - Consumes: Task 1.
 - Produces: `AccountRef(..., bool TwoFactorEnabled = false, bool Blocked = false)`; `IAdministrationStore`; `SearchAccounts(string? Search, int? Page) → AccountPage`; `GetAccountDetails(string AccountId) → AccountDetails?`; `ChangeAccount(string ActorId, string TargetId, AdminAction Action) → ChangeAccountStatus`; `EnsureInitialAdministrator` + `InitialAdministrator.From(string?)`.
 
-- [ ] **Step 1: Interface** – `IAdministrationStore.cs`
+- [x] **Step 1: Interface** – `IAdministrationStore.cs`
 ```csharp
 using App.Domain.Accounts;
 
@@ -247,7 +247,7 @@ public interface IAdministrationStore
     Task RecordAsync(string? actorId, string targetId, AdminAction action);
 }
 ```
-- [ ] **Step 2: `AccountRef` erweitern** (`IAccountDirectory.cs`)
+- [x] **Step 2: `AccountRef` erweitern** (`IAccountDirectory.cs`)
 ```csharp
 public record AccountRef(string Id, string Email, Language Language, bool Confirmed, bool TwoFactorEnabled = false,
     bool Blocked = false);
@@ -256,7 +256,7 @@ In `Tests/Application.Tests/Fakes.cs` in `FakeAccounts` ergänzen:
 ```csharp
     public void SetBlocked(string id) => _accounts[id] = _accounts[id] with { Blocked = true };
 ```
-- [ ] **Step 3: Failing Tests** – `BlockedSignInTests.cs`
+- [x] **Step 3: Failing Tests** – `BlockedSignInTests.cs`
 ```csharp
 using App.Application.Features.Passkeys;
 using App.Application.Features.Session;
@@ -570,8 +570,8 @@ public class AdministrationTests
         Assert.Throws<InvalidOperationException>(() => InitialAdministrator.From("kein-at-zeichen"));
 }
 ```
-- [ ] **Step 4:** `dotnet test --project Tests/Application.Tests` → FAIL.
-- [ ] **Step 5: Anmeldung** – drei Änderungen.
+- [x] **Step 4:** `dotnet test --project Tests/Application.Tests` → FAIL.
+- [x] **Step 5: Anmeldung** – drei Änderungen.
 
 `SignInWithPassword.cs`, direkt nach der `PasswordGate`-Prüfung:
 ```csharp
@@ -584,7 +584,7 @@ public class AdministrationTests
 ```csharp
         return await accounts.FindByIdAsync(accountId) is { Confirmed: true, Blocked: false } ? accountId : null;
 ```
-- [ ] **Step 6: Use Cases**
+- [x] **Step 6: Use Cases**
 
 `SearchAccounts.cs`
 ```csharp
@@ -735,7 +735,7 @@ public static class EnsureInitialAdministratorHandler
     }
 }
 ```
-- [ ] **Step 7: Nachrichten** – `AccountMailKind` um `AdministratorGranted, AdministratorRevoked, AccountBlocked, AccountUnblocked, TwoFactorReset` erweitern; in `MailTexts` vor dem `_`-Zweig:
+- [x] **Step 7: Nachrichten** – `AccountMailKind` um `AdministratorGranted, AdministratorRevoked, AccountBlocked, AccountUnblocked, TwoFactorReset` erweitern; in `MailTexts` vor dem `_`-Zweig:
 ```csharp
         (AccountMailKind.AdministratorGranted, "en") => ("You are now an administrator",
             "Your account was given the administrator role. To use the administration, sign in with a passkey or with two-factor authentication. If you did not expect this, contact another administrator."),
@@ -758,8 +758,8 @@ public static class EnsureInitialAdministratorHandler
         (AccountMailKind.TwoFactorReset, _) => ("Zwei-Faktor-Authentifizierung zurückgesetzt",
             "Die Zwei-Faktor-Authentifizierung deines Kontos wurde durch die Administration zurückgesetzt. Richte sie nach der Anmeldung neu ein. Hast du das nicht veranlasst, setze dein Passwort zurück."),
 ```
-- [ ] **Step 8:** `dotnet test --project Tests/Application.Tests` → PASS. `dotnet build App.slnx` → 0 Warnungen.
-- [ ] **Step 9:** `git add src/Application Tests/Application.Tests && git commit -m "feat(application): add administration use cases and blocked sign-in"`
+- [x] **Step 8:** `dotnet test --project Tests/Application.Tests` → PASS. `dotnet build App.slnx` → 0 Warnungen.
+- [x] **Step 9:** `git add src/Application Tests/Application.Tests && git commit -m "feat(application): add administration use cases and blocked sign-in"`
 
 ---
 
@@ -774,7 +774,7 @@ public static class EnsureInitialAdministratorHandler
 - Consumes: `IAdministrationStore` (Task 2).
 - Produces: `Profile(string Email, string? DisplayName, string Language, string Theme, IReadOnlyList<string> Roles)`.
 
-- [ ] **Step 1: Failing Test** – `BlockedSessionTests.cs`
+- [x] **Step 1: Failing Test** – `BlockedSessionTests.cs`
 ```csharp
 using System.Security.Claims;
 using App.Infrastructure;
@@ -835,13 +835,13 @@ public class BlockedSessionTests
     }
 }
 ```
-- [ ] **Step 2:** In `ApplicationUser` ergänzen (nur das Feld, damit der Test kompiliert):
+- [x] **Step 2:** In `ApplicationUser` ergänzen (nur das Feld, damit der Test kompiliert):
 ```csharp
     /// <summary>Administrative Sperre. Bewusst getrennt von LockoutEnd, damit sie den Passwort-Reset übersteht.</summary>
     public DateTimeOffset? BlockedAt { get; set; }
 ```
 `dotnet test --project Tests/Infrastructure.Tests` → der Fall `blocked` FAIL.
-- [ ] **Step 3:** `AccountSignInManager.cs`
+- [x] **Step 3:** `AccountSignInManager.cs`
 ```csharp
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
@@ -864,7 +864,7 @@ public sealed class AccountSignInManager(UserManager<ApplicationUser> users, IHt
 ```
 In `DependencyInjection.AddAccountIdentity`: `.AddSignInManager();` → `.AddSignInManager<AccountSignInManager>();`
 `dotnet test --project Tests/Infrastructure.Tests` → PASS.
-- [ ] **Step 4: Datenmodell** – `AdminAuditEntry.cs`
+- [x] **Step 4: Datenmodell** – `AdminAuditEntry.cs`
 ```csharp
 namespace App.Infrastructure.Identity;
 
@@ -908,12 +908,12 @@ und in `OnModelCreating`:
         new(user.Id, user.Email!, Language.From(user.Language), user.EmailConfirmed, user.TwoFactorEnabled,
             user.BlockedAt is not null);
 ```
-- [ ] **Step 5: Migration**
+- [x] **Step 5: Migration**
 ```bash
 ASPNETCORE_ENVIRONMENT=Development dotnet ef migrations add AddAdministration --project src/Infrastructure --startup-project src/Api --output-dir Migrations
 ```
 Erwartet: nur `AddColumn BlockedAt`, `CreateTable AdminAudit` mit Index und `InsertData AspNetRoles`. Andernfalls anhalten und Ursache klären.
-- [ ] **Step 6:** `AdministrationStore.cs`
+- [x] **Step 6:** `AdministrationStore.cs`
 ```csharp
 using App.Application.Abstractions;
 using App.Domain.Accounts;
@@ -1050,7 +1050,7 @@ public sealed class AdministrationStore(UserManager<ApplicationUser> users, AppD
 Registrierung in `AddInfrastructure`: `builder.Services.AddScoped<IAdministrationStore, AdministrationStore>();`
 
 Kein `AddRoles`: `ProtectedUserStore` basiert auf `UserStore<…, IdentityRole, …>` und kann Rollen speichern, ohne dass Rollen-Claims ins Cookie gelangen. `[Authorize(Roles = …)]` lässt dadurch niemanden durch.
-- [ ] **Step 7: Rollen im Profil** – `IProfileStore.cs`:
+- [x] **Step 7: Rollen im Profil** – `IProfileStore.cs`:
 ```csharp
 public record Profile(string Email, string? DisplayName, string Language, string Theme, IReadOnlyList<string> Roles);
 ```
@@ -1061,8 +1061,8 @@ public record Profile(string Email, string? DisplayName, string Language, string
             AccountRoles.For(await users.IsInRoleAsync(user, AccountRoles.Administrator)));
 ```
 `FakeProfiles.GetAsync`: `new Profile(accountId, Name, Preferences.Language, Preferences.Theme, ["User"])`.
-- [ ] **Step 8:** `dotnet build App.slnx` (0 Warnungen), `dotnet test --solution App.slnx` → alle grün.
-- [ ] **Step 9:** `git add src Tests && git commit -m "feat(infrastructure): persist roles, account blocks and admin audit"`
+- [x] **Step 8:** `dotnet build App.slnx` (0 Warnungen), `dotnet test --solution App.slnx` → alle grün.
+- [x] **Step 9:** `git add src Tests && git commit -m "feat(infrastructure): persist roles, account blocks and admin audit"`
 
 ---
 
@@ -1076,7 +1076,7 @@ public record Profile(string Email, string? DisplayName, string Language, string
 - Consumes: Tasks 2 und 3.
 - Produces (alle unter `/api/admin/users`): `POST /search {search?, page?}` → `AccountPage`; `GET /{id}` → `AccountDetails`; `PUT|DELETE /{id}/administrator`; `POST /{id}/block|unblock|reset-two-factor|resend-confirmation`. Antworten: 204; 404; 409 mit `code` `admin.self|admin.unconfirmed|admin.not_applicable`; 403 mit `code` `admin.strong_authentication_required` oder `auth.reauthentication_required`, sonst 403 ohne Daten.
 
-- [ ] **Step 1: Failing API-Tests** – `AdminAccessTests.cs`
+- [x] **Step 1: Failing API-Tests** – `AdminAccessTests.cs`
 ```csharp
 using System.Net;
 using System.Security.Claims;
@@ -1244,8 +1244,8 @@ In `SecureByDefaultTests` die Liste ergänzen:
             "/api/admin/users/{id}/block", "/api/admin/users/{id}/unblock",
             "/api/admin/users/{id}/reset-two-factor", "/api/admin/users/{id}/resend-confirmation",
 ```
-- [ ] **Step 2:** `dotnet test --project Tests/Api.Tests` → FAIL.
-- [ ] **Step 3:** `AdminAccess.cs`
+- [x] **Step 2:** `dotnet test --project Tests/Api.Tests` → FAIL.
+- [x] **Step 3:** `AdminAccess.cs`
 ```csharp
 using System.Security.Claims;
 using App.Application.Abstractions;
@@ -1406,7 +1406,7 @@ if (builder.Configuration["Admin:InitialEmail"] is { } initialAdmin)
     api.WithEnvironment("Admin__InitialEmail", initialAdmin);
 ```
 `dotnet test --project Tests/Api.Tests` → PASS.
-- [ ] **Step 4: Scenarios**
+- [x] **Step 4: Scenarios**
 
 `Rollen.feature`
 ```gherkin
@@ -2052,8 +2052,8 @@ public sealed class AdminSteps : IDisposable
 `Mailbox.ForAsync` liest nur die jüngsten 500 Nachrichten. Reicht das im Gesamtlauf nicht, in `Mailbox.ForAsync` auf die Suche von Mailpit umstellen: `/api/v1/search?query={Uri.EscapeDataString($"to:\"{address}\"")}&limit=500`.
 
 Dieses Scenario **„Konfiguration nach der Ersteinrichtung“** deckt `AdministrationTests.WithExistingAdministrator_ConfigurationHasNoEffect` ab: Im gemeinsamen Testlauf lässt sich die konfigurierte Adresse nur einmal bestätigen.
-- [ ] **Step 5:** `dotnet test --solution App.slnx` → alle grün (zweimal ausführen).
-- [ ] **Step 6:** `git add src Tests && git commit -m "feat(admin): add administration api and initial administrator"`
+- [x] **Step 5:** `dotnet test --solution App.slnx` → alle grün (zweimal ausführen).
+- [x] **Step 6:** `git add src Tests && git commit -m "feat(admin): add administration api and initial administrator"`
 
 ---
 
@@ -2066,7 +2066,7 @@ Dieses Scenario **„Konfiguration nach der Ersteinrichtung“** deckt `Administ
 **Interfaces:**
 - Produces: `AdminService.search(search, page) → Observable<AccountPage>`, `.details(id)`, `.act(id, action: AdminActionName)`; `adminFailure(error) → AdminFailure`; `<app-admin-notices [failure]="…" returnUrl="…">`.
 
-- [ ] **Step 1: Failing Tests** – in `app.spec.ts` ergänzen:
+- [x] **Step 1: Failing Tests** – in `app.spec.ts` ergänzen:
 ```ts
   it('zeigt den Admin-Menüpunkt nur Administratoren', async () => {
     const { after } = await renderWith(200, { email: 'a@example.test', roles: ['User', 'Administrator'] });
@@ -2160,8 +2160,8 @@ describe('Kontoliste', () => {
   });
 });
 ```
-- [ ] **Step 2:** `npm run test:web` → FAIL.
-- [ ] **Step 3: Implementierung**
+- [x] **Step 2:** `npm run test:web` → FAIL.
+- [x] **Step 3: Implementierung**
 
 `session.service.ts`: `import { Injectable, computed, inject, signal } …`; in `Session` ergänzen `roles?: string[];`; in der Klasse:
 ```ts
@@ -2507,8 +2507,8 @@ i18n `de.json`: `shell.admin: "Administration"`, `profile.roles: "Rollen:"`, neu
     }
   }
 ```
-- [ ] **Step 4:** `npm run test:web && npm run build:web` → grün.
-- [ ] **Step 5:** `git add src/web Tests/web && git commit -m "feat(web): add admin menu, roles and account list"`
+- [x] **Step 4:** `npm run test:web && npm run build:web` → grün.
+- [x] **Step 5:** `git add src/web Tests/web && git commit -m "feat(web): add admin menu, roles and account list"`
 
 ---
 
@@ -2518,7 +2518,7 @@ i18n `de.json`: `shell.admin: "Administration"`, `profile.roles: "Rollen:"`, neu
 - Create: `src/web/src/app/features/admin/{user-detail.page.ts,user-detail.page.html}`, `Tests/web/admin-user-detail.spec.ts`
 - Modify: `app.routes.ts`, `public/i18n/{de,en}.json`
 
-- [ ] **Step 1: Failing Test** – `admin-user-detail.spec.ts`
+- [x] **Step 1: Failing Test** – `admin-user-detail.spec.ts`
 ```ts
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -2628,8 +2628,8 @@ describe('Kontodetail', () => {
   });
 });
 ```
-- [ ] **Step 2:** `npm run test:web` → FAIL.
-- [ ] **Step 3: Implementierung** – Route nach `admin/users`:
+- [x] **Step 2:** `npm run test:web` → FAIL.
+- [x] **Step 3: Implementierung** – Route nach `admin/users`:
 ```ts
   {
     path: 'admin/users/:id',
@@ -2870,8 +2870,8 @@ i18n unter `admin` ergänzen, `de.json`:
       "resetTwoFactor": "2FA and recovery codes are removed, active sessions end. Verify the person's identity first."
     }
 ```
-- [ ] **Step 4:** `npm run test:web && npm run build:web` → grün.
-- [ ] **Step 5:** `git add src/web Tests/web && git commit -m "feat(web): add account detail and admin actions"`
+- [x] **Step 4:** `npm run test:web && npm run build:web` → grün.
+- [x] **Step 5:** `git add src/web Tests/web && git commit -m "feat(web): add account detail and admin actions"`
 
 ---
 
@@ -2887,7 +2887,7 @@ i18n unter `admin` ergänzen, `de.json`:
 - Create: `src/Domain/Accounts/FactorProtection.cs`, `src/Api/Security/AdminFactorProtectionFilter.cs`, `Tests/Specs/Features/AdminFaktorschutz.feature`, `Tests/Specs/Steps/FactorProtectionSteps.cs`
 - Modify: `src/Api/Endpoints/{PasskeyEndpoints,TwoFactorEndpoints}.cs`, `src/web/src/app/core/error-keys.ts`, `public/i18n/{de,en}.json`, `UserStories/account-authentication.openspec.md`, `Tests/Domain.Tests/AdministrationRuleTests.cs`, `Tests/web/passkeys.section.spec.ts`
 
-- [ ] **Step 1:** Requirement samt Scenario in die Spec aufnehmen und im Änderungsprotokoll vermerken:
+- [x] **Step 1:** Requirement samt Scenario in die Spec aufnehmen und im Änderungsprotokoll vermerken:
 ```markdown
 #### Requirement: Schutz der Anmeldeverfahren von Administratoren
 Besitzt ein Administratorkonto einen Passkey oder 2FA, MUST das Hinzufügen und Löschen von Passkeys sowie jede Änderung an 2FA eine starke Anmeldung verlangen.
@@ -2897,7 +2897,7 @@ Besitzt ein Administratorkonto einen Passkey oder 2FA, MUST das Hinzufügen und 
 - **WHEN** er Passkeys oder 2FA ändern will
 - **THEN** wird dies abgelehnt und nichts verändert
 ```
-- [ ] **Step 2: Failing Tests** – Domain:
+- [x] **Step 2: Failing Tests** – Domain:
 ```csharp
     [Test]
     [Arguments(true, true, false, true)]
@@ -3025,8 +3025,8 @@ Web, in `passkeys.section.spec.ts`:
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('Passkey oder mit 2FA');
   });
 ```
-- [ ] **Step 3:** Tests ausführen → FAIL.
-- [ ] **Step 4: Implementierung** – `FactorProtection.cs`
+- [x] **Step 3:** Tests ausführen → FAIL.
+- [x] **Step 4: Implementierung** – `FactorProtection.cs`
 ```csharp
 namespace App.Domain.Accounts;
 
@@ -3070,29 +3070,29 @@ In beiden Endpoint-Dateien an die Gruppe `changes` **hinter** den `RecentAuthent
   }
 ```
 i18n `errors.admin.strongRequired`: DE „Als Administrator änderst du Anmeldeverfahren nur nach einer Anmeldung mit Passkey oder mit 2FA.“, EN “As an administrator you can only change sign-in methods after signing in with a passkey or with 2FA.”
-- [ ] **Step 5:** `dotnet test --solution App.slnx`, `npm run test:web` → grün.
-- [ ] **Step 6:** `git add src Tests UserStories && git commit -m "feat(auth): require strong sign-in to change administrator factors"`
+- [x] **Step 5:** `dotnet test --solution App.slnx`, `npm run test:web` → grün.
+- [x] **Step 6:** `git add src Tests UserStories && git commit -m "feat(auth): require strong sign-in to change administrator factors"`
 
 ---
 
 ### Task 8: Verifikation, Angriffsproben, Doku
 
-- [ ] **Step 1:** `dotnet build App.slnx` (0 Warnungen), `dotnet test --solution App.slnx` **dreimal**, `npm run test:web`, `npm run build:web`, `npm audit`, `dotnet list App.slnx package --vulnerable --include-transitive`.
-- [ ] **Step 2: Gegentests** (jeweils kurz ausbauen, Rot beobachten, wiederherstellen):
+- [x] **Step 1:** `dotnet build App.slnx` (0 Warnungen), `dotnet test --solution App.slnx` **dreimal**, `npm run test:web`, `npm run build:web`, `npm audit`, `dotnet list App.slnx package --vulnerable --include-transitive`.
+- [x] **Step 2: Gegentests** (jeweils kurz ausbauen, Rot beobachten, wiederherstellen):
   1. `pg_advisory_xact_lock` entfernen → Scenario „Letzter Administrator“ mehrfach ausführen. Wird es **nicht** rot, das so im Ergebnis festhalten und die Sperre mit 20 Paaren erneut prüfen.
   2. `RequireAuthorization(AdminAccess.Policy)` entfernen → API-Tests rot.
   3. `AddSignInManager<AccountSignInManager>()` auf `AddSignInManager()` zurücksetzen → `BlockedSessionTests` rot.
   4. `account.Blocked`-Prüfung in der Passkey-Anmeldung entfernen → Scenario „Konto sperren“ rot.
-- [ ] **Step 3: Proben** gegen `aspire run`, nur Wegwerfkonten:
+- [x] **Step 3: Proben** gegen `aspire run`, nur Wegwerfkonten:
   - Admin-Routen ohne Antiforgery → 400; ohne Sitzung (mit Token) → 401.
   - Sperren während parallel laufender Anmeldungen (10 Passwort-Anmeldungen und `block` gleichzeitig): Nach 70 Sekunden darf keine der erhaltenen Sitzungen mehr gültig sein.
   - Gesperrtes Konto: Antwortstatus und `code` identisch zu falschem Passwort.
   - Suche mit `%`, `_`, `\`, 10 000 Zeichen, `page` = `-1` und `2147483647` → nie 500.
   - API-Log (`aspire logs api`): weder der Suchbegriff noch Passwörter.
-- [ ] **Step 4: Erster Administrator beim Start:** mit dem lokalen Volume `Admin__InitialEmail=browsertest@example.test aspire start --non-interactive` (Environment Variable nur für diesen Lauf, nichts Dauerhaftes) → Konto erhält die Rolle; ein zweiter Start ändert nichts.
-- [ ] **Step 5: Browser:** Menüpunkt nur für Administratoren; Hinweis bei reiner Passwort-Anmeldung; Liste, Suche, Blättern, Detail, jede Aktion samt Dialog per Tastatur (Fokus, Escape); Englisch, dunkel, Handyformat; Konsole. Passkeys dabei nur mit dem in der Testseite eingesetzten Authenticator.
-- [ ] **Step 6:** README (ersten Administrator einrichten: `dotnet user-secrets set Admin:InitialEmail <adresse> --project src/AppHost`, dann registrieren, bestätigen, Passkey oder 2FA einrichten, neu anmelden), Spec-Task 10 abhaken, ADR 0005 ergänzen (Rolle `User` implizit; Prüfung aus der Datenbank statt Claims; Advisory-Sperre; Sperrprüfung bei der Sitzungsprüfung), Skill `sec-agent` um die Erfahrungen ergänzen, Abweichungen und Ergebnisse unten im Plan notieren.
-- [ ] **Step 7:** `git add -A && git status` prüfen, dann `git commit -m "docs: record stage 6 results"`
+- [x] **Step 4: Erster Administrator beim Start:** mit dem lokalen Volume `Admin__InitialEmail=browsertest@example.test aspire start --non-interactive` (Environment Variable nur für diesen Lauf, nichts Dauerhaftes) → Konto erhält die Rolle; ein zweiter Start ändert nichts.
+- [x] **Step 5: Browser:** Menüpunkt nur für Administratoren; Hinweis bei reiner Passwort-Anmeldung; Liste, Suche, Blättern, Detail, jede Aktion samt Dialog per Tastatur (Fokus, Escape); Englisch, dunkel, Handyformat; Konsole. Passkeys dabei nur mit dem in der Testseite eingesetzten Authenticator.
+- [x] **Step 6:** README (ersten Administrator einrichten: `dotnet user-secrets set Admin:InitialEmail <adresse> --project src/AppHost`, dann registrieren, bestätigen, Passkey oder 2FA einrichten, neu anmelden), Spec-Task 10 abhaken, ADR 0005 ergänzen (Rolle `User` implizit; Prüfung aus der Datenbank statt Claims; Advisory-Sperre; Sperrprüfung bei der Sitzungsprüfung), Skill `sec-agent` um die Erfahrungen ergänzen, Abweichungen und Ergebnisse unten im Plan notieren.
+- [x] **Step 7:** `git add -A && git status` prüfen, dann `git commit -m "docs: record stage 6 results"`
 
 ---
 
@@ -3106,3 +3106,19 @@ Ansicht des Protokolls in der Oberfläche, eigene Rollen, Anlegen oder Löschen 
 - Eine Admin-Sitzung, die vor Entzug oder Sperre eine Anfrage begonnen hat, kann lesende Antworten noch erhalten; ändernde Aktionen prüfen innerhalb der Sperre erneut.
 - Das Protokoll liegt in derselben Datenbank und ist gegen Personen mit Datenbankzugriff nicht geschützt.
 - Die Benachrichtigung wird erst nach der Transaktion eingestellt; fällt die Anwendung genau dazwischen aus, fehlt die Nachricht (keine Outbox, wie bisher).
+
+---
+
+## Abweichungen und Ergebnisse der Ausführung (2026-11-25)
+- Task 7 (Schutz der Anmeldeverfahren) wurde freigegeben und umgesetzt.
+- **Plan-Fehler korrigiert:** Die AppHost-Datei heißt `src/AppHost/Program.cs`; in `AdminSteps` waren zwei Nullable-Typen falsch.
+- **Gegentest 1 zunächst wirkungslos:** Ohne `pg_advisory_xact_lock` blieb „Letzter Administrator“ 3 von 3 Läufen grün. Mit gemeinsam abgeschickten Anfragen ist es ohne Sperre 5 von 5 Läufen rot (beide Entzüge gelingen) und mit Sperre 3 von 3 grün. Das Scenario wurde entsprechend geschärft. Gegentests 2–4 waren sofort rot.
+- **Älterer Sicherheitsfehler gefunden und behoben (seit Plan 2):** Scheiterte ein Handler, stand die Nachricht samt Passwort im API-Log. Betroffen waren alle Nachrichten mit Inhalt, auch Mails mit Links. Frühere Log-Prüfungen hatten nur erfolgreiche Anfragen erfasst. Jetzt geben Nachrichten nur ihren Typnamen aus (`MessageLoggingTests`); live nachgeprüft.
+- **500 durch Nullzeichen** in `confirm-email`, `reset-password` (älter, anonym) und Suche: behoben.
+- **Veralteter Sperrstatus bei der Anmeldung:** Bei paralleler Sperrung konnten auch nachfolgende Anmeldungen noch eine kurzlebige Sitzung erhalten. Jetzt wird nach der Kontosperre neu gelesen (Probe: 7 Anmeldungen vor, 3 nach der Sperre abgewiesen; nach 75 s keine Sitzung mehr gültig).
+- **Barrierefreiheit:** Fokusverlust nach Admin-Aktionen und per Tastatur nicht scrollbare Tabelle behoben.
+- Erster Administrator beim Start mit lokalem Volume geprüft; ein zweiter Start änderte nichts. Das lokale Testkonto `browsertest@example.test` bleibt Administrator (2FA wieder aus).
+- Die zwei `fail`-Einträge im API-Log nach den Proben stammen von absichtlich fehlerhaftem JSON (400, Development).
+- **Browserprüfung** mit 2FA statt Passkey als starker Anmeldung. Blättern über mehrere Seiten nur automatisiert geprüft (lokal genau 20 Konten).
+- **Offen:** Startbundle rund 714 kB (Budget 500 kB); kein unabhängiges Review; kein Test mit echtem Authenticator.
+

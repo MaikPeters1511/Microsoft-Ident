@@ -528,7 +528,7 @@ Jede Stufe ist für sich lauffähig. Je Stufe: Scenarios als `.feature` (Red), d
 - [x] 7. Profilseite: Anzeigename, Sprache und Theme im Konto, Passwort ändern
 - [x] 8. 2FA: Einrichtung, Anmeldung, Wiederherstellungscodes
 - [x] 9. Passkeys: Hinzufügen, Anmelden, Verwalten
-- [ ] 10. Rollen, erster Administrator, Admin-Oberfläche und Protokoll
+- [x] 10. Rollen, erster Administrator, Admin-Oberfläche und Protokoll
 - [ ] 11. i18n-, Theme-Kontrast- und Barrierefreiheitsprüfung
 - [ ] 12. E2E-Tests (QA), Security-Review
 - [ ] 13. README und OpenAPI

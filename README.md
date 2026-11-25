@@ -1,7 +1,7 @@
 # App
 
 Anwendung mit .NET 11, Aspire 17, PostgreSQL und Angular 22 (Bootstrap 6 Alpha).
-Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort oder Passkey, Passwort-Wiederherstellung, Profilseite, 2FA per Authenticator-App und Passkey-Verwaltung. Die Administration folgt, siehe [Spec](UserStories/account-authentication.openspec.md).
+Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort oder Passkey, Passwort-Wiederherstellung, Profilseite, 2FA per Authenticator-App, Passkey-Verwaltung und Benutzerverwaltung für Administratoren, siehe [Spec](UserStories/account-authentication.openspec.md).
 
 ## Voraussetzungen
 - .NET 11 SDK
@@ -24,6 +24,19 @@ Das Skript legt Zertifikat **und unverschlüsselten privaten Schlüssel** in `.c
 aspire run
 ```
 Frontend: <https://localhost:4200>. Den Link zum Dashboard gibt der Befehl aus. `/api` wird an die API weitergeleitet.
+
+## Ersten Administrator einrichten
+Es gibt kein Standardpasswort. Die Adresse wird per Konfiguration bestimmt:
+
+```bash
+dotnet user-secrets set Admin:InitialEmail du@example.test --project src/AppHost
+```
+
+1. Anwendung (neu) starten, mit dieser Adresse registrieren und die Nachricht aus Mailpit bestätigen. War das Konto schon bestätigt, genügt der Neustart.
+2. Anmelden und im Profil **sofort** 2FA oder einen Passkey einrichten. Bis dahin ist das Administratorkonto nur durch sein Passwort geschützt.
+3. Abmelden und mit Passkey oder mit Passwort und App-Code neu anmelden. Erst dann ist die Administration erreichbar.
+
+Die Rolle wird nur vergeben, solange es keinen Administrator gibt. Richte **mindestens zwei** Administratoren ein: Sobald ein Administrator einen Passkey oder 2FA besitzt, lassen sich diese nur nach starker Anmeldung ändern. Verliert er den einzigen Faktor, muss ihm eine andere Person mit Administratorrolle die Rolle entziehen und nach der Neueinrichtung wieder geben. Für einen einzigen Administrator ohne Faktor und ohne Wiederherstellungscodes gibt es keinen Weg über die Oberfläche.
 
 ## Lokale Daten und Nachrichten
 - Nachrichten werden nicht versendet, sondern von Mailpit abgefangen. Die Adresse der Oberfläche steht im Dashboard bei `mailpit` (Endpoint `ui`).

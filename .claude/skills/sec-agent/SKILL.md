@@ -63,6 +63,11 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **2FA:** Identity akzeptiert denselben TOTP-Code mehrfach (eigener Replay-Schutz nötig) und speichert Schlüssel und Wiederherstellungscodes im Klartext (`ProtectedUserStore`). Bei aktiver 2FA darf ein richtiges Passwort den Fehlerzähler nicht zurücksetzen.
 - **Sitzungsdaten:** Methode und Zeit in `AuthenticationProperties.Items`, nicht als Claims. Nach Änderungen am Security Stamp `RefreshSignInAsync`.
 - **Benutzername = E-Mail:** `AllowedUserNameCharacters = ""`, sonst scheitern gültige Adressen mit 500.
+- **Geheimnisse in Logs (gemessen):** Scheitert ein Wolverine-Handler, wird die Nachricht ausgegeben; ein `record` zeigt dabei Passwörter, Codes und Links. Jede Nachricht überschreibt `ToString()`; `MessageLoggingTests` erfasst alle automatisch. Log-Prüfungen müssen auch **fehlschlagende** Anfragen enthalten.
+- **Nullzeichen:** PostgreSQL lehnt das Zeichen U+0000 ab (500). Kennungen und Suchtexte aus Anfragen vorher prüfen.
+- **Administration:** Rolle und Sperre je Anfrage aus der Datenbank. Den Kontostatus nach der Kontosperre mit neu gelesenem Konto prüfen.
+- **Starke Anmeldung ist nur so stark wie das Einrichten eines Faktors:** Darf eine Passwort-Sitzung Faktoren ändern, lässt sich "stark" aus dem Passwort allein herstellen.
+- **Nebenläufigkeitstests gegenprüfen:** Das Scenario "Letzter Administrator" blieb ohne Datenbanksperre zunächst grün. Erst gemeinsam abgeschickte Anfragen (Token vorab holen) machten den Fehler sichtbar.
 
 ### Tests
 Erfolgs- und Fehlerfälle als Scenarios: abgebrochene Zeremonie, abgelaufener State, fremder Origin, fremder Benutzer, fehlendes Antiforgery-Token. E2E mit virtuellem Authenticator (siehe `qa-agent`).
