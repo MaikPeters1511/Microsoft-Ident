@@ -46,7 +46,7 @@ internal sealed class FakeProfiles(FakeAccounts accounts) : IProfileStore
     public (string Language, string Theme) Preferences { get; private set; } = ("de", "System");
 
     public Task<Profile> GetAsync(string accountId) =>
-        Task.FromResult(new Profile(accountId, Name, Preferences.Language, Preferences.Theme));
+        Task.FromResult(new Profile(accountId, Name, Preferences.Language, Preferences.Theme, ["User"]));
 
     public Task SetDisplayNameAsync(string accountId, App.Domain.Accounts.DisplayName name)
     {

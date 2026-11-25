@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125173130_AddUsedPasskeyChallenges";
+    public override string LastMigrationId => "20261125193115_AddAdministration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,6 +28,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+        modelBuilder.Entity("App.Infrastructure.Identity.AdminAuditEntry", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("ActorId")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("At")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("TargetId")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.HasIndex("At");
+
+                b.ToTable("AdminAudit");
+            });
+
         modelBuilder.Entity("App.Infrastructure.Identity.ApplicationUser", b =>
             {
                 b.Property<string>("Id")
@@ -35,6 +65,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("AccessFailedCount")
                     .HasColumnType("integer");
+
+                b.Property<DateTimeOffset?>("BlockedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
@@ -148,6 +181,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("RoleNameIndex");
 
                 b.ToTable("AspNetRoles");
+
+                b.HasData(
+                    new
+                    {
+                        Id = "7b0f3c52-1f2e-4a8d-9c41-5d6e8a2b9f10",
+                        ConcurrencyStamp = "7b0f3c52-1f2e-4a8d-9c41-5d6e8a2b9f10",
+                        Name = "Administrator",
+                        NormalizedName = "ADMINISTRATOR"
+                    });
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

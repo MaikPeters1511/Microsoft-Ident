@@ -41,7 +41,7 @@ public static class DependencyInjection
             .AddTokenProvider<ConfirmationTokenProvider>(ConfirmationTokenProvider.Name)
             .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProvider.Name)
             .AddTokenProvider<AuthenticatorTokenProvider<ApplicationUser>>(TokenOptions.DefaultAuthenticatorProvider)
-            .AddSignInManager();
+            .AddSignInManager<AccountSignInManager>();
     }
 
     public static IServiceCollection AddAccountSessions(this IServiceCollection services, IConfiguration configuration)
@@ -123,6 +123,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<ISecondFactorService, SecondFactorService>();
         builder.Services.AddScoped<IProfileStore, ProfileStore>();
         builder.Services.AddScoped<IPasskeyService, PasskeyService>();
+        builder.Services.AddScoped<IAdministrationStore, AdministrationStore>();
         builder.Services.AddAccountPasskeys(builder.Configuration);
         builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
         return builder;

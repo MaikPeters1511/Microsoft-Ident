@@ -1,3 +1,5 @@
+using App.Domain.Accounts;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,9 +9,27 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 {
     public DbSet<UsedChallenge> UsedPasskeyChallenges => Set<UsedChallenge>();
 
+    /// <summary>Feste ID der einzigen gespeicherten Rolle.</summary>
+    private const string AdministratorRoleId = "7b0f3c52-1f2e-4a8d-9c41-5d6e8a2b9f10";
+
+    public DbSet<AdminAuditEntry> AdminAudit => Set<AdminAuditEntry>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<IdentityRole>().HasData(new IdentityRole
+        {
+            Id = AdministratorRoleId,
+            Name = AccountRoles.Administrator,
+            NormalizedName = AccountRoles.Administrator.ToUpperInvariant(),
+            ConcurrencyStamp = AdministratorRoleId, // fest, sonst sieht EF bei jedem Lauf eine Modelländerung
+        });
+        builder.Entity<AdminAuditEntry>(entity =>
+        {
+            entity.ToTable("AdminAudit");
+            entity.Property(e => e.Action).HasMaxLength(40);
+            entity.HasIndex(e => e.At);
+        });
         builder.Entity<UsedChallenge>(entity =>
         {
             entity.ToTable("UsedPasskeyChallenges");

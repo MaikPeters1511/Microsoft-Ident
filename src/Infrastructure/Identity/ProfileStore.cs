@@ -9,7 +9,8 @@ public sealed class ProfileStore(UserManager<ApplicationUser> users) : IProfileS
     public async Task<Profile> GetAsync(string accountId)
     {
         var user = await RequireAsync(accountId);
-        return new(user.Email!, user.DisplayName, user.Language, user.Theme.ToString().ToLowerInvariant());
+        return new(user.Email!, user.DisplayName, user.Language, user.Theme.ToString().ToLowerInvariant(),
+            AccountRoles.For(await users.IsInRoleAsync(user, AccountRoles.Administrator)));
     }
 
     public async Task SetDisplayNameAsync(string accountId, DisplayName name)

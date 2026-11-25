@@ -2,7 +2,7 @@ using App.Domain.Accounts;
 
 namespace App.Application.Abstractions;
 
-public record Profile(string Email, string? DisplayName, string Language, string Theme);
+public record Profile(string Email, string? DisplayName, string Language, string Theme, IReadOnlyList<string> Roles);
 
 public enum ChangePasswordStatus { Changed, WrongPassword, InvalidPassword }
 
