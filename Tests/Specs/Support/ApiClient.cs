@@ -13,11 +13,15 @@ public sealed class ApiClient : IDisposable
     public ApiClient() =>
         _http = new HttpClient(new HttpClientHandler { CookieContainer = _cookies }) { BaseAddress = Origin };
 
-    public async Task<HttpResponseMessage> PostAsync(string path, object body)
+    public Task<HttpResponseMessage> PostAsync(string path, object body) => SendAsync(HttpMethod.Post, path, body);
+
+    public Task<HttpResponseMessage> PutAsync(string path, object body) => SendAsync(HttpMethod.Put, path, body);
+
+    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object body)
     {
         await AppUnderTest.GetAsync();
         (await _http.GetAsync("/api/auth/antiforgery")).EnsureSuccessStatusCode();
-        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
+        using var request = new HttpRequestMessage(method, path) { Content = JsonContent.Create(body) };
         request.Headers.Add("X-XSRF-TOKEN", _cookies.GetCookies(Origin)["XSRF-TOKEN"]!.Value);
         return await _http.SendAsync(request);
     }

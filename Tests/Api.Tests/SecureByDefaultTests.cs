@@ -57,8 +57,11 @@ public class SecureByDefaultTests
             .Select(e => "/" + e.RoutePattern.RawText!.TrimStart('/'))
             .ToList();
 
-        await Assert.That(routes).Contains("/api/auth/logout");
-        await Assert.That(routes).Contains("/api/auth/me");
-        await Assert.That(routes.Count).IsEqualTo(2);
+        await Assert.That(routes.Order()).IsEquivalentTo(new[]
+        {
+            "/api/auth/change-password", "/api/auth/logout", "/api/auth/me", "/api/auth/two-factor",
+            "/api/auth/two-factor/disable", "/api/auth/two-factor/enable", "/api/auth/two-factor/recovery-codes",
+            "/api/auth/two-factor/setup", "/api/profile", "/api/profile/display-name", "/api/profile/preferences",
+        }.Order());
     }
 }
