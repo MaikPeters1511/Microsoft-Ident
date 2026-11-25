@@ -17,8 +17,8 @@ export class RegistrationApiService {
     return this.api.post('/api/auth/register', body);
   }
 
-  confirm(accountId: string, token: string): Observable<void> {
-    return this.api.post('/api/auth/confirm-email', { accountId, token });
+  confirm(accountId: string, token: string, password: string): Observable<void> {
+    return this.api.post('/api/auth/confirm-email', { accountId, token, password });
   }
 
   resend(email: string): Observable<void> {

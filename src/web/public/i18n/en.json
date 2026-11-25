@@ -25,9 +25,10 @@
   },
   "confirm": {
     "title": "Confirm email",
-    "checking": "Checking the link …",
-    "success": "Your account is confirmed.",
-    "failed": "The link is invalid or has expired. You can request a new message."
+    "explanation": "Enter the password you chose when signing up.",
+    "submit": "Confirm account",
+    "notYours": "Did you not sign up yourself, or forgot the password?",
+    "success": "Your account is confirmed."
   },
   "errors": {
     "email": {
@@ -36,7 +37,8 @@
     "password": {
       "tooShort": "The password needs at least 12 characters.",
       "invalid": "This password is not allowed.",
-      "required": "Enter your password."
+      "required": "Enter your password.",
+      "wrong": "The password is wrong, or the account is temporarily locked."
     },
     "tooManyRequests": "Too many requests. Wait a minute and try again.",
     "unexpected": "Something went wrong. Try again.",

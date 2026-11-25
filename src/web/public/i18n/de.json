@@ -25,9 +25,10 @@
   },
   "confirm": {
     "title": "E-Mail bestätigen",
-    "checking": "Der Link wird geprüft …",
-    "success": "Dein Konto ist bestätigt.",
-    "failed": "Der Link ist ungültig oder abgelaufen. Du kannst eine neue Nachricht anfordern."
+    "explanation": "Gib das Passwort ein, das du bei der Registrierung gewählt hast.",
+    "submit": "Konto bestätigen",
+    "notYours": "Hast du dich nicht selbst registriert oder das Passwort vergessen?",
+    "success": "Dein Konto ist bestätigt."
   },
   "errors": {
     "email": {
@@ -36,7 +37,8 @@
     "password": {
       "tooShort": "Das Passwort braucht mindestens 12 Zeichen.",
       "invalid": "Dieses Passwort ist nicht zulässig.",
-      "required": "Gib dein Passwort ein."
+      "required": "Gib dein Passwort ein.",
+      "wrong": "Das Passwort ist falsch, oder das Konto ist vorübergehend gesperrt."
     },
     "tooManyRequests": "Zu viele Anfragen. Warte eine Minute und versuche es erneut.",
     "unexpected": "Etwas ist schiefgelaufen. Versuche es erneut.",
