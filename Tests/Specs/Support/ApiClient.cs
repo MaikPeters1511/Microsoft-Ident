@@ -22,5 +22,11 @@ public sealed class ApiClient : IDisposable
         return await _http.SendAsync(request);
     }
 
+    public async Task<HttpResponseMessage> GetAsync(string path)
+    {
+        await AppUnderTest.GetAsync();
+        return await _http.GetAsync(path);
+    }
+
     public void Dispose() => _http.Dispose();
 }

@@ -7,7 +7,6 @@ using App.Application.Features.Registration;
 using App.Infrastructure;
 using App.Infrastructure.Identity;
 using JasperFx.Core;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Wolverine;
@@ -28,15 +27,11 @@ builder.Host.UseWolverine(options =>
     // UserManager braucht IServiceProvider, und AddDbContext registriert eine Factory.
     // Gezielte Ausnahme statt die ServiceLocationPolicy global zu lockern.
     options.CodeGeneration.AlwaysUseServiceLocationFor<IAccountDirectory>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<ICredentialService>();
     // Mailserver kurzzeitig nicht erreichbar: erneut versuchen.
     options.Policies.OnException<SocketException>().RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds());
 });
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options => options.Events.OnRedirectToLogin = context =>
-    {
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        return Task.CompletedTask;
-    });
+builder.Services.AddAccountSessions(builder.Configuration);
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
@@ -50,6 +45,8 @@ app.UseAuthorization();
 app.MapDefaultEndpoints();
 app.MapAntiforgeryToken();
 app.MapRegistration();
+app.MapSession();
+app.MapRecovery();
 
 // Migrationen beim Start nur lokal; produktiv gehört das in das Deployment.
 if (app.Environment.IsDevelopment() && !string.IsNullOrEmpty(app.Configuration.GetConnectionString("appdb")))

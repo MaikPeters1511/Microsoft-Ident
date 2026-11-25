@@ -20,6 +20,8 @@ var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
 
 if (builder.Configuration["RateLimit:PermitLimit"] is { } permitLimit)
     api.WithEnvironment("RateLimit__PermitLimit", permitLimit);
+if (builder.Configuration["Auth:SecurityStampInterval"] is { } stampInterval)
+    api.WithEnvironment("Auth__SecurityStampInterval", stampInterval);
 
 // Eine Origin: Der Dev-Server leitet /api an die API weiter. Fester Port wegen WebAuthn.
 builder.AddJavaScriptApp("web", "../web", "start")

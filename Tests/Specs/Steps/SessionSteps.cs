@@ -1,0 +1,215 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using App.Specs.Support;
+using Reqnroll;
+
+namespace App.Specs.Steps;
+
+[Binding]
+public sealed class SessionSteps : IDisposable
+{
+    private const string NewPassword = "ein-neues-langes-passwort";
+    private const string ResetSubject = "Passwort zurücksetzen";
+
+    private readonly ApiClient _api = new();
+    private readonly string _address = AccountFixture.NewAddress();
+    private HttpResponseMessage? _response;
+    private (HttpStatusCode, string) _first;
+    private (HttpStatusCode, string) _second;
+    private (string AccountId, string Token) _resetLink;
+
+    private Task<HttpResponseMessage> SignInAsync(string password, string? email = null, ApiClient? client = null) =>
+        (client ?? _api).PostAsync("/api/auth/login", new { email = email ?? _address, password });
+
+    private async Task AssertSessionAsync(bool expected)
+    {
+        var me = await _api.GetAsync("/api/auth/me");
+        await Assert.That(me.StatusCode).IsEqualTo(expected ? HttpStatusCode.OK : HttpStatusCode.Unauthorized);
+    }
+
+    // Die traceId unterscheidet sich je Anfrage; verglichen wird, was ein Angreifer deuten könnte.
+    private static async Task<(HttpStatusCode, string)> FeedbackAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        if (body.Length == 0) return (response.StatusCode, "");
+        var json = JsonSerializer.Deserialize<JsonElement>(body);
+        return (response.StatusCode,
+            $"{json.GetProperty("status")}|{json.GetProperty("title")}|{json.GetProperty("code")}");
+    }
+
+    private async Task RequestResetAsync(string email) =>
+        (await _api.PostAsync("/api/auth/forgot-password", new { email })).EnsureSuccessStatusCode();
+
+    private Task<HttpResponseMessage> ResetAsync(string password) => _api.PostAsync("/api/auth/reset-password",
+        new { accountId = _resetLink.AccountId, token = _resetLink.Token, password });
+
+    private async Task CreateResetLinkAsync()
+    {
+        await RequestResetAsync(_address);
+        _resetLink = await AccountFixture.LinkAsync(_address, ResetSubject, "reset-password");
+    }
+
+    [Given("ein bestätigtes Konto")]
+    public Task GivenConfirmed() => AccountFixture.CreateConfirmedAsync(_api, _address);
+
+    [Given("ein unbestätigtes Konto")]
+    public Task GivenUnconfirmed() => AccountFixture.CreateUnconfirmedAsync(_api, _address);
+
+    [Given("5 Fehlversuche in Folge für ein Konto")]
+    public async Task GivenFiveFailures()
+    {
+        await GivenConfirmed();
+        for (var i = 0; i < 5; i++) await SignInAsync("falsches-passwort");
+    }
+
+    [When("der Inhaber sich mit richtigem Passwort anmeldet")]
+    [When("innerhalb von 15 Minuten das richtige Passwort eingegeben wird")]
+    public async Task WhenSignsIn() => _response = await SignInAsync(AccountFixture.Password);
+
+    [When("jemand sich mit unbekannter Adresse oder falschem Passwort anmeldet")]
+    public async Task WhenWrongCredentials()
+    {
+        _first = await FeedbackAsync(await SignInAsync(AccountFixture.Password, AccountFixture.NewAddress()));
+        _second = await FeedbackAsync(await SignInAsync("falsches-passwort"));
+    }
+
+    [Then("beginnt eine Sitzung")]
+    public async Task ThenSession()
+    {
+        await Assert.That(_response!.StatusCode).IsEqualTo(HttpStatusCode.NoContent);
+        await AssertSessionAsync(true);
+    }
+
+    [Then("beginnt keine Sitzung")]
+    public Task ThenNoSession() => AssertSessionAsync(false);
+
+    [Then("die Fehlermeldung ist in beiden Fällen gleich")]
+    public async Task ThenSameError()
+    {
+        await Assert.That(_first).IsEqualTo(_second);
+        await Assert.That(_first.Item1).IsEqualTo(HttpStatusCode.Unauthorized);
+    }
+
+    [Then("er wird auf die ausstehende Bestätigung hingewiesen")]
+    public async Task ThenUnconfirmedHint()
+    {
+        await Assert.That(_response!.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+        var body = await _response.Content.ReadFromJsonAsync<JsonElement>();
+        await Assert.That(body.GetProperty("code").GetString()).IsEqualTo("account.unconfirmed");
+    }
+
+    [Then("der Inhaber wird per Nachricht über die Sperre informiert")]
+    public async Task ThenLockoutMail()
+    {
+        await Assert.That(_response!.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        var mails = await Mailbox.WaitForAsync(_address, "Dein Konto ist vorübergehend gesperrt");
+        await Assert.That(mails.Count).IsEqualTo(1);
+    }
+
+    [Given("keine Sitzung")]
+    public void GivenNoSession() { }
+
+    [When("ein Besucher die Profildaten abruft")]
+    public async Task WhenVisitorReadsProfile() => _response = await _api.GetAsync("/api/auth/me");
+
+    [Then("werden keine Kontodaten ausgeliefert")]
+    public async Task ThenNoData()
+    {
+        await Assert.That(_response!.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That(await _response.Content.ReadAsStringAsync()).DoesNotContain("@");
+        await Assert.That(_response.Headers.Location).IsNull();
+    }
+
+    [Given("eine gültige Sitzung")]
+    public async Task GivenSession()
+    {
+        await GivenConfirmed();
+        (await SignInAsync(AccountFixture.Password)).EnsureSuccessStatusCode();
+        await AssertSessionAsync(true);
+    }
+
+    [When("der Inhaber sich abmeldet")]
+    public async Task WhenSignsOut() =>
+        (await _api.PostAsync("/api/auth/logout", new { })).EnsureSuccessStatusCode();
+
+    [Then("sind geschützte Inhalte nicht mehr erreichbar")]
+    public Task ThenProtected() => AssertSessionAsync(false);
+
+    [When("jemand für eine unbekannte und für diese Adresse die Wiederherstellung anfordert")]
+    public async Task WhenRequestsBoth()
+    {
+        var unknown = await _api.PostAsync("/api/auth/forgot-password", new { email = $"unknown-{_address}" });
+        var known = await _api.PostAsync("/api/auth/forgot-password", new { email = _address });
+        _first = (unknown.StatusCode, await unknown.Content.ReadAsStringAsync());
+        _second = (known.StatusCode, await known.Content.ReadAsStringAsync());
+    }
+
+    [Then("ist die Rückmeldung gleich")]
+    public async Task ThenSameFeedback() => await Assert.That(_first).IsEqualTo(_second);
+
+    [Then("nur das bestätigte Konto erhält einen Link")]
+    public async Task ThenOnlyKnownGetsLink()
+    {
+        await AccountFixture.LinkAsync(_address, ResetSubject, "reset-password");
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        await Assert.That(await Mailbox.ForAsync($"unknown-{_address}")).IsEmpty();
+    }
+
+    [Given("eine gültige Sitzung und ein gültiger Wiederherstellungslink")]
+    public async Task GivenSessionAndLink()
+    {
+        await GivenSession();
+        await CreateResetLinkAsync();
+    }
+
+    [When("der Inhaber ein gültiges neues Passwort setzt")]
+    public async Task WhenResets()
+    {
+        using var other = new ApiClient();
+        _response = await other.PostAsync("/api/auth/reset-password",
+            new { accountId = _resetLink.AccountId, token = _resetLink.Token, password = NewPassword });
+        await Assert.That(_response.StatusCode).IsEqualTo(HttpStatusCode.NoContent);
+    }
+
+    [Then("gilt nur noch das neue Passwort")]
+    public async Task ThenOnlyNewPassword()
+    {
+        using var other = new ApiClient();
+        await Assert.That((await SignInAsync(AccountFixture.Password, client: other)).StatusCode)
+            .IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That((await SignInAsync(NewPassword, client: other)).StatusCode)
+            .IsEqualTo(HttpStatusCode.NoContent);
+    }
+
+    // Im Testlauf prüft die API den Security Stamp alle 2 s; die Vorgabe von 1 min deckt ein Konfigurationstest ab.
+    [Then("bestehende Sitzungen enden")]
+    public async Task ThenSessionsEnd()
+    {
+        await Task.Delay(TimeSpan.FromSeconds(4));
+        await AssertSessionAsync(false);
+    }
+
+    [Then("der Inhaber wird benachrichtigt")]
+    public Task ThenNotified() => Mailbox.WaitForAsync(_address, "Dein Passwort wurde geändert");
+
+    [Given("ein bereits verwendeter Wiederherstellungslink")]
+    public async Task GivenUsedLink()
+    {
+        await GivenConfirmed();
+        await CreateResetLinkAsync();
+        (await ResetAsync(NewPassword)).EnsureSuccessStatusCode();
+    }
+
+    [When("der Link erneut benutzt wird")]
+    public async Task WhenReuses() => _response = await ResetAsync("noch-ein-anderes-passwort");
+
+    [Then("bleibt das Passwort unverändert")]
+    public async Task ThenUnchanged()
+    {
+        await Assert.That(_response!.StatusCode).IsEqualTo(HttpStatusCode.BadRequest);
+        await Assert.That((await SignInAsync(NewPassword)).StatusCode).IsEqualTo(HttpStatusCode.NoContent);
+    }
+
+    public void Dispose() => _api.Dispose();
+}

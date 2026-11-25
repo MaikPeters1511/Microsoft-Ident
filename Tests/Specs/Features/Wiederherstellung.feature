@@ -1,0 +1,19 @@
+Feature: Passwort-Wiederherstellung
+
+  Scenario: Wiederherstellung anfordern
+    Given ein bestätigtes Konto
+    When jemand für eine unbekannte und für diese Adresse die Wiederherstellung anfordert
+    Then ist die Rückmeldung gleich
+    And nur das bestätigte Konto erhält einen Link
+
+  Scenario: Passwort zurücksetzen
+    Given eine gültige Sitzung und ein gültiger Wiederherstellungslink
+    When der Inhaber ein gültiges neues Passwort setzt
+    Then gilt nur noch das neue Passwort
+    And bestehende Sitzungen enden
+    And der Inhaber wird benachrichtigt
+
+  Scenario: Link abgelaufen oder bereits verwendet
+    Given ein bereits verwendeter Wiederherstellungslink
+    When der Link erneut benutzt wird
+    Then bleibt das Passwort unverändert
