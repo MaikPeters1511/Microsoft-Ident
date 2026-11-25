@@ -21,3 +21,10 @@ coverage/
 !.env.example
 appsettings.*.local.json
 .claude/settings.local.json
+
+# Von Reqnroll beim Build erzeugt
+*.feature.cs
+
+# Lokales HTTPS-Zertifikat
+.certs/
+.aspire/
