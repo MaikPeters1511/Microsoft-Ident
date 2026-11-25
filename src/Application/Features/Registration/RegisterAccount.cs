@@ -4,7 +4,10 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Registration;
 
-public record RegisterAccount(string? Email, string? Password, string? Language, string? Theme);
+public record RegisterAccount(string? Email, string? Password, string? Language, string? Theme)
+{
+    public override string ToString() => nameof(RegisterAccount); // keine Inhalte in Logs
+}
 
 public record RegistrationAccepted;
 

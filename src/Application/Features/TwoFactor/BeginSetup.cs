@@ -2,7 +2,10 @@ using App.Application.Abstractions;
 
 namespace App.Application.Features.TwoFactor;
 
-public record BeginSetup(string AccountId);
+public record BeginSetup(string AccountId)
+{
+    public override string ToString() => nameof(BeginSetup); // keine Inhalte in Logs
+}
 
 public static class BeginSetupHandler
 {

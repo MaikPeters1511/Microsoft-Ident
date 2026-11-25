@@ -3,7 +3,10 @@ using App.Application.Features.Session;
 
 namespace App.Application.Features.Registration;
 
-public record ConfirmEmail(string? AccountId, string? Token, string? Password);
+public record ConfirmEmail(string? AccountId, string? Token, string? Password)
+{
+    public override string ToString() => nameof(ConfirmEmail); // keine Inhalte in Logs
+}
 
 /// <summary>WrongPassword gilt auch bei gesperrtem Konto.</summary>
 public enum ConfirmEmailStatus { Confirmed, InvalidLink, WrongPassword }

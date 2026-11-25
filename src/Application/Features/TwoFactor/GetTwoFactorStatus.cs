@@ -2,7 +2,10 @@ using App.Application.Abstractions;
 
 namespace App.Application.Features.TwoFactor;
 
-public record GetTwoFactorStatus(string AccountId);
+public record GetTwoFactorStatus(string AccountId)
+{
+    public override string ToString() => nameof(GetTwoFactorStatus); // keine Inhalte in Logs
+}
 
 public static class GetTwoFactorStatusHandler
 {

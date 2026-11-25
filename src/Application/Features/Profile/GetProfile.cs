@@ -2,7 +2,10 @@ using App.Application.Abstractions;
 
 namespace App.Application.Features.Profile;
 
-public record GetProfile(string AccountId);
+public record GetProfile(string AccountId)
+{
+    public override string ToString() => nameof(GetProfile); // keine Inhalte in Logs
+}
 
 public static class GetProfileHandler
 {

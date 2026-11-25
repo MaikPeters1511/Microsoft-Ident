@@ -2,7 +2,10 @@ using App.Application.Abstractions;
 
 namespace App.Application.Features.Administration;
 
-public record SearchAccounts(string? Search, int? Page);
+public record SearchAccounts(string? Search, int? Page)
+{
+    public override string ToString() => nameof(SearchAccounts); // keine Inhalte in Logs
+}
 
 public static class SearchAccountsHandler
 {
@@ -17,7 +20,10 @@ public static class SearchAccountsHandler
     }
 }
 
-public record GetAccountDetails(string AccountId);
+public record GetAccountDetails(string AccountId)
+{
+    public override string ToString() => nameof(GetAccountDetails); // keine Inhalte in Logs
+}
 
 public static class GetAccountDetailsHandler
 {

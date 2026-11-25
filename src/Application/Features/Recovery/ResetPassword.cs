@@ -3,7 +3,10 @@ using App.Application.Features.Mail;
 
 namespace App.Application.Features.Recovery;
 
-public record ResetPassword(string? AccountId, string? Token, string? Password);
+public record ResetPassword(string? AccountId, string? Token, string? Password)
+{
+    public override string ToString() => nameof(ResetPassword); // keine Inhalte in Logs
+}
 
 public static class ResetPasswordHandler
 {

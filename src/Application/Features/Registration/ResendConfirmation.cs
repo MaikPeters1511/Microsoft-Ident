@@ -4,7 +4,10 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Registration;
 
-public record ResendConfirmation(string? Email);
+public record ResendConfirmation(string? Email)
+{
+    public override string ToString() => nameof(ResendConfirmation); // keine Inhalte in Logs
+}
 
 public static class ResendConfirmationHandler
 {

@@ -3,7 +3,10 @@ using App.Application.Features.Mail;
 
 namespace App.Application.Features.TwoFactor;
 
-public record DisableTwoFactor(string AccountId);
+public record DisableTwoFactor(string AccountId)
+{
+    public override string ToString() => nameof(DisableTwoFactor); // keine Inhalte in Logs
+}
 
 public static class DisableTwoFactorHandler
 {

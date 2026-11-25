@@ -4,7 +4,10 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Recovery;
 
-public record RequestPasswordReset(string? Email);
+public record RequestPasswordReset(string? Email)
+{
+    public override string ToString() => nameof(RequestPasswordReset); // keine Inhalte in Logs
+}
 
 public static class RequestPasswordResetHandler
 {

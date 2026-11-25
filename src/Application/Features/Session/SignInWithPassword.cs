@@ -3,7 +3,10 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Session;
 
-public record SignInWithPassword(string? Email, string? Password);
+public record SignInWithPassword(string? Email, string? Password)
+{
+    public override string ToString() => nameof(SignInWithPassword); // keine Inhalte in Logs
+}
 
 public record SignInAllowed(string AccountId);
 

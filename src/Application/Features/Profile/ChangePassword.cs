@@ -4,7 +4,10 @@ using App.Application.Features.Session;
 
 namespace App.Application.Features.Profile;
 
-public record ChangePassword(string AccountId, string? CurrentPassword, string? NewPassword);
+public record ChangePassword(string AccountId, string? CurrentPassword, string? NewPassword)
+{
+    public override string ToString() => nameof(ChangePassword); // keine Inhalte in Logs
+}
 
 public static class ChangePasswordHandler
 {

@@ -4,7 +4,10 @@ using App.Application.Features.Session;
 
 namespace App.Application.Features.TwoFactor;
 
-public record EnableTwoFactor(string AccountId, string? Code);
+public record EnableTwoFactor(string AccountId, string? Code)
+{
+    public override string ToString() => nameof(EnableTwoFactor); // keine Inhalte in Logs
+}
 
 public static class EnableTwoFactorHandler
 {

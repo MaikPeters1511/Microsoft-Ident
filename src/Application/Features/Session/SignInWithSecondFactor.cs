@@ -3,7 +3,10 @@ using App.Application.Abstractions;
 namespace App.Application.Features.Session;
 
 /// <summary>AccountId stammt ausschließlich aus dem Zwischenzustand der Sitzung, nie aus der Anfrage.</summary>
-public record SignInWithSecondFactor(string? AccountId, string? Code, bool IsRecoveryCode);
+public record SignInWithSecondFactor(string? AccountId, string? Code, bool IsRecoveryCode)
+{
+    public override string ToString() => nameof(SignInWithSecondFactor); // keine Inhalte in Logs
+}
 
 public static class SignInWithSecondFactorHandler
 {

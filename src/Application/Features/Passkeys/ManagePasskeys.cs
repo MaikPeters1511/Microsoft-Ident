@@ -4,7 +4,10 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Passkeys;
 
-public record ListPasskeys(string AccountId);
+public record ListPasskeys(string AccountId)
+{
+    public override string ToString() => nameof(ListPasskeys); // keine Inhalte in Logs
+}
 
 public static class ListPasskeysHandler
 {
@@ -12,7 +15,10 @@ public static class ListPasskeysHandler
         passkeys.ListAsync(query.AccountId);
 }
 
-public record RenamePasskey(string AccountId, string? PasskeyId, string? Name);
+public record RenamePasskey(string AccountId, string? PasskeyId, string? Name)
+{
+    public override string ToString() => nameof(RenamePasskey); // keine Inhalte in Logs
+}
 
 public enum RenameStatus { Renamed, InvalidName, NotFound }
 
@@ -28,7 +34,10 @@ public static class RenamePasskeyHandler
     }
 }
 
-public record RemovePasskey(string AccountId, string? PasskeyId);
+public record RemovePasskey(string AccountId, string? PasskeyId)
+{
+    public override string ToString() => nameof(RemovePasskey); // keine Inhalte in Logs
+}
 
 public static class RemovePasskeyHandler
 {

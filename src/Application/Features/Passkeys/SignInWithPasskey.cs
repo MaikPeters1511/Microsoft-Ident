@@ -10,7 +10,10 @@ public static class CreatePasskeyRequestOptionsHandler
         passkeys.RequestOptionsAsync();
 }
 
-public record SignInWithPasskey(string? CredentialJson);
+public record SignInWithPasskey(string? CredentialJson)
+{
+    public override string ToString() => nameof(SignInWithPasskey); // keine Inhalte in Logs
+}
 
 public static class SignInWithPasskeyHandler
 {

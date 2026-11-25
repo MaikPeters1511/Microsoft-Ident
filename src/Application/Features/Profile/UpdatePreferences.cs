@@ -3,7 +3,10 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Profile;
 
-public record UpdatePreferences(string AccountId, string? Language, string? Theme);
+public record UpdatePreferences(string AccountId, string? Language, string? Theme)
+{
+    public override string ToString() => nameof(UpdatePreferences); // keine Inhalte in Logs
+}
 
 public static class UpdatePreferencesHandler
 {

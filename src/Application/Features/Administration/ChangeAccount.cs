@@ -6,7 +6,10 @@ using App.Domain.Accounts;
 namespace App.Application.Features.Administration;
 
 /// <summary>ActorId stammt aus der Sitzung, nie aus der Anfrage.</summary>
-public record ChangeAccount(string ActorId, string TargetId, AdminAction Action);
+public record ChangeAccount(string ActorId, string TargetId, AdminAction Action)
+{
+    public override string ToString() => nameof(ChangeAccount); // keine Inhalte in Logs
+}
 
 public enum ChangeAccountStatus { Done, NotFound, NotAdministrator, Self, Unconfirmed, NotApplicable }
 

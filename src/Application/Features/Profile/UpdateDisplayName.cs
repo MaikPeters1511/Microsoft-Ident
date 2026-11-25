@@ -3,7 +3,10 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Profile;
 
-public record UpdateDisplayName(string AccountId, string? DisplayName);
+public record UpdateDisplayName(string AccountId, string? DisplayName)
+{
+    public override string ToString() => nameof(UpdateDisplayName); // keine Inhalte in Logs
+}
 
 public static class UpdateDisplayNameHandler
 {

@@ -4,7 +4,10 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Passkeys;
 
-public record CreatePasskeyOptions(string AccountId);
+public record CreatePasskeyOptions(string AccountId)
+{
+    public override string ToString() => nameof(CreatePasskeyOptions); // keine Inhalte in Logs
+}
 
 public static class CreatePasskeyOptionsHandler
 {
@@ -15,7 +18,10 @@ public static class CreatePasskeyOptionsHandler
             : null;
 }
 
-public record RegisterPasskey(string AccountId, string? CredentialJson);
+public record RegisterPasskey(string AccountId, string? CredentialJson)
+{
+    public override string ToString() => nameof(RegisterPasskey); // keine Inhalte in Logs
+}
 
 public enum RegisterPasskeyStatus { Added, Invalid, LimitReached }
 
