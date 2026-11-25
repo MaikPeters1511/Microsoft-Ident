@@ -2,6 +2,7 @@ using System.Security.Claims;
 using App.Api.Security;
 using App.Application.Abstractions;
 using App.Application.Features.Session;
+using App.Domain.Accounts;
 using Wolverine;
 
 namespace App.Api.Endpoints;
@@ -37,7 +38,7 @@ public static class SessionEndpoints
 
     private static async Task<IResult> StartAsync(ISessionService session, string accountId)
     {
-        await session.StartAsync(accountId);
+        await session.StartAsync(accountId, SignInMethod.Password);
         return Results.NoContent();
     }
 

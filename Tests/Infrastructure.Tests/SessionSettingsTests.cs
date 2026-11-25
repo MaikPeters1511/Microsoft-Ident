@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace App.Infrastructure.Tests;
@@ -93,5 +94,35 @@ public class SessionSettingsTests
 
         await Assert.That(await users.VerifyUserTokenAsync(user, PasswordResetTokenProvider.Name, "ResetPassword", token))
             .IsFalse();
+    }
+
+    [Test]
+    public async Task PendingSecondFactor_IsShortLivedAndHardened()
+    {
+        await using var provider = Build();
+
+        var options = provider.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            .Get(IdentityConstants.TwoFactorUserIdScheme);
+
+        await Assert.That(options.Cookie.Name).IsEqualTo("__Host-2fa");
+        await Assert.That(options.Cookie.HttpOnly).IsTrue();
+        await Assert.That(options.Cookie.SecurePolicy).IsEqualTo(CookieSecurePolicy.Always);
+        await Assert.That(options.Cookie.SameSite).IsEqualTo(SameSiteMode.Strict);
+        await Assert.That(options.ExpireTimeSpan).IsEqualTo(TimeSpan.FromMinutes(5));
+        await Assert.That(options.SlidingExpiration).IsFalse();
+    }
+
+    // Ohne diesen Store legt Identity 2FA-Schlüssel und Codes im Klartext ab.
+    [Test]
+    public async Task UserTokens_AreStoredThroughTheProtectingStore()
+    {
+        var builder = Host.CreateApplicationBuilder();
+        builder.AddInfrastructure();
+        await using var provider = builder.Services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        var store = scope.ServiceProvider.GetRequiredService<IUserStore<ApplicationUser>>();
+
+        await Assert.That(store.GetType()).IsEqualTo(typeof(ProtectedUserStore));
     }
 }

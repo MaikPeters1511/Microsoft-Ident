@@ -73,5 +73,5 @@ public sealed class AccountDirectory(UserManager<ApplicationUser> users) : IAcco
         users.PasswordHasher.HashPassword(new ApplicationUser(), password);
 
     internal static AccountRef ToRef(ApplicationUser user) =>
-        new(user.Id, user.Email!, Language.From(user.Language), user.EmailConfirmed);
+        new(user.Id, user.Email!, Language.From(user.Language), user.EmailConfirmed, user.TwoFactorEnabled);
 }

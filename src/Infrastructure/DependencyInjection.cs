@@ -1,12 +1,14 @@
 using App.Application.Abstractions;
 using App.Infrastructure.Identity;
 using App.Infrastructure.Mail;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 
 namespace App.Infrastructure;
@@ -38,12 +40,14 @@ public static class DependencyInjection
             })
             .AddTokenProvider<ConfirmationTokenProvider>(ConfirmationTokenProvider.Name)
             .AddTokenProvider<PasswordResetTokenProvider>(PasswordResetTokenProvider.Name)
+            .AddTokenProvider<AuthenticatorTokenProvider<ApplicationUser>>(TokenOptions.DefaultAuthenticatorProvider)
             .AddSignInManager();
     }
 
     public static IServiceCollection AddAccountSessions(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddHttpContextAccessor();
+        services.TryAddSingleton(TimeProvider.System);
         services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         services.ConfigureApplicationCookie(options =>
         {
@@ -67,6 +71,16 @@ public static class DependencyInjection
                 return Task.CompletedTask;
             };
         });
+        services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, options =>
+        {
+            options.Cookie.Name = "__Host-2fa";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.Cookie.Path = "/";
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+            options.SlidingExpiration = false;
+        });
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval =
             configuration.GetValue("Auth:SecurityStampInterval", TimeSpan.FromMinutes(1)));
         return services;
@@ -77,11 +91,16 @@ public static class DependencyInjection
         // Ohne Connection String (API-Tests ohne Datenbank) bleibt der Provider unverbunden.
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(builder.Configuration.GetConnectionString("appdb")));
-        builder.Services.AddAccountIdentity().AddEntityFrameworkStores<AppDbContext>();
+        builder.Services.AddAccountIdentity()
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddUserStore<ProtectedUserStore>();
+        builder.Services.TryAddSingleton(TimeProvider.System);
         builder.Services.AddDataProtection().SetApplicationName("App");
         builder.Services.AddScoped<IAccountDirectory, AccountDirectory>();
         builder.Services.AddScoped<ICredentialService, CredentialService>();
         builder.Services.AddScoped<ISessionService, SessionService>();
+        builder.Services.AddScoped<ISecondFactorService, SecondFactorService>();
+        builder.Services.AddScoped<IProfileStore, ProfileStore>();
         builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
         return builder;
     }

@@ -1,17 +1,67 @@
+using System.Globalization;
+using System.Security.Claims;
 using App.Application.Abstractions;
+using App.Domain.Accounts;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 
 namespace App.Infrastructure.Identity;
 
-public sealed class SessionService(SignInManager<ApplicationUser> signIn, UserManager<ApplicationUser> users)
-    : ISessionService
+public sealed class SessionService(SignInManager<ApplicationUser> signIn, UserManager<ApplicationUser> users,
+    IHttpContextAccessor accessor, TimeProvider time) : ISessionService
 {
-    public async Task StartAsync(string accountId)
+    // Eigenschaften statt Claims: Claims gehen bei der Prüfung des Security Stamps verloren.
+    private const string MethodKey = "app.method";
+    private const string TimeKey = "app.authenticatedAt";
+    private const string AccountClaim = "sub";
+    private const string StampClaim = "stamp";
+
+    private HttpContext Http => accessor.HttpContext ?? throw new InvalidOperationException("Kein HTTP-Kontext.");
+
+    public async Task StartAsync(string accountId, SignInMethod method)
     {
-        var user = await users.FindByIdAsync(accountId)
-            ?? throw new InvalidOperationException("Konto nicht gefunden.");
-        await signIn.SignInAsync(user, isPersistent: false);
+        var properties = new AuthenticationProperties { IsPersistent = false };
+        properties.Items[MethodKey] = method.ToString();
+        properties.Items[TimeKey] = time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
+        await signIn.SignInWithClaimsAsync(await RequireAsync(accountId), properties, []);
+    }
+
+    public async Task RefreshAsync(string accountId) =>
+        await signIn.RefreshSignInAsync(await RequireAsync(accountId));
+
+    public async Task<SessionInfo?> CurrentAsync()
+    {
+        var items = (await Http.AuthenticateAsync(IdentityConstants.ApplicationScheme)).Properties?.Items;
+        return items is not null
+            && items.TryGetValue(MethodKey, out var method) && Enum.TryParse<SignInMethod>(method, out var parsed)
+            && items.TryGetValue(TimeKey, out var at)
+            && DateTimeOffset.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var when)
+                ? new SessionInfo(parsed, when)
+                : null;
     }
 
     public Task EndAsync() => signIn.SignOutAsync();
+
+    public async Task StartPendingSecondFactorAsync(string accountId)
+    {
+        var user = await RequireAsync(accountId);
+        var identity = new ClaimsIdentity(
+            [new Claim(AccountClaim, user.Id), new Claim(StampClaim, await users.GetSecurityStampAsync(user))],
+            IdentityConstants.TwoFactorUserIdScheme);
+        await Http.SignInAsync(IdentityConstants.TwoFactorUserIdScheme, new ClaimsPrincipal(identity));
+    }
+
+    public async Task<string?> PendingAccountIdAsync()
+    {
+        var principal = (await Http.AuthenticateAsync(IdentityConstants.TwoFactorUserIdScheme)).Principal;
+        var id = principal?.FindFirstValue(AccountClaim);
+        if (id is null || await users.FindByIdAsync(id) is not { } user) return null;
+        return principal!.FindFirstValue(StampClaim) == await users.GetSecurityStampAsync(user) ? id : null;
+    }
+
+    public Task EndPendingAsync() => Http.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);
+
+    private async Task<ApplicationUser> RequireAsync(string accountId) =>
+        await users.FindByIdAsync(accountId) ?? throw new InvalidOperationException("Konto nicht gefunden.");
 }
