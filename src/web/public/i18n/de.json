@@ -1,0 +1,12 @@
+{
+  "shell": {
+    "skipToContent": "Zum Inhalt springen",
+    "navigation": "Hauptnavigation",
+    "register": "Registrieren",
+    "language": "Sprache",
+    "theme": "Darstellung",
+    "themeSystem": "System",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel"
+  }
+}

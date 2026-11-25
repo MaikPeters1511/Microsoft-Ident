@@ -1,0 +1,12 @@
+{
+  "shell": {
+    "skipToContent": "Skip to content",
+    "navigation": "Main navigation",
+    "register": "Sign up",
+    "language": "Language",
+    "theme": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  }
+}

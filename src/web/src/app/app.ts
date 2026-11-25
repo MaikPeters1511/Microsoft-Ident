@@ -1,10 +1,19 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { PreferencesService } from './core/preferences.service';
+import { LanguageSwitcherComponent } from './shell/language-switcher.component';
+import { ThemeSwitcherComponent } from './shell/theme-switcher.component';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
+  imports: [RouterOutlet, RouterLink, TranslocoDirective, LanguageSwitcherComponent, ThemeSwitcherComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
-export class App {}
+export class App {
+  constructor() {
+    inject(PreferencesService); // wendet Sprache und Theme beim Start an
+  }
+}
