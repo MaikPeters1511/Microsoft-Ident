@@ -24,6 +24,7 @@ describe('Profilseite', () => {
     TestBed.inject(SessionService).load().subscribe();
     TestBed.inject(HttpTestingController).expectOne('/api/auth/me').flush(me);
     const rendered = await render(ProfilePage);
+    rendered.http.expectOne('/api/auth/passkeys').flush([]);
     rendered.http.expectOne('/api/auth/two-factor').flush(twoFactor);
     await rendered.fixture.whenStable();
     return rendered;
@@ -44,7 +45,7 @@ describe('Profilseite', () => {
     const { element } = await page();
 
     expect(element.querySelectorAll('h1').length).toBe(1);
-    expect(element.querySelectorAll('h2').length).toBe(3);
+    expect(element.querySelectorAll('h2').length).toBe(4);
     expect(element.textContent).toContain('a@example.test');
     expect(element.querySelector<HTMLInputElement>('#displayName')!.value).toBe('Alt');
   });
@@ -122,7 +123,7 @@ describe('Profilseite', () => {
 
     await click(fixture, 'disable');
     http.expectNone('/api/auth/antiforgery');
-    expect(element.querySelector('dialog')!.open).toBe(true);
+    expect(element.querySelector<HTMLDialogElement>('app-two-factor-section dialog')!.open).toBe(true);
 
     await click(fixture, 'confirm-disable');
     expectPost(http, '/api/auth/two-factor/disable').flush(null, { status: 204, statusText: 'No Content' });

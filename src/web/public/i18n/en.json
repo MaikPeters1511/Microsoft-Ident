@@ -51,6 +51,12 @@
     },
     "code": {
       "invalid": "The code is wrong or has already been used."
+    },
+    "passkey": {
+      "invalid": "The passkey could not be saved. Try again."
+    },
+    "passkeyName": {
+      "invalid": "Enter a name with 1 to 50 characters."
     }
   },
   "login": {
@@ -121,6 +127,19 @@
     "rejected": "This passkey was not accepted.",
     "cancelled": "Passkey sign-in was cancelled. Try again or use your password.",
     "exists": "This device already has a passkey for your account.",
-    "limit": "You have reached the limit of 10 passkeys."
+    "limit": "You have reached the limit of 10 passkeys.",
+    "title": "Passkeys",
+    "explanation": "A passkey lets you sign in without a password, for example with a fingerprint, your face or a security key.",
+    "none": "You have no passkey yet.",
+    "name": "Name",
+    "createdOn": "added on",
+    "add": "Add passkey",
+    "unsupported": "This browser does not support passkeys.",
+    "rename": "Rename",
+    "renameNamed": "Rename {{name}}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {{name}}",
+    "deleteTitle": "Delete passkey?",
+    "deleteWarning": "You can no longer sign in with this passkey. Password sign-in keeps working. Also remove it from your device's password manager if needed."
   }
 }

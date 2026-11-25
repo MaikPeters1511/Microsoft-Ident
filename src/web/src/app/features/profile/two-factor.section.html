@@ -1,13 +1,8 @@
 <section class="mb-5" aria-labelledby="two-factor-heading" *transloco="let t">
   <h2 id="two-factor-heading">{{ t('twoFactor.title') }}</h2>
 
-  @if (needsReauthentication()) {
-    <div class="alert theme-warning" role="alert">
-      <p>{{ t('twoFactor.reauthenticate') }}</p>
-      <button type="button" class="btn-solid theme-primary" data-test="reauthenticate" (click)="reauthenticate()">
-        {{ t('twoFactor.signInAgain') }}
-      </button>
-    </div>
+  @if (reauthentication()) {
+    <app-reauthentication-notice />
   }
   @if (errors().length) {
     <div class="alert theme-danger" role="alert">

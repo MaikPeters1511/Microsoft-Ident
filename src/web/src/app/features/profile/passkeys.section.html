@@ -1,0 +1,80 @@
+<section class="mb-5" aria-labelledby="passkeys-heading" *transloco="let t">
+  <h2 id="passkeys-heading">{{ t('passkeys.title') }}</h2>
+  <p>{{ t('passkeys.explanation') }}</p>
+
+  @if (reauthentication()) {
+    <app-reauthentication-notice />
+  }
+  @if (errors().length) {
+    <div class="alert theme-danger" role="alert">
+      @for (key of errors(); track key) {
+        <p class="mb-0">{{ t(key) }}</p>
+      }
+    </div>
+  }
+
+  @if (items(); as list) {
+    @if (!list.length) {
+      <p>{{ t('passkeys.none') }}</p>
+    }
+    <ul class="list-group mb-3">
+      @for (passkey of list; track passkey.id) {
+        <li class="list-group-item d-flex flex-wrap gap-2 align-items-center justify-content-between">
+          @if (editing() === passkey.id) {
+            <form class="w-100" [formGroup]="form" (ngSubmit)="rename(passkey.id)" novalidate>
+              <label class="form-label" for="passkeyName">{{ t('passkeys.name') }}</label>
+              <input id="passkeyName" type="text" class="form-control mb-2" formControlName="name"
+                [attr.aria-invalid]="submitted() && form.controls.name.invalid"
+                [attr.aria-describedby]="submitted() && form.controls.name.invalid ? 'passkeyName-error' : null" />
+              @if (submitted() && form.controls.name.invalid) {
+                <p id="passkeyName-error" class="fg-danger">{{ t('errors.passkeyName.invalid') }}</p>
+              }
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn-solid theme-primary" [disabled]="busy()">{{ t('profile.save') }}</button>
+                <button type="button" class="btn-outline theme-secondary" (click)="editing.set(null)">
+                  {{ t('twoFactor.cancel') }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <span><strong>{{ passkey.name }}</strong> · {{ t('passkeys.createdOn') }} {{ date(passkey.createdAt) }}</span>
+            <span class="d-flex gap-2">
+              <button type="button" class="btn-outline theme-primary" [disabled]="busy()"
+                [attr.aria-label]="t('passkeys.renameNamed', { name: passkey.name })" (click)="edit(passkey)">
+                {{ t('passkeys.rename') }}
+              </button>
+              <button type="button" class="btn-outline theme-danger" [disabled]="busy()"
+                [attr.aria-label]="t('passkeys.deleteNamed', { name: passkey.name })" (click)="askToDelete(passkey)">
+                {{ t('passkeys.delete') }}
+              </button>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (supported) {
+    <button type="button" class="btn-solid theme-primary" data-test="add" [disabled]="busy()" (click)="add()">
+      {{ t('passkeys.add') }}
+    </button>
+  } @else {
+    <p>{{ t('passkeys.unsupported') }}</p>
+  }
+
+  <dialog #dialog class="dialog" aria-labelledby="delete-passkey-title">
+    <div class="dialog-header">
+      <h3 class="dialog-title" id="delete-passkey-title">{{ t('passkeys.deleteTitle') }}</h3>
+    </div>
+    <div class="dialog-body">
+      <p><strong>{{ deleting()?.name }}</strong></p>
+      <p class="mb-0">{{ t('passkeys.deleteWarning') }}</p>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn-solid theme-secondary" (click)="closeDialog()">{{ t('twoFactor.cancel') }}</button>
+      <button type="button" class="btn-solid theme-danger" data-test="confirm-delete" (click)="confirmDelete()">
+        {{ t('passkeys.delete') }}
+      </button>
+    </div>
+  </dialog>
+</section>

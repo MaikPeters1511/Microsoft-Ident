@@ -8,6 +8,8 @@ import de from '../../src/web/public/i18n/de.json';
 import en from '../../src/web/public/i18n/en.json';
 
 export function setup() {
+  // Eine gespeicherte Sprach- oder Theme-Wahl darf nicht in den nächsten Test durchsickern.
+  globalThis.localStorage?.clear?.();
   // Die Testumgebung meldet en-US; die Erwartungen sind deutsch.
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE');
   TestBed.configureTestingModule({

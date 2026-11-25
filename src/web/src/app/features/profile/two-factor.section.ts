@@ -1,13 +1,12 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { AuthApi } from '../../core/auth-api';
 import { errorKeys } from '../../core/error-keys';
-import { SessionService } from '../../core/session.service';
 import { QrCodeComponent } from './qr-code.component';
+import { ReauthenticationNotice, needsReauthentication } from './reauthentication-notice.component';
 
 interface Status {
   enabled: boolean;
@@ -25,15 +24,13 @@ interface RecoveryCodes {
 
 @Component({
   selector: 'app-two-factor-section',
-  imports: [ReactiveFormsModule, TranslocoDirective, QrCodeComponent],
+  imports: [ReactiveFormsModule, TranslocoDirective, QrCodeComponent, ReauthenticationNotice],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './two-factor.section.html',
 })
 export class TwoFactorSection {
   private readonly api = inject(AuthApi);
   private readonly http = inject(HttpClient);
-  private readonly sessions = inject(SessionService);
-  private readonly router = inject(Router);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly form = inject(NonNullableFormBuilder).group({
@@ -44,7 +41,7 @@ export class TwoFactorSection {
   /** Nur bis zur Bestätigung im Speicher; der Server zeigt sie kein zweites Mal. */
   protected readonly codes = signal<string[] | null>(null);
   protected readonly busy = signal(false);
-  protected readonly needsReauthentication = signal(false);
+  protected readonly reauthentication = signal(false);
   protected readonly errors = signal<string[]>([]);
 
   constructor() {
@@ -92,13 +89,6 @@ export class TwoFactorSection {
     });
   }
 
-  protected reauthenticate(): void {
-    this.sessions.signOut().subscribe({
-      next: () => void this.router.navigate(['/login'], { queryParams: { returnUrl: '/profile' } }),
-      error: (error: HttpErrorResponse) => this.errors.set(errorKeys(error)),
-    });
-  }
-
   private loadStatus(): void {
     this.http.get<Status>('/api/auth/two-factor').subscribe({
       next: (status) => this.status.set(status),
@@ -109,7 +99,7 @@ export class TwoFactorSection {
   private run<T>(request: Observable<T>, done: (result: T) => void): void {
     this.busy.set(true);
     this.errors.set([]);
-    this.needsReauthentication.set(false);
+    this.reauthentication.set(false);
     request.subscribe({
       next: (result) => {
         this.busy.set(false);
@@ -117,8 +107,7 @@ export class TwoFactorSection {
       },
       error: (error: HttpErrorResponse) => {
         this.busy.set(false);
-        if (error.status === 403 && error.error?.code === 'auth.reauthentication_required')
-          this.needsReauthentication.set(true);
+        if (needsReauthentication(error)) this.reauthentication.set(true);
         else this.errors.set(errorKeys(error));
       },
     });

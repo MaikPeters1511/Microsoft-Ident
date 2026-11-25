@@ -51,6 +51,12 @@
     },
     "code": {
       "invalid": "Der Code ist falsch oder wurde schon benutzt."
+    },
+    "passkey": {
+      "invalid": "Der Passkey konnte nicht gespeichert werden. Versuche es erneut."
+    },
+    "passkeyName": {
+      "invalid": "Gib einen Namen mit 1 bis 50 Zeichen ein."
     }
   },
   "login": {
@@ -121,6 +127,19 @@
     "rejected": "Dieser Passkey wurde nicht angenommen.",
     "cancelled": "Die Anmeldung mit Passkey wurde abgebrochen. Du kannst es erneut versuchen oder dein Passwort verwenden.",
     "exists": "Auf diesem Gerät gibt es bereits einen Passkey für dein Konto.",
-    "limit": "Du hast die Höchstzahl von 10 Passkeys erreicht."
+    "limit": "Du hast die Höchstzahl von 10 Passkeys erreicht.",
+    "title": "Passkeys",
+    "explanation": "Mit einem Passkey meldest du dich ohne Passwort an, etwa per Fingerabdruck, Gesicht oder Sicherheitsschlüssel.",
+    "none": "Du hast noch keinen Passkey.",
+    "name": "Name",
+    "createdOn": "hinzugefügt am",
+    "add": "Passkey hinzufügen",
+    "unsupported": "Dieser Browser unterstützt keine Passkeys.",
+    "rename": "Umbenennen",
+    "renameNamed": "{{name}} umbenennen",
+    "delete": "Löschen",
+    "deleteNamed": "{{name}} löschen",
+    "deleteTitle": "Passkey löschen?",
+    "deleteWarning": "Mit diesem Passkey kannst du dich dann nicht mehr anmelden. Die Anmeldung mit Passwort bleibt möglich. Entferne ihn gegebenenfalls auch im Passwortmanager deines Geräts."
   }
 }
