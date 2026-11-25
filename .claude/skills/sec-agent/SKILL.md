@@ -52,6 +52,10 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **Session:** Für die Same-Origin-SPA bevorzugt HttpOnly-, Secure-, SameSite-Cookie; keine Tokens im `localStorage`. JWT nur für Nicht-Browser-Clients (ADR).
 - **.NET 11:** Wer Antiforgery-Tokens nutzt, ruft `app.UseAntiforgery()` auf; sonst greift bei Blazor SSR nur die automatische Cross-Origin-Prüfung.
 
+### Erfahrungen aus diesem Projekt
+- **Passwort-Anmeldung:** `PasswordSignInAsync`/`CheckPasswordSignInAsync` nicht verwenden. Für unbestätigte Konten liefern sie auch bei falschem Passwort `NotAllowed` und zählen keinen Fehlversuch (Account-Enumeration, Sperre umgangen). Reihenfolge: Sperre, Passwort, erst dann Kontostatus.
+- **Rate Limit:** Den Antiforgery-Abruf nicht in dasselbe Kontingent wie die Anmeldefunktionen legen.
+
 ### Tests
 Erfolgs- und Fehlerfälle als Scenarios: abgebrochene Zeremonie, abgelaufener State, fremder Origin, fremder Benutzer, fehlendes Antiforgery-Token. E2E mit virtuellem Authenticator (siehe `qa-agent`).
 

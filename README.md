@@ -1,7 +1,7 @@
 # App
 
 Anwendung mit .NET 11, Aspire 17, PostgreSQL und Angular 22 (Bootstrap 6 Alpha).
-Stand: Sprach- und Theme-Umschaltung, Registrierung und E-Mail-Bestätigung. Die Anmeldung folgt, siehe [Spec](UserStories/account-authentication.openspec.md).
+Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort und Passwort-Wiederherstellung. Profil-Einstellungen, 2FA, Passkeys und Administration folgen, siehe [Spec](UserStories/account-authentication.openspec.md).
 
 ## Voraussetzungen
 - .NET 11 SDK

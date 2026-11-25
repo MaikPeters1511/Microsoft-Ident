@@ -12,3 +12,4 @@ Die Sitzung ist das ASP.NET-Core-Identity-Cookie: HttpOnly, Secure, SameSite=Str
 - Alle zustandsändernden Requests brauchen Antiforgery-Schutz.
 - Lokal ist ein Dev-Proxy nötig, produktiv ein Reverse Proxy.
 - Clients außerhalb des Browsers brauchen ein eigenes ADR.
+- Abmelden löscht das Cookie im Browser. Eine zuvor kopierte Sitzung bleibt bis zum Ablauf gültig; alle Sitzungen enden nur über den Security Stamp (z.B. Passwort zurücksetzen).

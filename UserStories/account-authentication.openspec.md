@@ -493,8 +493,8 @@ Jede Stufe ist für sich lauffähig. Je Stufe: Scenarios als `.feature` (Red), d
 - [x] 2. Grundgerüst: Solution, AppHost, ServiceDefaults, PostgreSQL, Mailpit, leere Angular-App, Testprojekte
 - [x] 3. Oberflächengerüst: Navigation, Sprach- und Theme-Umschaltung für Besucher
 - [x] 4. Registrierung und E-Mail-Bestätigung
-- [ ] 5. Passwort-Anmeldung, Sitzung, Abmelden, geschützte Seiten (Antiforgery und Rate Limiting sind seit Stufe 2 umgesetzt)
-- [ ] 6. Passwort-Wiederherstellung
+- [x] 5. Passwort-Anmeldung, Sitzung, Abmelden, geschützte Seiten, Antiforgery, Rate Limiting
+- [x] 6. Passwort-Wiederherstellung
 - [ ] 7. Profilseite: Anzeigename, Sprache und Theme im Konto, Passwort ändern
 - [ ] 8. 2FA: Einrichtung, Anmeldung, Wiederherstellungscodes
 - [ ] 9. Passkeys: Hinzufügen, Anmelden, Verwalten
