@@ -49,7 +49,8 @@ public sealed class ParallelSignInSteps(SessionSteps account)
             var outcome = await SignInWithPasswordHandler.Handle(
                 new(account.Address, $"falsch-geraten-{i:00}"),
                 scope.ServiceProvider.GetRequiredService<AccountDirectory>(), credentials, _outbox,
-                null!); // wird bei einem vorhandenen Konto nicht benutzt
+                null!, // wird bei einem vorhandenen Konto nicht benutzt
+                new AttemptSlot(TimeSpan.Zero, TimeProvider.System));
             if (outcome is SignInDenied) Interlocked.Increment(ref _denied);
         }).ToArray();
         start.SetResult();

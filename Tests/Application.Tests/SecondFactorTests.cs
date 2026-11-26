@@ -32,10 +32,10 @@ public class SecondFactorTests
     }
 
     private Task<SignInOutcome> Password(string password = Right) =>
-        SignInWithPasswordHandler.Handle(new(Id, password), _accounts, _accounts, _outbox, new FakeUnknownSignIns(_accounts));
+        SignInWithPasswordHandler.Handle(new(Id, password), _accounts, _accounts, _outbox, new FakeUnknownSignIns(_accounts), Slots.None);
 
     private Task<bool> Code(string? code, bool recovery = false, string? id = Id) =>
-        SignInWithSecondFactorHandler.Handle(new(id, "", code, recovery), _accounts, _accounts, _factor, _outbox);
+        SignInWithSecondFactorHandler.Handle(new(id, "", code, recovery), _accounts, _accounts, _factor, _outbox, Slots.None);
 
     private static string Name(SignInOutcome outcome) => outcome switch
     {
@@ -121,7 +121,7 @@ public class SecondFactorTests
     [Test]
     public async Task Enable_WithWrongCode_StaysDisabled_AndSilent()
     {
-        var codes = await EnableTwoFactorHandler.Handle(new(Id, "000000"), _accounts, _accounts, _factor, _outbox);
+        var codes = await EnableTwoFactorHandler.Handle(new(Id, "000000"), _accounts, _accounts, _factor, _outbox, Slots.None);
 
         await Assert.That(codes).IsNull();
         await Assert.That(_accounts.HasTwoFactor(Id)).IsFalse();
@@ -131,7 +131,7 @@ public class SecondFactorTests
     [Test]
     public async Task Enable_Disable_AndNewCodes_NotifyTheOwner()
     {
-        var codes = await EnableTwoFactorHandler.Handle(new(Id, FakeSecondFactor.Code), _accounts, _accounts, _factor, _outbox);
+        var codes = await EnableTwoFactorHandler.Handle(new(Id, FakeSecondFactor.Code), _accounts, _accounts, _factor, _outbox, Slots.None);
         await Assert.That(codes!.Count).IsEqualTo(2);
         _store.Accounts[Id].TwoFactor = true;
 

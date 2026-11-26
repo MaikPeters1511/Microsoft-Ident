@@ -20,7 +20,8 @@ public union SignInOutcome(SignInAllowed, SignInDenied, SecondFactorRequired);
 public static class SignInWithPasswordHandler
 {
     public static async Task<SignInOutcome> Handle(SignInWithPassword command,
-        IAccountDirectory accounts, ICredentialService credentials, IMailOutbox outbox, IUnknownSignInStore unknown)
+        IAccountDirectory accounts, ICredentialService credentials, IMailOutbox outbox, IUnknownSignInStore unknown,
+        AttemptSlot slot)
     {
         var password = command.Password ?? "";
         var valid = EmailAddress.TryCreate(command.Email, out var email);
@@ -35,13 +36,13 @@ public static class SignInWithPasswordHandler
 
         if (account is null)
         {
-            if (valid) await UnknownAccountGate.SpendAsync(email, password, accounts, unknown);
+            if (valid) await UnknownAccountGate.SpendAsync(email, password, accounts, unknown, slot);
             else accounts.SpendPasswordHashTime(password);
             return new SignInDenied();
         }
 
         // Reihenfolge ist sicherheitsrelevant: erst das Passwort, dann der Kontostatus.
-        if (!await PasswordGate.PassesAsync(account, password, accounts, credentials, outbox))
+        if (!await PasswordGate.PassesAsync(account, password, accounts, credentials, outbox, slot))
             return new SignInDenied();
 
         // Die Kontosperre hat das Konto neu geladen; dieser Stand kennt eine Sperrung, die davor wirksam wurde.

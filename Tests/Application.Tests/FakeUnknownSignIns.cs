@@ -10,6 +10,8 @@ internal sealed class FakeUnknownSignIns(FakeAccounts accounts) : IUnknownSignIn
 
     public int Accesses { get; private set; }
 
+    public TimeSpan TimeUnderLock { get; private set; }
+
     private int _hashesUnderLock;
 
     /// <summary>Passwort-Hashes, die unter der Sperre berechnet wurden.</summary>
@@ -25,7 +27,10 @@ internal sealed class FakeUnknownSignIns(FakeAccounts accounts) : IUnknownSignIn
             // gleichzeitig außerhalb der Sperre berechnen.
             accounts.OnHashInThisFlow.Value = () => Interlocked.Increment(ref _hashesUnderLock);
             await Task.Yield(); // ohne Sperre liefen sich parallele Versuche hier in die Quere
-            return await action();
+            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            var result = await action();
+            TimeUnderLock = System.Diagnostics.Stopwatch.GetElapsedTime(started);
+            return result;
         }
         finally { _exclusive.Release(); }
     }

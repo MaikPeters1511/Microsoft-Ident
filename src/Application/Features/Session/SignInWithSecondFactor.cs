@@ -11,7 +11,7 @@ public record SignInWithSecondFactor(string? AccountId, string? Stamp, string? C
 public static class SignInWithSecondFactorHandler
 {
     public static async Task<bool> Handle(SignInWithSecondFactor command, IAccountDirectory accounts,
-        ICredentialService credentials, ISecondFactorService factor, IMailOutbox outbox)
+        ICredentialService credentials, ISecondFactorService factor, IMailOutbox outbox, AttemptSlot slot)
     {
         var code = command.Code?.Trim() ?? "";
         if (code.Length is 0 or > 64 || string.IsNullOrEmpty(command.AccountId)
@@ -23,7 +23,7 @@ public static class SignInWithSecondFactorHandler
             () => command.IsRecoveryCode
                 ? factor.RedeemRecoveryCodeAsync(account.Id, code)
                 : factor.VerifyAuthenticatorCodeAsync(account.Id, code),
-            resetFailuresOnSuccess: true, credentials, outbox);
+            resetFailuresOnSuccess: true, credentials, outbox, slot);
         // Stand ab der Kontosperre: erfasst, was zwischen Nachschlagen und Prüfung wirksam wurde.
         return passed && await accounts.FindByIdAsync(account.Id) is { Blocked: false } current
             && current.Stamp == command.Stamp;

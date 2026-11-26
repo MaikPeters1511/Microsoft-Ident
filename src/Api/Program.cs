@@ -6,6 +6,7 @@ using App.Application.Abstractions;
 using App.Application.Features.Administration;
 using App.Application.Features.Mail;
 using App.Application.Features.Registration;
+using App.Application.Features.Session;
 using App.Infrastructure;
 using App.Infrastructure.Identity;
 using JasperFx.Core;
@@ -24,6 +25,8 @@ builder.AddInfrastructure();
 builder.Services.AddScoped<IMailOutbox, WolverineMailOutbox>();
 builder.Services.AddScoped<IRegistrationQueue, WolverineRegistrationQueue>();
 builder.Services.AddSingleton<MailQuota>();
+// Bewusst nicht konfigurierbar: Eine Einstellung könnte den Schutz unbemerkt abschalten.
+builder.Services.AddSingleton(new AttemptSlot(TimeSpan.FromMilliseconds(100), TimeProvider.System));
 builder.Services.AddSingleton(new PublicUrl(new Uri(builder.Configuration["App:PublicUrl"]
     ?? throw new InvalidOperationException("App:PublicUrl ist nicht konfiguriert."))));
 builder.Services.AddSingleton(InitialAdministrator.From(builder.Configuration["Admin:InitialEmail"]));

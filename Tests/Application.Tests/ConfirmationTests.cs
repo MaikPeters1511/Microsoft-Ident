@@ -14,7 +14,7 @@ public class ConfirmationTests
     public ConfirmationTests() => _accounts.Add(Address, Right, confirmed: false);
 
     private Task<ConfirmEmailStatus> Confirm(string? token, string? password, string? id = Address) =>
-        ConfirmEmailHandler.Handle(new(id, token, password), _accounts, _accounts, _outbox);
+        ConfirmEmailHandler.Handle(new(id, token, password), _accounts, _accounts, _outbox, Slots.None);
 
     private async Task<bool> IsConfirmed() => (await _accounts.FindByIdAsync(Address))!.Confirmed;
 

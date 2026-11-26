@@ -7,13 +7,19 @@ public static class CredentialGate
 {
     /// <summary>Einzige Stelle, an der Passwörter und Codes mit Sperre und Zählung geprüft werden.</summary>
     public static async Task<(bool Passed, bool WasLocked)> TryAsync(AccountRef account, Func<Task<bool>> verify,
-        bool resetFailuresOnSuccess, ICredentialService credentials, IMailOutbox outbox)
+        bool resetFailuresOnSuccess, ICredentialService credentials, IMailOutbox outbox, AttemptSlot slot)
     {
         // Ohne Exklusivität sähen parallele Anfragen alle "nicht gesperrt" und prüften beliebig oft.
         var (passed, wasLocked, justLocked) = await credentials.ExclusiveAsync(account, async () =>
         {
             if (await credentials.IsLockedAsync(account)) return (false, true, false);
-            if (!await verify()) return (false, false, await credentials.RegisterFailureAsync(account));
+            var started = slot.Start();
+            if (!await verify())
+            {
+                var locksNow = await credentials.RegisterFailureAsync(account);
+                await slot.FillAsync(started);
+                return (false, false, locksNow);
+            }
             if (resetFailuresOnSuccess) await credentials.ResetFailuresAsync(account);
             return (true, false, false);
         });

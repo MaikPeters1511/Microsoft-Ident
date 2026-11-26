@@ -13,7 +13,7 @@ public class SignInTests
     public SignInTests() => _unknown = new(_accounts);
 
     private Task<SignInOutcome> SignIn(string email, string password) =>
-        SignInWithPasswordHandler.Handle(new(email, password), _accounts, _accounts, _outbox, _unknown);
+        SignInWithPasswordHandler.Handle(new(email, password), _accounts, _accounts, _outbox, _unknown, Slots.None);
 
     private static string Name(SignInOutcome outcome) => outcome switch
     {
@@ -104,7 +104,7 @@ public class SignInTests
         if (changesWhileVerifying) factor.OnVerify = () => _accounts.SetStamp("a@example.test", "neu");
 
         var passed = await SignInWithSecondFactorHandler.Handle(
-            new("a@example.test", pending, FakeSecondFactor.Code, false), _accounts, _accounts, factor, _outbox);
+            new("a@example.test", pending, FakeSecondFactor.Code, false), _accounts, _accounts, factor, _outbox, Slots.None);
 
         await Assert.That(passed).IsEqualTo(expected);
         if (pending == "veraltet") await Assert.That(factor.CodeChecks).IsEqualTo(0);

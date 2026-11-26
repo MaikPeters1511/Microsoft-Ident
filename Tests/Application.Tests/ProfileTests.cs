@@ -20,7 +20,7 @@ public class ProfileTests
     }
 
     private Task<ChangePasswordOutcome> Change(string? current, string? next) =>
-        ChangePasswordHandler.Handle(new(Id, current, next), _accounts, _accounts, _profiles, _outbox);
+        ChangePasswordHandler.Handle(new(Id, current, next), _accounts, _accounts, _profiles, _outbox, Slots.None);
 
     [Test]
     public async Task TooLongDisplayName_KeepsTheOldOne()

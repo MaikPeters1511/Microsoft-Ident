@@ -1,6 +1,7 @@
 using App.Application.Abstractions;
 using App.Application.Features.Mail;
 using App.Application.Features.Registration;
+using App.Application.Features.Session;
 using App.Domain.Accounts;
 
 namespace App.Application.Tests;
@@ -28,10 +29,16 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
         try
         {
             OnExclusive?.Invoke();
-            return await action();
+            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            var result = await action();
+            TimeUnderLock = System.Diagnostics.Stopwatch.GetElapsedTime(started);
+            return result;
         }
         finally { _exclusive.Release(); }
     }
+
+    /// <summary>Wie lange die zuletzt ausgeführte Aktion die Kontosperre hielt.</summary>
+    public TimeSpan TimeUnderLock { get; private set; }
 
     public bool HasTwoFactor(string id) => _accounts[id].TwoFactorEnabled;
 
@@ -151,4 +158,10 @@ internal sealed class RecordingRegistrations : IRegistrationQueue
         Items.Add(registration);
         return Task.CompletedTask;
     }
+}
+
+internal static class Slots
+{
+    /// <summary>Ohne Wartezeit, für alle Tests, die nicht das Zeitfenster selbst prüfen.</summary>
+    public static readonly AttemptSlot None = new(TimeSpan.Zero, TimeProvider.System);
 }
