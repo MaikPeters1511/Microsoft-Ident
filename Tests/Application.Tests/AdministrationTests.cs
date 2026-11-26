@@ -13,6 +13,7 @@ public class AdministrationTests
     private readonly FakeAccounts _accounts = new();
     private readonly FakeAdministration _store = new();
     private readonly RecordingOutbox _outbox = new();
+    private readonly FakePasskeys _passkeys = new();
     private readonly PublicUrl _url = new(new Uri("https://app.test"));
 
     public AdministrationTests()
@@ -25,7 +26,7 @@ public class AdministrationTests
 
     private Task<ChangeAccountStatus> ChangeAsync(AdminAction action, string target = Target, string actor = Admin) =>
         ChangeAccountHandler.Handle(new(actor, target, action), _store, _accounts,
-            new FakeSecondFactor(_accounts), _outbox, _url);
+            new FakeSecondFactor(_accounts), _passkeys, _outbox, _url);
 
     [Test]
     [Arguments(AdminAction.GrantAdministrator, AccountMailKind.AdministratorGranted)]
@@ -103,6 +104,18 @@ public class AdministrationTests
     }
 
     [Test]
+    public async Task TwoFactorOfAnAdministratorWithoutPasskey_CannotBeReset()
+    {
+        var target = _store.Accounts[Target];
+        target.IsAdministrator = target.TwoFactor = true;
+        target.Passkeys = 0;
+
+        await Assert.That(await ChangeAsync(AdminAction.ResetTwoFactor))
+            .IsEqualTo(ChangeAccountStatus.TargetLastFactor);
+        await Assert.That(_outbox.Sent).IsEmpty();
+    }
+
+    [Test]
     public async Task ResendingConfirmation_SendsALink()
     {
         _store.Accounts[Target].Confirmed = false;
@@ -167,6 +180,44 @@ public class AdministrationTests
         await EnsureAsync("niemand@example.test");
         await EnsureAsync(null);
 
+        await Assert.That(_store.Records).IsEmpty();
+    }
+
+    [Test]
+    public async Task Grant_WithoutSecondFactor_IsRefused()
+    {
+        _store.Accounts[Target].Passkeys = 0;
+
+        await Assert.That(await ChangeAsync(AdminAction.GrantAdministrator))
+            .IsEqualTo(ChangeAccountStatus.NoStrongFactor);
+
+        await Assert.That(_store.Accounts[Target].IsAdministrator).IsFalse();
+        await Assert.That(_outbox.Sent).IsEmpty();
+    }
+
+    [Test]
+    public async Task GrantMail_NamesTheExistingSignInMethods()
+    {
+        _passkeys.Seed("Beliebiger Name");
+
+        await ChangeAsync(AdminAction.GrantAdministrator);
+
+        var mail = _outbox.Sent.Single();
+        await Assert.That(mail.Factors!.PasskeysAdded.Count).IsEqualTo(1);
+        var (_, body) = MailTexts.Render(mail);
+        await Assert.That(body).Contains("Passkeys: 1");
+        await Assert.That(body).DoesNotContain("Beliebiger Name");
+    }
+
+    [Test]
+    public async Task InitialAdministrator_NeedsASecondFactor()
+    {
+        _store.Accounts[Admin].IsAdministrator = false;
+        _store.Accounts[Target].Passkeys = 0;
+
+        await EnsureAsync(Target);
+
+        await Assert.That(_store.Accounts[Target].IsAdministrator).IsFalse();
         await Assert.That(_store.Records).IsEmpty();
     }
 

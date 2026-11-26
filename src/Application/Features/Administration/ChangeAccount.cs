@@ -11,12 +11,15 @@ public record ChangeAccount(string ActorId, string TargetId, AdminAction Action)
     public override string ToString() => nameof(ChangeAccount); // keine Inhalte in Logs
 }
 
-public enum ChangeAccountStatus { Done, NotFound, NotAdministrator, Self, Unconfirmed, NotApplicable }
+public enum ChangeAccountStatus
+{
+    Done, NotFound, NotAdministrator, Self, Unconfirmed, NotApplicable, NoStrongFactor, TargetLastFactor,
+}
 
 public static class ChangeAccountHandler
 {
     public static async Task<ChangeAccountStatus> Handle(ChangeAccount command, IAdministrationStore store,
-        IAccountDirectory accounts, ISecondFactorService factor, IMailOutbox outbox, PublicUrl url)
+        IAccountDirectory accounts, ISecondFactorService factor, IPasskeyService passkeys, IMailOutbox outbox, PublicUrl url)
     {
         var (status, applied) = await store.ExclusiveAsync(command.TargetId, () => ApplyAsync(command, store, factor));
         if (!applied) return status;
@@ -27,7 +30,12 @@ public static class ChangeAccountHandler
         if (command.Action == AdminAction.ResendConfirmation)
             await ConfirmationMail.QueueAsync(account, accounts, outbox, url);
         else
-            await outbox.QueueAsync(new(MailFor(command.Action), account.Email, account.Language.Code, null));
+        {
+            var signInFactors = command.Action == AdminAction.GrantAdministrator
+                ? new SignInFactors([.. (await passkeys.ListAsync(account.Id)).Select(p => p.CreatedAt)], account.TwoFactorEnabled)
+                : null;
+            await outbox.QueueAsync(new(MailFor(command.Action), account.Email, account.Language.Code, null, signInFactors));
+        }
         return status;
     }
 
@@ -42,7 +50,7 @@ public static class ChangeAccountHandler
 
         var decision = AdministrationRules.Decide(command.Action,
             new(target.Confirmed, target.Roles.Contains(AccountRoles.Administrator), target.BlockedAt is not null,
-                target.TwoFactorEnabled, target.LockedOutUntil is not null),
+                target.TwoFactorEnabled, target.LockedOutUntil is not null, HasPasskey: target.PasskeyCount > 0),
             self: command.ActorId == command.TargetId);
         switch (decision)
         {
@@ -50,6 +58,8 @@ public static class ChangeAccountHandler
             case AdminDecision.Self: return (ChangeAccountStatus.Self, false);
             case AdminDecision.Unconfirmed: return (ChangeAccountStatus.Unconfirmed, false);
             case AdminDecision.NotApplicable: return (ChangeAccountStatus.NotApplicable, false);
+            case AdminDecision.NoStrongFactor: return (ChangeAccountStatus.NoStrongFactor, false);
+            case AdminDecision.TargetLastFactor: return (ChangeAccountStatus.TargetLastFactor, false);
             case AdminDecision.Apply: break;
             default: throw new InvalidOperationException($"Unbekannte Entscheidung {decision}.");
         }

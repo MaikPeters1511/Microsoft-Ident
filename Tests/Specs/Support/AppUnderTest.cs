@@ -12,6 +12,10 @@ public static class AppUnderTest
 
     public static async Task<DistributedApplication> GetAsync() => (await Instance.Value).Application;
 
+    // Der erste Administrator braucht einen Neustart; erst danach dürfen Scenarios parallel laufen.
+    [BeforeTestRun]
+    public static Task PrepareAdministratorAsync() => AdminFixture.InitialAsync();
+
     [AfterTestRun]
     public static async Task StopAsync()
     {

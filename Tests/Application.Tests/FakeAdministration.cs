@@ -12,6 +12,7 @@ internal sealed class FakeAdministration : IAdministrationStore
         public bool Blocked;
         public bool TwoFactor;
         public bool LockedOut;
+        public int Passkeys = 1;
     }
 
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -34,10 +35,35 @@ internal sealed class FakeAdministration : IAdministrationStore
         return Task.FromResult(new AccountPage([], page, pageSize, 0));
     }
 
-    public Task<AccountDetails?> FindAsync(string id) => Task.FromResult(
-        !Accounts.TryGetValue(id, out var a) ? null : new AccountDetails(id, id, null, a.Confirmed,
-            AccountRoles.For(a.IsAdministrator), a.TwoFactor, 0,
-            a.Blocked ? DateTimeOffset.UnixEpoch : null, a.LockedOut ? DateTimeOffset.MaxValue : null));
+    private TaskCompletionSource? _bothRead;
+    private int _readers;
+
+    /// <summary>
+    /// Wartet nach dem Lesen auf eine zweite Anfrage. Kommt sie nicht, weil eine Kontosperre sie aufhält,
+    /// geht es nach kurzer Zeit allein weiter.
+    /// </summary>
+    public void ExpectConcurrentReads() => _bothRead = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private async Task AfterReadAsync()
+    {
+        if (_bothRead is not { } bothRead)
+        {
+            await Task.Yield();
+            return;
+        }
+        if (Interlocked.Increment(ref _readers) == 2) bothRead.TrySetResult();
+        await Task.WhenAny(bothRead.Task, Task.Delay(TimeSpan.FromMilliseconds(200)));
+    }
+
+    public async Task<AccountDetails?> FindAsync(string id)
+    {
+        var details = !Accounts.TryGetValue(id, out var a) ? null : new AccountDetails(id, id, null, a.Confirmed,
+            AccountRoles.For(a.IsAdministrator), a.TwoFactor, a.Passkeys,
+            a.Blocked ? DateTimeOffset.UnixEpoch : null, a.LockedOut ? DateTimeOffset.MaxValue : null);
+        // Erst lesen, dann warten: Ohne Kontosperre entscheidet so jede Anfrage mit demselben alten Stand.
+        await AfterReadAsync();
+        return details;
+    }
 
     public async Task<bool> IsActiveAdministratorAsync(string id)
     {

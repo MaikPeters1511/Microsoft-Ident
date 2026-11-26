@@ -61,6 +61,8 @@ public static class AdminEndpoints
             ChangeAccountStatus.Self => Conflict("admin.self"),
             ChangeAccountStatus.Unconfirmed => Conflict("admin.unconfirmed"),
             ChangeAccountStatus.NotApplicable => Conflict("admin.not_applicable"),
+            ChangeAccountStatus.NoStrongFactor => Conflict("admin.no_strong_factor"),
+            ChangeAccountStatus.TargetLastFactor => Conflict("admin.target_last_factor"),
             _ => throw new InvalidOperationException($"Unbekannter Status {status}."),
         };
     }

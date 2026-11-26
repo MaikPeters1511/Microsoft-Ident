@@ -34,6 +34,8 @@ public static class RenamePasskeyHandler
     }
 }
 
+public enum RemovePasskeyStatus { Removed, NotFound, LastFactor }
+
 public record RemovePasskey(string AccountId, string? PasskeyId)
 {
     public override string ToString() => nameof(RemovePasskey); // keine Inhalte in Logs
@@ -41,14 +43,29 @@ public record RemovePasskey(string AccountId, string? PasskeyId)
 
 public static class RemovePasskeyHandler
 {
-    public static async Task<bool> Handle(RemovePasskey command, IAccountDirectory accounts,
-        IPasskeyService passkeys, IMailOutbox outbox)
+    public static async Task<RemovePasskeyStatus> Handle(RemovePasskey command, IAccountDirectory accounts,
+        ICredentialService credentials, IAdministrationStore administration, IPasskeyService passkeys, IMailOutbox outbox)
     {
         if (string.IsNullOrEmpty(command.PasskeyId)
-            || await accounts.FindByIdAsync(command.AccountId) is not { } account
-            || !await passkeys.RemoveAsync(account.Id, command.PasskeyId))
-            return false;
-        await outbox.QueueAsync(new(AccountMailKind.PasskeyRemoved, account.Email, account.Language.Code, null));
-        return true;
+            || await accounts.FindByIdAsync(command.AccountId) is not { } account)
+            return RemovePasskeyStatus.NotFound;
+
+        // Prüfen und Entfernen unter der Kontosperre: Sonst nähmen zwei parallele Anfragen beide Faktoren weg.
+        var status = await credentials.ExclusiveAsync(account, async () =>
+        {
+            var existing = await passkeys.ListAsync(account.Id);
+            if (existing.All(p => p.Id != command.PasskeyId)) return RemovePasskeyStatus.NotFound;
+            var details = await administration.FindAsync(account.Id)
+                ?? throw new InvalidOperationException("Konto nicht gefunden.");
+            if (FactorProtection.WouldRemoveLastFactor(details.Roles.Contains(AccountRoles.Administrator),
+                    existing.Count - 1, details.TwoFactorEnabled))
+                return RemovePasskeyStatus.LastFactor;
+            return await passkeys.RemoveAsync(account.Id, command.PasskeyId!)
+                ? RemovePasskeyStatus.Removed
+                : RemovePasskeyStatus.NotFound;
+        });
+        if (status == RemovePasskeyStatus.Removed)
+            await outbox.QueueAsync(new(AccountMailKind.PasskeyRemoved, account.Email, account.Language.Code, null));
+        return status;
     }
 }

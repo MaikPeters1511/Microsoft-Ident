@@ -30,6 +30,7 @@ public interface IAdministrationStore
     /// </summary>
     Task<T> ExclusiveAsync<T>(string? targetId, Func<Task<T>> action);
 
+    /// <summary>Vergibt die Rolle und beendet alle Sitzungen des Kontos.</summary>
     Task GrantAdministratorAsync(string accountId);
 
     Task RevokeAdministratorAsync(string accountId);

@@ -8,6 +8,7 @@ internal sealed class FakeSecondFactor(FakeAccounts accounts) : ISecondFactorSer
     private readonly List<string> _recovery = ["code-1", "code-2"];
 
     public int CodeChecks;
+    public Action? OnChanged { get; set; }
 
     public Task<TwoFactorStatus> StatusAsync(string accountId) =>
         Task.FromResult(new TwoFactorStatus(accounts.HasTwoFactor(accountId), _recovery.Count));
@@ -33,6 +34,7 @@ internal sealed class FakeSecondFactor(FakeAccounts accounts) : ISecondFactorSer
     public Task DisableAsync(string accountId)
     {
         accounts.SetTwoFactor(accountId, false);
+        OnChanged?.Invoke();
         return Task.CompletedTask;
     }
 

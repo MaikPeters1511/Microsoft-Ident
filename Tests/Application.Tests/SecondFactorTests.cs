@@ -12,14 +12,24 @@ public class SecondFactorTests
     private readonly FakeAccounts _accounts = new();
     private readonly FakeSecondFactor _factor;
     private readonly RecordingOutbox _outbox = new();
+    private readonly FakeAdministration _store = new();
 
     public SecondFactorTests()
     {
         _factor = new(_accounts);
         _accounts.Add(Id, Right, confirmed: true);
+        _store.Add(Id, a => a.Passkeys = 0);
+        _factor.OnChanged = () => _store.Accounts[Id].TwoFactor = false;
     }
 
-    private void Enable() => _accounts.SetTwoFactor(Id, true);
+    private Task<DisableTwoFactorStatus> Disable() =>
+        DisableTwoFactorHandler.Handle(new(Id), _accounts, _accounts, _store, _factor, _outbox);
+
+    private void Enable()
+    {
+        _accounts.SetTwoFactor(Id, true);
+        _store.Accounts[Id].TwoFactor = true;
+    }
 
     private Task<SignInOutcome> Password(string password = Right) =>
         SignInWithPasswordHandler.Handle(new(Id, password), _accounts, _accounts, _outbox);
@@ -123,15 +133,31 @@ public class SecondFactorTests
     {
         var codes = await EnableTwoFactorHandler.Handle(new(Id, FakeSecondFactor.Code), _accounts, _accounts, _factor, _outbox);
         await Assert.That(codes!.Count).IsEqualTo(2);
+        _store.Accounts[Id].TwoFactor = true;
 
         await Assert.That(await RegenerateRecoveryCodesHandler.Handle(new(Id), _accounts, _factor, _outbox)).IsNotNull();
-        await Assert.That(await DisableTwoFactorHandler.Handle(new(Id), _accounts, _factor, _outbox)).IsTrue();
-        await Assert.That(await DisableTwoFactorHandler.Handle(new(Id), _accounts, _factor, _outbox)).IsFalse();
+        await Assert.That(await Disable()).IsEqualTo(DisableTwoFactorStatus.Disabled);
+        await Assert.That(await Disable()).IsEqualTo(DisableTwoFactorStatus.NotEnabled);
         await Assert.That(await RegenerateRecoveryCodesHandler.Handle(new(Id), _accounts, _factor, _outbox)).IsNull();
 
         await Assert.That(_outbox.Sent.Select(m => m.Kind)).IsEquivalentTo(
         [
             AccountMailKind.TwoFactorEnabled, AccountMailKind.RecoveryCodesRegenerated, AccountMailKind.TwoFactorDisabled,
         ]);
+    }
+
+    [Test]
+    [Arguments(0, DisableTwoFactorStatus.LastFactor)]
+    [Arguments(1, DisableTwoFactorStatus.Disabled)]
+    public async Task Administrator_DisablesTwoFactor_OnlyWhileAPasskeyRemains(int passkeys, DisableTwoFactorStatus expected)
+    {
+        Enable();
+        var account = _store.Accounts[Id];
+        (account.IsAdministrator, account.Passkeys) = (true, passkeys);
+
+        await Assert.That(await Disable()).IsEqualTo(expected);
+
+        await Assert.That(_accounts.HasTwoFactor(Id)).IsEqualTo(expected == DisableTwoFactorStatus.LastFactor);
+        await Assert.That(_outbox.Sent.Count).IsEqualTo(expected == DisableTwoFactorStatus.Disabled ? 1 : 0);
     }
 }

@@ -29,6 +29,10 @@ public static class EnsureInitialAdministratorHandler
         await store.ExclusiveAsync(account.Id, async () =>
         {
             if (await store.HasAdministratorAsync()) return false;
+            // Ohne zweiten Faktor könnte das Passwort allein ihn zum starken Administrator machen.
+            if (await store.FindAsync(account.Id) is not { } details
+                || !(details.TwoFactorEnabled || details.PasskeyCount > 0))
+                return false;
             await store.GrantAdministratorAsync(account.Id);
             await store.RecordAsync(null, account.Id, AdminAction.GrantAdministrator);
             return true;

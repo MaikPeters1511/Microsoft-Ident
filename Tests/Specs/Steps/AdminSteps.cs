@@ -89,7 +89,7 @@ public sealed class AdminSteps : IDisposable
     public async Task ThenOnlyRole(string role) =>
         await Assert.That(RolesOf(await JsonAsync(await _target.Api.GetAsync("/api/auth/me")))).IsEquivalentTo([role]);
 
-    [Given("das als erster Administrator konfigurierte Konto wurde bestätigt")]
+    [Given("das konfigurierte Konto wurde mit zweitem Faktor eingerichtet und die Anwendung neu gestartet")]
     public async Task GivenInitial() => _admin = await AdminFixture.InitialAsync();
 
     [Then("besitzt der erste Administrator die Rollen {string} und {string}")]
@@ -404,6 +404,48 @@ public sealed class AdminSteps : IDisposable
             });
             await Assert.That(remaining).IsEqualTo(1);
         }
+    }
+
+    [When("er dem Zielkonto ohne zweiten Faktor die Rolle geben will")]
+    public async Task WhenGrantsWithoutFactor() => _response = await ActAsync("grant", _target.Id);
+
+    [Then("wird die Aktion mit dem Grund {string} abgelehnt")]
+    public async Task ThenRefusedBecause(string code)
+    {
+        await Assert.That(_response!.StatusCode).IsEqualTo(HttpStatusCode.Conflict);
+        await Assert.That(await CodeAsync(_response)).IsEqualTo(code);
+    }
+
+    [Then("die Beförderungsnachricht nennt 1 Passkey und keine 2FA")]
+    public async Task ThenGrantMailListsFactors()
+    {
+        var mail = (await Mailbox.WaitForAsync(_target.Address, "Du bist jetzt Administrator")).First();
+        var text = await Mailbox.TextAsync(mail.ID);
+        await Assert.That(text).Contains("Passkeys: 1 (hinzugefügt am ");
+        await Assert.That(text).Contains("2FA per Authenticator-App: nicht aktiv");
+        await Assert.That(text).DoesNotContain("Passkey 1"); // der frei wählbare Name
+    }
+
+    [Given("ein Administrator und ein anderer Administrator nur mit 2FA")]
+    public async Task GivenAdminWithTwoFactorOnly()
+    {
+        _admin = await NewAdminAsync();
+        _target = await NewAdminAsync();
+        await EnableTwoFactorAsync(_target);
+        var passkeys = await JsonAsync(await _target.Api.GetAsync("/api/auth/passkeys"));
+        (await _target.Api.DeleteAsync($"/api/auth/passkeys/{passkeys[0].GetProperty("id").GetString()}"))
+            .EnsureSuccessStatusCode();
+    }
+
+    [When("er dessen 2FA zurücksetzen will")]
+    public async Task WhenResetsOtherAdmin() => _response = await ActAsync("reset-two-factor", _target.Id);
+
+    [Then("nach dem Entzug der Rolle gelingt das Zurücksetzen")]
+    public async Task ThenResetAfterRevoke()
+    {
+        await SucceedsAsync("revoke");
+        await SucceedsAsync("reset-two-factor");
+        await Assert.That((await DetailsAsync(_target.Id)).GetProperty("twoFactorEnabled").GetBoolean()).IsFalse();
     }
 
     [Then("erhält das Zielkonto eine zweite Bestätigungsnachricht")]

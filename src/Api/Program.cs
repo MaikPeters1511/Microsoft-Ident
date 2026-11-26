@@ -77,7 +77,7 @@ if (!string.IsNullOrEmpty(app.Configuration.GetConnectionString("appdb")))
     // Migrationen beim Start nur lokal; produktiv gehört das in das Deployment.
     if (app.Environment.IsDevelopment())
         await services.GetRequiredService<AppDbContext>().Database.MigrateAsync();
-    // Für den Fall, dass das konfigurierte Konto beim Start schon bestätigt ist.
+    // Nur hier entsteht der erste Administrator: Das Konto muss dann bestätigt sein und einen zweiten Faktor haben.
     await EnsureInitialAdministratorHandler.Handle(new(), services.GetRequiredService<InitialAdministrator>(),
         services.GetRequiredService<IAccountDirectory>(), services.GetRequiredService<IAdministrationStore>());
 }

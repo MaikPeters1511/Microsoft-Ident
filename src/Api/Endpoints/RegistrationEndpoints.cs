@@ -1,5 +1,4 @@
 using App.Api.Security;
-using App.Application.Features.Administration;
 using App.Application.Features.Registration;
 using Wolverine;
 
@@ -26,8 +25,6 @@ public static class RegistrationEndpoints
         group.MapPost("/confirm-email", async (ConfirmEmail command, IMessageBus bus, CancellationToken ct) =>
         {
             var status = await bus.InvokeAsync<ConfirmEmailStatus>(command, ct);
-            if (status == ConfirmEmailStatus.Confirmed)
-                await bus.InvokeAsync(new EnsureInitialAdministrator(), ct);
             return status switch
             {
                 ConfirmEmailStatus.Confirmed => Results.NoContent(),

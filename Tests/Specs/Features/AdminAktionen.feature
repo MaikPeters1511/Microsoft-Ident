@@ -1,7 +1,7 @@
 Feature: Administrative Aktionen
 
   Scenario: Rolle vergeben
-    Given ein Administrator und ein bestätigtes Zielkonto
+    Given ein Administrator und ein angemeldetes Zielkonto mit Passkey
     When er dem Zielkonto die Administratorrolle gibt
     Then besitzt das Zielkonto die Rolle "Administrator"
     And die Aktion "GrantAdministrator" ist mit Akteur und Ziel protokolliert
@@ -45,3 +45,20 @@ Feature: Administrative Aktionen
     Given ein Administrator und ein unbestätigtes Zielkonto
     When er die Bestätigung erneut senden lässt
     Then erhält das Zielkonto eine zweite Bestätigungsnachricht
+
+  Scenario: Rolle ohne zweiten Faktor
+    Given ein Administrator und ein bestätigtes Zielkonto
+    When er dem Zielkonto ohne zweiten Faktor die Rolle geben will
+    Then wird die Aktion mit dem Grund "admin.no_strong_factor" abgelehnt
+
+  Scenario: Beförderung beendet Sitzungen
+    Given ein Administrator und ein angemeldetes Zielkonto mit Passkey
+    When er dem Zielkonto die Administratorrolle gibt
+    Then endet die Sitzung des Zielkontos
+    And die Beförderungsnachricht nennt 1 Passkey und keine 2FA
+
+  Scenario: 2FA eines Administrators ohne Passkey zurücksetzen
+    Given ein Administrator und ein anderer Administrator nur mit 2FA
+    When er dessen 2FA zurücksetzen will
+    Then wird die Aktion mit dem Grund "admin.target_last_factor" abgelehnt
+    And nach dem Entzug der Rolle gelingt das Zurücksetzen

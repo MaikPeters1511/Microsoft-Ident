@@ -13,3 +13,4 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Systemeinstellung folgen | `Tests/E2E/PreferenceTests.cs` | `SystemTheme_FollowsTheOperatingSystem` |
 | Konfiguration nach der Ersteinrichtung | `Tests/Application.Tests/AdministrationTests.cs` | `WithExistingAdministrator_ConfigurationHasNoEffect` |
 | Registrierung und Anmeldung per Tastatur | `Tests/E2E/KeyboardTests.cs` | `RegisterAndSignIn_ByKeyboardOnly` |
+| Erster Administrator ohne zweiten Faktor | `Tests/Application.Tests/AdministrationTests.cs` | `InitialAdministrator_NeedsASecondFactor` |

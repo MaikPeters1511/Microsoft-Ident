@@ -5,6 +5,6 @@ Feature: Rollen
     Then besitzt es nur die Rolle "User"
 
   Scenario: Ersten Administrator bestimmen
-    Given das als erster Administrator konfigurierte Konto wurde bestätigt
+    Given das konfigurierte Konto wurde mit zweitem Faktor eingerichtet und die Anwendung neu gestartet
     Then besitzt der erste Administrator die Rollen "User" und "Administrator"
     And die Vergabe durch die Anwendung ist protokolliert

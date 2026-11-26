@@ -9,6 +9,7 @@ internal sealed class FakePasskeys : IPasskeyService
     private int _next;
 
     public int Verifications;
+    public Action? OnChanged { get; set; }
     public string? AssertionAccount { get; set; }
     public IReadOnlyList<string> Names => [.. _items.Select(p => p.Name)];
     public string IdOf(string name) => _items.Single(p => p.Name == name).Id;
@@ -51,6 +52,10 @@ internal sealed class FakePasskeys : IPasskeyService
         return Task.FromResult(true);
     }
 
-    public Task<bool> RemoveAsync(string accountId, string passkeyId) =>
-        Task.FromResult(_items.RemoveAll(p => p.Id == passkeyId) > 0);
+    public Task<bool> RemoveAsync(string accountId, string passkeyId)
+    {
+        var removed = _items.RemoveAll(p => p.Id == passkeyId) > 0;
+        OnChanged?.Invoke();
+        return Task.FromResult(removed);
+    }
 }

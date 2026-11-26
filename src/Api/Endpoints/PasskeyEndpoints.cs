@@ -79,10 +79,17 @@ public static class PasskeyEndpoints
             .WithSummary("Passkey speichern").Produces(204).ProducesProblem(403).ProducesProblem(409);
 
         changes.MapDelete("/{id}", async (string id, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            await bus.InvokeAsync<bool>(new RemovePasskey(user.AccountId(), id), ct)
-                ? Results.NoContent()
-                : Results.NotFound())
-            .WithSummary("Passkey löschen").Produces(204).ProducesProblem(403).ProducesProblem(404);
+        {
+            var status = await bus.InvokeAsync<RemovePasskeyStatus>(new RemovePasskey(user.AccountId(), id), ct);
+            return status switch
+            {
+                RemovePasskeyStatus.Removed => Results.NoContent(),
+                RemovePasskeyStatus.NotFound => Results.NotFound(),
+                RemovePasskeyStatus.LastFactor => Failure(StatusCodes.Status409Conflict, "admin.last_factor"),
+                _ => throw new InvalidOperationException($"Unbekannter Status {status}."),
+            };
+        })
+            .WithSummary("Passkey löschen").Produces(204).ProducesProblem(403).ProducesProblem(404).ProducesProblem(409);
     }
 
     private static IResult Options(string json) => Results.Content(json, "application/json");

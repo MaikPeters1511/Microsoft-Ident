@@ -9,6 +9,8 @@ public static class StrongAdmin
 {
     private static readonly Lazy<Task<string>> State = new(CreateAsync);
 
+    public static Task EnsureAsync() => State.Value;
+
     public static async Task<UiSession> NewSessionAsync(ColorScheme scheme = ColorScheme.Light, int width = 1280) =>
         await Browsers.NewSessionAsync(scheme, width, await State.Value);
 
@@ -21,17 +23,44 @@ public static class StrongAdmin
         await session.AddAuthenticatorAsync();
         var page = session.Page;
         await page.SignInAsync(AppUnderTest.InitialAdmin);
-
-        await page.GetByRole(AriaRole.Link, new() { Name = "Administration" }).ClickAsync();
-        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("starke Anmeldung");
-
-        await page.GotoAsync("/profile");
         await page.Button("Passkey hinzufügen").ClickAsync();
         await Expect(page.GetByText("Passkey 1")).ToBeVisibleAsync();
+        await page.SignOutAsync();
+
+        // Der erste Administrator entsteht beim Start.
+        await ExclusiveAppHost.RestartApiAsync(await AppUnderTest.GetAsync());
+        await SignInUntilAdministratorAsync(page);
+
+        // Nur mit Passwort angemeldet reicht die Rolle nicht.
+        await page.SignOutAsync();
+        await page.SignInAsync(AppUnderTest.InitialAdmin);
+        await page.GetByRole(AriaRole.Link, new() { Name = "Administration" }).ClickAsync();
+        await Expect(page.GetByRole(AriaRole.Alert)).ToContainTextAsync("starke Anmeldung");
         await page.SignOutAsync();
         await page.Button("Mit Passkey anmelden").ClickAsync();
         await page.ExpectPathAsync("/profile");
         return await session.Context.StorageStateAsync();
+    }
+
+    // Nach dem Neustart kann die API noch kurz fehlen. Maßgeblich ist, dass die Rolle sichtbar wird.
+    private static async Task SignInUntilAdministratorAsync(IPage page)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(60);
+        while (true)
+        {
+            try
+            {
+                await page.GotoAsync("/login");
+                await page.Button("Mit Passkey anmelden").ClickAsync(new() { Timeout = 3000 });
+                await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Administration" }))
+                    .ToBeVisibleAsync(new() { Timeout = 3000 });
+                return;
+            }
+            catch (Exception exception) when (exception is PlaywrightException && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(1000);
+            }
+        }
     }
 }
 

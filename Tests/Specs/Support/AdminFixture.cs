@@ -35,6 +35,16 @@ public sealed class Actor : IDisposable
         return await Api.PostAsync("/api/auth/passkeys/sign-in", new { credentialJson });
     }
 
+    /// <summary>
+    /// Wie die Oberfläche nach einer beendeten Sitzung: erst verwerfen, dann neu anmelden. Fiele die fällige
+    /// Sitzungsprüfung sonst in den Anmeldevorgang, löschte Identity auch das Cookie des Passkey-Vorgangs.
+    /// </summary>
+    public async Task SignInAfterRevocationAsync()
+    {
+        (await Api.PostAsync("/api/auth/logout", new { })).Dispose(); // 204 oder 401, beides verwirft die Sitzung
+        await SignInStronglyAsync();
+    }
+
     public async Task SignInStronglyAsync() => (await TryPasskeySignInAsync()).EnsureSuccessStatusCode();
 
     /// <summary>Bestätigtes Konto, Passkey, anschließend damit angemeldet.</summary>
@@ -66,9 +76,39 @@ public static class AdminFixture
     private static async Task<Actor> CreateInitialAsync()
     {
         var actor = new Actor(InitialAddress);
-        await actor.SetUpAsync();
+        await actor.SetUpAsync(); // bestätigt, mit Passkey; noch ohne Rolle
+        await ExclusiveAppHost.RestartApiAsync(await AppUnderTest.GetAsync());
+        await WaitForAdministratorRoleAsync(actor);
         actor.Id = await IdOfAsync(actor.Api, InitialAddress);
         return actor;
+    }
+
+    // Aspire kann nach dem Neustart noch den alten Zustand melden. Maßgeblich ist die beobachtbare Wirkung.
+    private static async Task WaitForAdministratorRoleAsync(Actor actor)
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(60);
+        string last = "";
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                using var response = await actor.Api.GetAsync("/api/auth/me");
+                last = $"{(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}";
+                if (last.Contains("Administrator", StringComparison.Ordinal))
+                {
+                    await actor.SignInAfterRevocationAsync(); // die Vergabe beendet frühere Sitzungen
+                    return;
+                }
+                // Die Vergabe hat die Sitzung beendet: neu anmelden und erneut nachsehen.
+                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized) await actor.SignInAfterRevocationAsync();
+            }
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+            {
+                last = exception.Message; // die API startet gerade
+            }
+            await Task.Delay(500);
+        }
+        throw new TimeoutException($"Nach dem Neustart wurde kein erster Administrator vergeben. Zuletzt: {last}");
     }
 
     public static async Task<string> IdOfAsync(ApiClient admin, string address)
@@ -104,6 +144,7 @@ public static class AdminFixture
                 .EnsureSuccessStatusCode();
             return true;
         });
+        await actor.SignInAfterRevocationAsync(); // die Beförderung beendet alle Sitzungen
         return actor;
     }
 

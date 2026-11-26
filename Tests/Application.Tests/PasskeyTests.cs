@@ -1,6 +1,7 @@
 using App.Application.Abstractions;
 using App.Application.Features.Mail;
 using App.Application.Features.Passkeys;
+using App.Application.Features.TwoFactor;
 
 namespace App.Application.Tests;
 
@@ -10,8 +11,25 @@ public class PasskeyTests
     private readonly FakeAccounts _accounts = new();
     private readonly FakePasskeys _passkeys = new();
     private readonly RecordingOutbox _outbox = new();
+    private readonly FakeAdministration _store = new();
 
-    public PasskeyTests() => _accounts.Add(Id, "ein-langes-passwort", confirmed: true);
+    public PasskeyTests()
+    {
+        _accounts.Add(Id, "ein-langes-passwort", confirmed: true);
+        _store.Add(Id, a => a.Passkeys = 0);
+        _passkeys.OnChanged = () => _store.Accounts[Id].Passkeys = _passkeys.Names.Count;
+    }
+
+    private Task<RemovePasskeyStatus> Remove(string id) =>
+        RemovePasskeyHandler.Handle(new(Id, id), _accounts, _accounts, _store, _passkeys, _outbox);
+
+    private string AsAdministratorWithOnePasskey(bool twoFactor = false)
+    {
+        _passkeys.Seed("Einziger");
+        var account = _store.Accounts[Id];
+        (account.IsAdministrator, account.Passkeys, account.TwoFactor) = (true, 1, twoFactor);
+        return _passkeys.IdOf("Einziger");
+    }
 
     private Task<RegisterPasskeyStatus> Register(string? json = "gueltig") =>
         RegisterPasskeyHandler.Handle(new(Id, json), _accounts, _accounts, _passkeys, _outbox);
@@ -116,8 +134,53 @@ public class PasskeyTests
         _passkeys.Seed("Einziger");
         var id = _passkeys.IdOf("Einziger");
 
-        await Assert.That(await RemovePasskeyHandler.Handle(new(Id, id), _accounts, _passkeys, _outbox)).IsTrue();
-        await Assert.That(await RemovePasskeyHandler.Handle(new(Id, id), _accounts, _passkeys, _outbox)).IsFalse();
+        await Assert.That(await Remove(id)).IsEqualTo(RemovePasskeyStatus.Removed);
+        await Assert.That(await Remove(id)).IsEqualTo(RemovePasskeyStatus.NotFound);
         await Assert.That(_outbox.Sent.Single().Kind).IsEqualTo(AccountMailKind.PasskeyRemoved);
+    }
+
+    [Test]
+    public async Task Administrator_KeepsTheLastFactor()
+    {
+        var id = AsAdministratorWithOnePasskey();
+
+        await Assert.That(await Remove(id)).IsEqualTo(RemovePasskeyStatus.LastFactor);
+
+        await Assert.That(_passkeys.Names).IsEquivalentTo(["Einziger"]);
+        await Assert.That(_outbox.Sent).IsEmpty();
+    }
+
+    [Test]
+    public async Task Administrator_WithTwoFactor_MayRemoveThePasskey() =>
+        await Assert.That(await Remove(AsAdministratorWithOnePasskey(twoFactor: true)))
+            .IsEqualTo(RemovePasskeyStatus.Removed);
+
+    [Test]
+    public async Task UnknownPasskey_IsNotFound_NotRefusedAsLastFactor()
+    {
+        AsAdministratorWithOnePasskey();
+
+        await Assert.That(await Remove("fremd")).IsEqualTo(RemovePasskeyStatus.NotFound);
+    }
+
+    [Test]
+    public async Task RemovingBothFactorsAtOnce_LeavesOne()
+    {
+        var id = AsAdministratorWithOnePasskey(twoFactor: true);
+        _accounts.SetTwoFactor(Id, true);
+        var factor = new FakeSecondFactor(_accounts) { OnChanged = () => _store.Accounts[Id].TwoFactor = false };
+
+        _store.ExpectConcurrentReads();
+
+        var passkey = Remove(id);
+        var twoFactor = DisableTwoFactorHandler.Handle(new(Id), _accounts, _accounts, _store, factor, _outbox);
+        await Task.WhenAll(passkey, twoFactor);
+
+        var refused = new[]
+        {
+            await passkey == RemovePasskeyStatus.LastFactor, await twoFactor == DisableTwoFactorStatus.LastFactor,
+        };
+        await Assert.That(refused.Count(r => r)).IsEqualTo(1);
+        await Assert.That(_store.Accounts[Id].TwoFactor || _store.Accounts[Id].Passkeys > 0).IsTrue();
     }
 }

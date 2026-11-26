@@ -12,6 +12,10 @@ public static class AppUnderTest
 
     public static async Task<DistributedApplication> GetAsync() => (await Instance.Value).Application;
 
+    // Der Neustart für den ersten Administrator darf keine laufenden Tests treffen.
+    [Before(TestSession)]
+    public static Task PrepareAdministratorAsync() => App.E2E.StrongAdmin.EnsureAsync();
+
     [After(TestSession)]
     public static async Task StopAsync()
     {

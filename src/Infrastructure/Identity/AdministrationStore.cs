@@ -88,8 +88,13 @@ public sealed class AdministrationStore(UserManager<ApplicationUser> users, AppD
         return result;
     }
 
-    public async Task GrantAdministratorAsync(string accountId) =>
-        Ensure(await users.AddToRoleAsync(await RequireAsync(accountId), AccountRoles.Administrator));
+    public async Task GrantAdministratorAsync(string accountId)
+    {
+        var user = await RequireAsync(accountId);
+        Ensure(await users.AddToRoleAsync(user, AccountRoles.Administrator));
+        // Beendet alle Sitzungen: Auch eine vor der Beförderung begonnene darf nicht weiterlaufen.
+        Ensure(await users.UpdateSecurityStampAsync(user));
+    }
 
     public async Task RevokeAdministratorAsync(string accountId) =>
         Ensure(await users.RemoveFromRoleAsync(await RequireAsync(accountId), AccountRoles.Administrator));

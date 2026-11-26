@@ -37,7 +37,7 @@ public class OpenApiTests
         "PUT /api/auth/passkeys/{id} 204,400,401,404",
         "POST /api/auth/passkeys/creation-options 200,400,401,403,409",
         "POST /api/auth/passkeys/register 204,400,401,403,409",
-        "DELETE /api/auth/passkeys/{id} 204,400,401,403,404",
+        "DELETE /api/auth/passkeys/{id} 204,400,401,403,404,409",
         "POST /api/admin/users/search 200,400,401,403",
         "GET /api/admin/users/{id} 200,401,403,404",
         $"PUT /api/admin/users/{{id}}/administrator {Actions}",

@@ -5,7 +5,8 @@ namespace App.Domain.Tests;
 public class AdministrationRuleTests
 {
     private static readonly AdminTarget Plain =
-        new(Confirmed: true, IsAdministrator: false, Blocked: false, TwoFactorEnabled: false, LockedOut: false);
+        new(Confirmed: true, IsAdministrator: false, Blocked: false, TwoFactorEnabled: false, LockedOut: false,
+            HasPasskey: true);
 
     [Test]
     public async Task EveryAccount_IsUser()
@@ -67,6 +68,37 @@ public class AdministrationRuleTests
     public async Task AdministratorsWithAStrongFactor_AreProtected(
         bool administrator, bool passkey, bool twoFactor, bool expected) =>
         await Assert.That(FactorProtection.RequiresStrongSignIn(administrator, passkey, twoFactor)).IsEqualTo(expected);
+
+    [Test]
+    public async Task AdministratorRole_RequiresASecondFactor()
+    {
+        var bare = Plain with { HasPasskey = false, TwoFactorEnabled = false };
+
+        await Assert.That(AdministrationRules.Decide(AdminAction.GrantAdministrator, bare, self: false))
+            .IsEqualTo(AdminDecision.NoStrongFactor);
+        await Assert.That(AdministrationRules.Decide(
+            AdminAction.GrantAdministrator, bare with { TwoFactorEnabled = true }, self: false))
+            .IsEqualTo(AdminDecision.Apply);
+    }
+
+    [Test]
+    [Arguments(false, AdminDecision.TargetLastFactor)]
+    [Arguments(true, AdminDecision.Apply)]
+    public async Task TwoFactorOfAnAdministrator_IsOnlyResetWhileAPasskeyRemains(bool passkey, AdminDecision expected)
+    {
+        var admin = Plain with { IsAdministrator = true, TwoFactorEnabled = true, HasPasskey = passkey };
+
+        await Assert.That(AdministrationRules.Decide(AdminAction.ResetTwoFactor, admin, self: false))
+            .IsEqualTo(expected);
+    }
+
+    [Test]
+    [Arguments(true, 0, false, true)]
+    [Arguments(true, 1, false, false)]
+    [Arguments(true, 0, true, false)]
+    [Arguments(false, 0, false, false)]
+    public async Task AdministratorsKeepASecondFactor(bool administrator, int passkeys, bool twoFactor, bool refused) =>
+        await Assert.That(FactorProtection.WouldRemoveLastFactor(administrator, passkeys, twoFactor)).IsEqualTo(refused);
 
     [Test]
     public async Task Confirmation_IsOnlyResentToUnconfirmedAccounts()

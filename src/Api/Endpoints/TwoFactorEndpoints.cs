@@ -43,9 +43,20 @@ public static class TwoFactorEndpoints
 
         changes.MapPost("/disable", async (HttpContext http, ISessionService session, IMessageBus bus, CancellationToken ct) =>
         {
-            if (!await bus.InvokeAsync<bool>(new DisableTwoFactor(http.User.AccountId()), ct)) return Results.Conflict();
-            await session.RefreshAsync(http.User.AccountId());
-            return Results.NoContent();
+            var status = await bus.InvokeAsync<DisableTwoFactorStatus>(new DisableTwoFactor(http.User.AccountId()), ct);
+            switch (status)
+            {
+                case DisableTwoFactorStatus.Disabled:
+                    await session.RefreshAsync(http.User.AccountId());
+                    return Results.NoContent();
+                case DisableTwoFactorStatus.NotEnabled:
+                    return Results.Conflict();
+                case DisableTwoFactorStatus.LastFactor:
+                    return Results.Problem(statusCode: StatusCodes.Status409Conflict,
+                        extensions: new Dictionary<string, object?> { ["code"] = "admin.last_factor" });
+                default:
+                    throw new InvalidOperationException($"Unbekannter Status {status}.");
+            }
         })
             .WithSummary("2FA deaktivieren").Produces(204).ProducesProblem(403).ProducesProblem(409);
 

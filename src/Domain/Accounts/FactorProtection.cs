@@ -5,4 +5,8 @@ public static class FactorProtection
 {
     public static bool RequiresStrongSignIn(bool isAdministrator, bool hasPasskey, bool hasTwoFactor) =>
         isAdministrator && (hasPasskey || hasTwoFactor);
+
+    /// <summary>Ein Administrator behält immer mindestens einen Passkey oder 2FA.</summary>
+    public static bool WouldRemoveLastFactor(bool isAdministrator, int passkeysAfter, bool twoFactorAfter) =>
+        isAdministrator && passkeysAfter == 0 && !twoFactorAfter;
 }

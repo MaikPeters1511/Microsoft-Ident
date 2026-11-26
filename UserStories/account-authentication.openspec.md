@@ -358,20 +358,25 @@ Das System SHALL die Themes Hell, Dunkel und System anbieten, Standard ist Syste
 - **THEN** wird die Oberfläche dunkel dargestellt
 
 #### Requirement: Rollen
-Das System SHALL die festen Rollen Benutzer und Administrator führen. Jedes Konto MUST die Rolle Benutzer besitzen. Änderungen an Rollen MUST für laufende Sitzungen innerhalb von 1 Minute wirken. Der erste Administrator MUST per Konfiguration über seine E-Mail-Adresse bestimmt werden; die Rolle wird nur an ein bestätigtes Konto und nur vergeben, solange kein Administrator existiert. Ein Standard-Administratorpasswort MUST NOT existieren.
+Das System SHALL die festen Rollen Benutzer und Administrator führen. Jedes Konto MUST die Rolle Benutzer besitzen. Änderungen an Rollen MUST für laufende Sitzungen innerhalb von 1 Minute wirken. Der erste Administrator MUST per Konfiguration über seine E-Mail-Adresse bestimmt werden. Die Rolle wird beim Start der Anwendung vergeben, nur an ein bestätigtes, nicht gesperrtes Konto mit Passkey oder 2FA und nur, solange kein Administrator existiert. Ein Standard-Administratorpasswort MUST NOT existieren.
 
 ##### Scenario: Neues Konto erhält Standardrolle
 - **WHEN** ein Konto entsteht
 - **THEN** besitzt es nur die Rolle Benutzer
 
 ##### Scenario: Ersten Administrator bestimmen
-- **GIVEN** es gibt keinen Administrator und eine Adresse ist als erster Administrator konfiguriert
-- **WHEN** das Konto zu dieser Adresse bestätigt wird oder die Anwendung mit bereits bestätigtem Konto startet
+- **GIVEN** es gibt keinen Administrator, und das konfigurierte Konto ist bestätigt und hat einen zweiten Faktor
+- **WHEN** die Anwendung startet
 - **THEN** erhält es die Rolle Administrator
+
+##### Scenario: Erster Administrator ohne zweiten Faktor
+- **GIVEN** das konfigurierte Konto ist bestätigt, hat aber weder Passkey noch 2FA
+- **WHEN** die Anwendung startet
+- **THEN** erhält es die Rolle nicht
 
 ##### Scenario: Konfiguration nach der Ersteinrichtung
 - **GIVEN** es existiert bereits ein Administrator
-- **WHEN** ein anderes Konto zur konfigurierten Adresse bestätigt wird
+- **WHEN** die Anwendung mit einem anderen, vollständig eingerichteten Konto unter der konfigurierten Adresse startet
 - **THEN** erhält es die Rolle Administrator nicht
 
 #### Requirement: Zugriff auf die Administration
@@ -401,11 +406,27 @@ Das System SHALL Administratoren eine seitenweise Kontoliste mit Suche nach E-Ma
 - **THEN** sieht er Status und Rollen, aber keine Geheimnisse
 
 #### Requirement: Administrative Aktionen
-Das System SHALL Administratoren ermöglichen, die Rolle Administrator zu vergeben und zu entziehen, Konten administrativ zu sperren und zu entsperren (hebt auch eine automatische Sperre auf), die 2FA eines Kontos zurückzusetzen und die Bestätigungsnachricht erneut zu senden. Diese Aktionen MUST eine höchstens 5 Minuten alte Anmeldung verlangen (Ausnahme: erneutes Senden), den Betroffenen benachrichtigen und mit Akteur, Ziel, Aktion und Zeitpunkt protokolliert werden. Administratoren MUST NOT sich selbst sperren, sich die Rolle entziehen oder ihre eigene 2FA über die Administration zurücksetzen. Mindestens ein bestätigter, nicht gesperrter Administrator MUST erhalten bleiben, auch bei gleichzeitigen Änderungen.
+Das System SHALL Administratoren ermöglichen, die Rolle Administrator zu vergeben und zu entziehen, Konten administrativ zu sperren und zu entsperren (hebt auch eine automatische Sperre auf), die 2FA eines Kontos zurückzusetzen und die Bestätigungsnachricht erneut zu senden. Diese Aktionen MUST eine höchstens 5 Minuten alte Anmeldung verlangen (Ausnahme: erneutes Senden), den Betroffenen benachrichtigen und mit Akteur, Ziel, Aktion und Zeitpunkt protokolliert werden. Administratoren MUST NOT sich selbst sperren, sich die Rolle entziehen oder ihre eigene 2FA über die Administration zurücksetzen. Mindestens ein bestätigter, nicht gesperrter Administrator MUST erhalten bleiben, auch bei gleichzeitigen Änderungen. Die Rolle Administrator MUST nur an Konten mit Passkey oder 2FA vergeben werden. Mit der Vergabe MUST alle Sitzungen des Kontos enden, und die Nachricht MUST die vorhandenen Anmeldeverfahren nennen. Die 2FA eines Administrators ohne Passkey MUST NOT zurückgesetzt werden.
 
 ##### Scenario: Rolle vergeben
 - **WHEN** ein Administrator einem bestätigten Konto die Rolle Administrator gibt
 - **THEN** besitzt es die Rolle und die Aktion ist protokolliert
+
+##### Scenario: Rolle ohne zweiten Faktor
+- **GIVEN** ein bestätigtes Konto ohne Passkey und ohne 2FA
+- **WHEN** ein Administrator ihm die Rolle geben will
+- **THEN** wird dies mit Begründung abgelehnt
+
+##### Scenario: Beförderung beendet Sitzungen
+- **GIVEN** ein angemeldetes Konto mit Passkey
+- **WHEN** es die Rolle Administrator erhält
+- **THEN** enden seine Sitzungen
+- **AND** die Nachricht nennt seine Anmeldeverfahren
+
+##### Scenario: 2FA eines Administrators ohne Passkey zurücksetzen
+- **GIVEN** ein anderer Administrator mit 2FA und ohne Passkey
+- **WHEN** ein Administrator dessen 2FA zurücksetzen will
+- **THEN** wird dies abgelehnt, bis die Rolle entzogen ist
 
 ##### Scenario: Konto sperren
 - **WHEN** ein Administrator ein anderes Konto sperrt
@@ -437,12 +458,17 @@ Das System SHALL Administratoren ermöglichen, die Rolle Administrator zu vergeb
 - **THEN** bleibt mindestens ein Administrator erhalten
 
 #### Requirement: Schutz der Anmeldeverfahren von Administratoren
-Besitzt ein Administratorkonto einen Passkey oder 2FA, MUST das Hinzufügen und Löschen von Passkeys sowie jede Änderung an 2FA eine starke Anmeldung verlangen.
+Besitzt ein Administratorkonto einen Passkey oder 2FA, MUST das Hinzufügen und Löschen von Passkeys sowie jede Änderung an 2FA eine starke Anmeldung verlangen. Ein Administrator MUST NOT seinen letzten Passkey ohne aktive 2FA löschen oder seine 2FA ohne vorhandenen Passkey deaktivieren, auch nicht bei gleichzeitigen Anfragen.
 
 ##### Scenario: Passwort allein ändert keine Anmeldeverfahren
 - **GIVEN** ein Administrator mit Passkey, der nur mit Passwort angemeldet ist
 - **WHEN** er Passkeys oder 2FA ändern will
 - **THEN** wird dies abgelehnt und nichts verändert
+
+##### Scenario: Letzter zweiter Faktor eines Administrators
+- **GIVEN** ein stark angemeldeter Administrator mit genau einem Faktor
+- **WHEN** er diesen entfernen will
+- **THEN** wird dies mit Begründung abgelehnt
 
 #### Requirement: Barrierefreie Oberfläche
 Die Oberfläche MUST WCAG 2.2 AA anstreben und vollständig per Tastatur bedienbar sein.
@@ -472,6 +498,7 @@ Entfällt.
 - **2026-11-25 (Plan 6, vom Product Owner freigegeben):** *ADDED* „Schutz der Anmeldeverfahren von Administratoren“. Ohne diese Regel wäre ein Administrator mit Passkey, aber ohne 2FA, nur so gut geschützt wie sein Passwort.
 - **2026-11-26 (Security-Review):** Behoben ohne Änderung der Requirements: Widerrufene Sitzungen können auch innerhalb der Prüfminute nichts mehr ändern. App-Codes gelten jetzt in jeder Schreibweise nur einmal (M2). Offene Befunde M1 und M3 würden Requirements ändern, siehe `docs/security/review-2026-11.md`.
 - **2026-11-26 (Security-Review M1, vom Product Owner freigegeben):** *MODIFIED* „Anmeldung mit Passwort“: Ein unbestätigtes Konto erhält dieselbe Rückmeldung wie falsche Zugangsdaten. Der bisherige eigene Hinweis verriet über Registrieren und Anmelden, ob eine Adresse vergeben war.
+- **2026-11-26 (Review M3, vom Product Owner freigegeben):** *MODIFIED* „Rollen“ (erster Administrator braucht einen zweiten Faktor und entsteht beim Start), „Administrative Aktionen“ (Rolle nur mit Faktor, Beförderung beendet Sitzungen, kein 2FA-Reset beim letzten Faktor), „Schutz der Anmeldeverfahren von Administratoren“ (letzter Faktor bleibt).
 
 ## 4. UI/UX Requirements
 - **Seiten:** Registrieren, Bestätigung, Anmelden, zweiter Faktor, Passwort vergessen, Passwort zurücksetzen, Profil (Bereiche *Allgemein*, *Darstellung & Sprache*, *Sicherheit* mit Passwort, 2FA und Passkeys), Administration (Kontoliste, Kontodetail)

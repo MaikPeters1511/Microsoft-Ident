@@ -1,5 +1,7 @@
 using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace App.Specs.Support;
 
@@ -38,6 +40,16 @@ public sealed class ExclusiveAppHost : IAsyncDisposable
             await portLock.DisposeAsync();
             throw;
         }
+    }
+
+    /// <summary>Startet die API neu. Nur aufrufen, solange keine anderen Tests laufen.</summary>
+    public static async Task RestartApiAsync(DistributedApplication app)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        var result = await app.Services.GetRequiredService<ResourceCommandService>()
+            .ExecuteCommandAsync("api", KnownResourceCommands.RestartCommand, timeout.Token);
+        if (!result.Success) throw new InvalidOperationException($"Neustart der API fehlgeschlagen: {result.Message}");
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("api", timeout.Token);
     }
 
     private static async Task<FileStream> AcquireAsync(TimeSpan patience)
