@@ -118,7 +118,10 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>()
             .AddUserStore<ProtectedUserStore>();
         builder.Services.TryAddSingleton(TimeProvider.System);
-        builder.Services.AddDataProtection().SetApplicationName("App");
+        var dataProtection = builder.Services.AddDataProtection().SetApplicationName("App");
+        // Lokal liegen die Schlüssel im Benutzerprofil; sonst ist ein Verzeichnis Pflicht (ProductionSettings).
+        if (builder.Configuration["DataProtection:KeysPath"] is { } keys && !string.IsNullOrWhiteSpace(keys))
+            dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keys));
         builder.Services.AddScoped<IAccountDirectory, AccountDirectory>();
         builder.Services.AddScoped<ICredentialService, CredentialService>();
         builder.Services.AddScoped<ISessionService, SessionService>();

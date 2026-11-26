@@ -49,6 +49,7 @@ var app = builder.Build();
 app.UseSecurityHeaders();
 if (!app.Environment.IsDevelopment())
 {
+    ProductionSettings.Ensure(app.Configuration);
     AuthRateLimit.EnsureNotRaised(app.Configuration);
     app.UseHsts();
 }

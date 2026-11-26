@@ -61,6 +61,8 @@ Eine vorhandene lokale Datenbank kann noch Administratoren ohne zweiten Faktor a
 
 2FA-Schlüssel und Wiederherstellungscodes sind mit den Data-Protection-Schlüsseln verschlüsselt. Lokal liegen diese im Benutzerprofil. Gehen sie verloren, ist 2FA bestehender Konten nicht mehr nutzbar (dann Datenbank-Volume zurücksetzen). Produktiv ist eine gesicherte, gemeinsame Schlüsselablage Pflicht.
 
+Außerhalb von Development startet die API nur mit `AllowedHosts` (ohne `*`) und `DataProtection:KeysPath`.
+
 Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDomain`) und funktionieren nur unter `https://localhost:4200`.
 
 ## Tests
