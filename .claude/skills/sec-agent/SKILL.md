@@ -80,6 +80,7 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **Zeitangleichung (gemessen):** Unbekannte Adressen dieselbe Folge durchlaufen lassen wie Konten, inklusive Zählung und Sperre. Erfolgskriterium vorab festlegen: Verhältnis **und** Anteil "langsamer" je Runde. Ein Verhältnis allein täuscht (1,06 bei 19 von 20 Runden langsamer).
 - **Zeitverhalten messen statt aus dem Code schließen:** "Passwort vergessen" tut für Konten mehr und war nicht messbar; die Registrierung dagegen schon.
 - **Zeilensperre deterministisch testen:** 15 gleichzeitige Anfragen ließen die fehlende Sperre nur in 3 von 5 Läufen auffallen; erst die extern gehaltene Zeile machte es verlässlich.
+- **Zeitunterschied durch Verlegen statt Nachahmen:** Hängt die Arbeit vom Kontobestand ab und braucht die Antwort ihr Ergebnis nicht, erst antworten, dann verarbeiten (Registrierung: messbar unterscheidbar -> nicht mehr). Auch die Anfrage direkt danach messen; vorher verriet sie ebenfalls etwas. Preis benennen: Fehler sieht die Person nicht mehr.
 
 ### Tests
 Erfolgs- und Fehlerfälle als Scenarios: abgebrochene Zeremonie, abgelaufener State, fremder Origin, fremder Benutzer, fehlendes Antiforgery-Token. E2E mit virtuellem Authenticator (siehe `qa-agent`).

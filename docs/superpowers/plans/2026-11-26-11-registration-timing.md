@@ -149,3 +149,18 @@ public static class CompleteRegistrationHandler
 - Die Messungen gelten lokal.
 - Gescheiterte oder bei einem Neustart verlorene Registrierungen werden nicht nachgeholt.
 - L2 behält seinen Rest bei gleichzeitigen Anmeldeversuchen.
+
+---
+
+## Ergebnisse (2026-11-26)
+
+**L6 ist behoben:** Alle vier Läufe der Antwortzeit und alle vier der Folgeanfrage erfüllen das Kriterium im ersten Anlauf. Werte im Review-Bericht. 431 .NET-Tests grün; keine Migration.
+
+**Prüfungen:**
+- Neues Scenario vor der Änderung rot (keine Antwort, solange das Speichern blockiert war), die neuen Application-Tests ebenfalls.
+- `CompleteRegistration` ohne `ToString` → `MessageLoggingTests` rot.
+- Datenbank angehalten: Registrierung 202, Verarbeitung in der Fehlerqueue, im API-Log (520 Zeilen) weder Adresse noch Passwort.
+- M1 von Hand ohne Pause: freie und vergebene Adresse gleich.
+- Alle Proben mit Wegwerf-Volume.
+
+**Abweichungen:** keine. Kein vorhandener Test setzte voraus, dass das Konto schon vor der Antwort existiert.
