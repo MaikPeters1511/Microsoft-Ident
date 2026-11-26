@@ -13,6 +13,12 @@ public interface ISessionService
 
     Task<SessionInfo?> CurrentAsync();
 
+    /// <summary>
+    /// Prüft die Sitzung der laufenden Anfrage sofort gegen die Datenbank, ohne auf das Prüfintervall zu warten.
+    /// false, wenn sich seit ihrer Ausstellung der Security Stamp geändert hat oder das Konto gesperrt ist.
+    /// </summary>
+    Task<bool> IsStillValidAsync();
+
     Task EndAsync();
 
     /// <summary>"Passwort richtig, zweiter Faktor offen": 5 Minuten, gewährt keinen Zugriff.</summary>

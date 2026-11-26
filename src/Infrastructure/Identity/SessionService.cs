@@ -47,6 +47,9 @@ public sealed class SessionService(SignInManager<ApplicationUser> signIn, UserMa
                 : null;
     }
 
+    // Prüft Security Stamp und, über AccountSignInManager, die administrative Sperre.
+    public async Task<bool> IsStillValidAsync() => await signIn.ValidateSecurityStampAsync(Http.User) is not null;
+
     public Task EndAsync() => signIn.SignOutAsync();
 
     public async Task StartPendingSecondFactorAsync(string accountId)

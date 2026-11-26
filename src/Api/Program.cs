@@ -56,6 +56,7 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseApiAntiforgery();
+app.UseRevokedSessionProtection();
 app.UseAuthorization();
 app.MapDefaultEndpoints();
 app.MapAntiforgeryToken();
