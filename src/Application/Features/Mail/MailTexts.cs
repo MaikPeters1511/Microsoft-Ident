@@ -7,11 +7,21 @@ public static class MailTexts
     private static string Dates(SignInFactors factors) => factors.PasskeysAdded.Count == 0 ? "–" : string.Join(", ",
         factors.PasskeysAdded.Order().Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
 
-    private static string GermanFactors(SignInFactors? factors) => factors is null ? "" :
-        $"\n\nAnmeldeverfahren deines Kontos:\nPasskeys: {factors.PasskeysAdded.Count} (hinzugefügt am {Dates(factors)})\n2FA per Authenticator-App: {(factors.TwoFactor ? "aktiv" : "nicht aktiv")}\n\nDu wurdest abgemeldet. Prüfe nach der Anmeldung diese Verfahren. Kennst du eines nicht, entferne es, ändere dein Passwort und melde dich bei einer anderen Person mit Administratorrolle.";
+    private static string GermanFactors(SignInFactors? factors, string withoutOwn) => factors is null ? "" :
+        $"\n\nAnmeldeverfahren deines Kontos:\nPasskeys: {factors.PasskeysAdded.Count} (hinzugefügt am {Dates(factors)})\n2FA per Authenticator-App: {(factors.TwoFactor ? "aktiv" : "nicht aktiv")}\n\nDu wurdest abgemeldet. Prüfe nach der Anmeldung diese Verfahren. Kennst du eines nicht und hast du ein eigenes: Melde dich mit dem eigenen an, entferne das fremde und ändere dein Passwort. {withoutOwn}";
 
-    private static string EnglishFactors(SignInFactors? factors) => factors is null ? "" :
-        $"\n\nSign-in methods of your account:\nPasskeys: {factors.PasskeysAdded.Count} (added on {Dates(factors)})\n2FA with an authenticator app: {(factors.TwoFactor ? "on" : "off")}\n\nYou have been signed out. After signing in, check these methods. If you do not recognize one, remove it, change your password and contact another administrator.";
+    private static string EnglishFactors(SignInFactors? factors, string withoutOwn) => factors is null ? "" :
+        $"\n\nSign-in methods of your account:\nPasskeys: {factors.PasskeysAdded.Count} (added on {Dates(factors)})\n2FA with an authenticator app: {(factors.TwoFactor ? "on" : "off")}\n\nYou have been signed out. After signing in, check these methods. If you do not recognize one and have one of your own: sign in with yours, remove the other one and change your password. {withoutOwn}";
+
+    // Ohne eigenes Verfahren verlangt jede Änderung eine starke Anmeldung, die nur das fremde ermöglicht.
+    private const string AskAdministratorDe =
+        "Hast du kein eigenes, kannst du das fremde nicht selbst entfernen. Wende dich sofort an eine andere Person mit Administratorrolle, damit sie dein Konto sperrt oder dir die Rolle entzieht.";
+    private const string AskAdministratorEn =
+        "If you have none of your own, you cannot remove the other one yourself. Immediately ask another administrator to block your account or remove your role.";
+    private const string AskOperatorDe =
+        "Hast du kein eigenes, kannst du das nicht selbst beheben. Wende dich sofort an den Betrieb der Anwendung.";
+    private const string AskOperatorEn =
+        "If you have none of your own, you cannot fix this yourself. Contact the operator of the application immediately.";
 
     public static (string Subject, string Body) Render(AccountMail mail) => (mail.Kind, mail.LanguageCode) switch
     {
@@ -56,9 +66,13 @@ public static class MailTexts
         (AccountMailKind.PasskeyRemoved, _) => ("Passkey entfernt",
             "Von deinem Konto wurde ein Passkey entfernt. Warst du das nicht, setze dein Passwort zurück."),
         (AccountMailKind.AdministratorGranted, "en") => ("You are now an administrator",
-            "Your account was given the administrator role. To use the administration, sign in with a passkey or with two-factor authentication. If you did not expect this, contact another administrator." + EnglishFactors(mail.Factors)),
+            "Your account was given the administrator role. To use the administration, sign in with a passkey or with two-factor authentication. If you did not expect this, contact another administrator." + EnglishFactors(mail.Factors, AskAdministratorEn)),
         (AccountMailKind.AdministratorGranted, _) => ("Du bist jetzt Administrator",
-            "Deinem Konto wurde die Rolle Administrator gegeben. Für die Administration meldest du dich mit Passkey oder mit Zwei-Faktor-Authentifizierung an. Hast du das nicht erwartet, wende dich an eine andere Person mit Administratorrolle." + GermanFactors(mail.Factors)),
+            "Deinem Konto wurde die Rolle Administrator gegeben. Für die Administration meldest du dich mit Passkey oder mit Zwei-Faktor-Authentifizierung an. Hast du das nicht erwartet, wende dich an eine andere Person mit Administratorrolle." + GermanFactors(mail.Factors, AskAdministratorDe)),
+        (AccountMailKind.InitialAdministratorGranted, "en") => ("You are the first administrator",
+            "The application gave your account the administrator role when it started. To use the administration, sign in with a passkey or with two-factor authentication." + EnglishFactors(mail.Factors, AskOperatorEn)),
+        (AccountMailKind.InitialAdministratorGranted, _) => ("Du bist der erste Administrator",
+            "Die Anwendung hat deinem Konto beim Start die Rolle Administrator gegeben. Für die Administration meldest du dich mit Passkey oder mit Zwei-Faktor-Authentifizierung an." + GermanFactors(mail.Factors, AskOperatorDe)),
         (AccountMailKind.AdministratorRevoked, "en") => ("Administrator role removed",
             "The administrator role was removed from your account."),
         (AccountMailKind.AdministratorRevoked, _) => ("Administratorrolle entzogen",

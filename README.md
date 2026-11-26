@@ -35,7 +35,7 @@ dotnet user-secrets set Admin:InitialEmail du@example.test --project src/AppHost
 1. Anwendung (neu) starten, mit dieser Adresse registrieren und die Nachricht aus Mailpit bestätigen.
 2. Anmelden und im Profil einen Passkey oder 2FA einrichten. Ohne zweiten Faktor wird die Rolle nicht vergeben.
 3. **Faktoren prüfen:** Im Profil dürfen nur eigene Passkeys stehen, und 2FA darf nur aktiv sein, wenn du sie selbst eingerichtet hast. Passt etwas nicht, entferne es und ändere das Passwort.
-4. Anwendung neu starten. Die Rolle wird **nur beim Start** vergeben; dabei enden alle Sitzungen des Kontos. Anders als bei einer Beförderung in der Benutzerverwaltung wird keine Nachricht verschickt, deshalb ist Schritt 3 wichtig.
+4. Anwendung neu starten. Die Rolle wird **nur beim Start** vergeben; dabei enden alle Sitzungen des Kontos. Eine Nachricht nennt die vorhandenen Anmeldeverfahren. Schritt 3 bleibt trotzdem wichtig: Danach lässt sich ein fremdes Verfahren schwerer entfernen.
 5. Mit Passkey oder mit Passwort und App-Code neu anmelden. Erst dann ist die Administration erreichbar.
 
 Die Rolle wird nur vergeben, solange es keinen Administrator gibt. Weitere Administratoren ernennst du in der Benutzerverwaltung; auch deren Konten brauchen vorher einen Passkey oder 2FA. Prüfe vorher, wem diese Verfahren gehören.
@@ -43,6 +43,14 @@ Die Rolle wird nur vergeben, solange es keinen Administrator gibt. Weitere Admin
 Als Administrator kannst du den letzten zweiten Faktor nicht entfernen. Zum Wechsel der Authenticator-App ohne Passkey: erst einen Passkey hinzufügen, dann 2FA deaktivieren und neu einrichten.
 
 Richte **mindestens zwei** Administratoren ein. Geht der einzige Faktor verloren, muss eine andere Person mit Administratorrolle die Rolle entziehen und nach der Neueinrichtung wieder geben (bei einem Konto, das nur 2FA hat, ist das Zurücksetzen erst nach dem Entziehen möglich). Für einen einzigen Administrator ohne Zugriff auf seinen Faktor und ohne Wiederherstellungscodes gibt es keinen Weg über die Oberfläche.
+
+**Notfall:** Hat der erste Administrator nur einen **fremden** Faktor, kann er ihn nicht selbst entfernen, weil dafür eine starke Anmeldung nötig ist. Der Betrieb muss dann `Admin:InitialEmail` entfernen und in der Datenbank die Rolle des Kontos löschen (wirkt sofort, die Rolle wird je Anfrage gelesen):
+
+```sql
+DELETE FROM "AspNetUserRoles" WHERE "UserId" = (SELECT "Id" FROM "AspNetUsers" WHERE "NormalizedEmail" = UPPER('du@example.test'));
+```
+
+Danach mit dem Passwort anmelden, das fremde Verfahren entfernen und das Passwort ändern.
 
 Eine vorhandene lokale Datenbank kann noch Administratoren ohne zweiten Faktor aus einem früheren Stand enthalten. Sie bleiben unverändert: Faktor einrichten oder das Volume zurücksetzen.
 

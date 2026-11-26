@@ -97,6 +97,15 @@ public sealed class AdminSteps : IDisposable
         await Assert.That(await AdminFixture.AsInitialAsync(async initial =>
             RolesOf(await JsonAsync(await initial.Api.GetAsync("/api/auth/me"))))).IsEquivalentTo([first, second]);
 
+    [Then("erhält der erste Administrator die Nachricht {string} mit seinen Anmeldeverfahren")]
+    public async Task ThenInitialMail(string subject)
+    {
+        var mail = (await Mailbox.WaitForAsync(AdminFixture.InitialAddress, subject)).First();
+        var text = await Mailbox.TextAsync(mail.ID);
+        await Assert.That(text).Contains("Passkeys: 1 (hinzugefügt am ");
+        await Assert.That(text).Contains("2FA per Authenticator-App: nicht aktiv");
+    }
+
     [Then("die Vergabe durch die Anwendung ist protokolliert")]
     public async Task ThenBootstrapAudited() =>
         await Assert.That((await AdminFixture.AuditAsync(_admin.Id))

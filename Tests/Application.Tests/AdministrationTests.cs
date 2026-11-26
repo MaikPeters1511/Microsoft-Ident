@@ -147,7 +147,7 @@ public class AdministrationTests
     }
 
     private Task EnsureAsync(string? configured) => EnsureInitialAdministratorHandler.Handle(
-        new(), InitialAdministrator.From(configured), _accounts, _store);
+        new(), InitialAdministrator.From(configured), _accounts, _store, _passkeys, _outbox);
 
     [Test]
     public async Task ConfiguredConfirmedAccount_BecomesFirstAdministrator()
@@ -159,6 +159,41 @@ public class AdministrationTests
         await Assert.That(_store.Accounts[Target].IsAdministrator).IsTrue();
         await Assert.That(_store.Records)
             .IsEquivalentTo([((string?)null, Target, AdminAction.GrantAdministrator)]);
+    }
+
+    [Test]
+    public async Task InitialAdministrator_IsNotified_WithTheSignInMethods()
+    {
+        _store.Accounts[Admin].IsAdministrator = false;
+        _passkeys.Seed("Beliebiger Name");
+
+        await EnsureAsync(Target);
+
+        var mail = _outbox.Sent.Single();
+        await Assert.That(mail.Kind).IsEqualTo(AccountMailKind.InitialAdministratorGranted);
+        await Assert.That(mail.To).IsEqualTo(Target);
+        await Assert.That(mail.Factors!.PasskeysAdded.Count).IsEqualTo(1);
+    }
+
+    // Wer nur das Passwort hat, kann bei einem Administrator keine Anmeldeverfahren ändern.
+    // "Entferne es" wäre deshalb eine Anleitung, die nicht funktioniert.
+    [Test]
+    [Arguments(AccountMailKind.AdministratorGranted, "de", "sperrt oder dir die Rolle entzieht")]
+    [Arguments(AccountMailKind.AdministratorGranted, "en", "block your account or remove your role")]
+    [Arguments(AccountMailKind.InitialAdministratorGranted, "de", "an den Betrieb der Anwendung")]
+    [Arguments(AccountMailKind.InitialAdministratorGranted, "en", "the operator of the application")]
+    public async Task GrantMail_GivesAdviceThatWorks_ForUnknownSignInMethods(
+        AccountMailKind kind, string language, string advice)
+    {
+        var (subject, body) = MailTexts.Render(new(kind, Target, language, null, new([DateTimeOffset.UnixEpoch], false)));
+
+        await Assert.That(body).Contains(advice);
+        await Assert.That(body).Contains("Passkeys: 1");
+        await Assert.That(body).DoesNotContain("Kennst du eines nicht, entferne es");
+        await Assert.That(body).DoesNotContain("do not recognize one, remove it");
+        if (kind == AccountMailKind.InitialAdministratorGranted)
+            await Assert.That(subject).IsEqualTo(language == "de"
+                ? "Du bist der erste Administrator" : "You are the first administrator");
     }
 
     [Test]
@@ -219,6 +254,7 @@ public class AdministrationTests
 
         await Assert.That(_store.Accounts[Target].IsAdministrator).IsFalse();
         await Assert.That(_store.Records).IsEmpty();
+        await Assert.That(_outbox.Sent).IsEmpty();
     }
 
     [Test]

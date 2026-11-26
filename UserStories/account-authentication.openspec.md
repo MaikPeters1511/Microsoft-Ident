@@ -358,7 +358,7 @@ Das System SHALL die Themes Hell, Dunkel und System anbieten, Standard ist Syste
 - **THEN** wird die Oberfläche dunkel dargestellt
 
 #### Requirement: Rollen
-Das System SHALL die festen Rollen Benutzer und Administrator führen. Jedes Konto MUST die Rolle Benutzer besitzen. Änderungen an Rollen MUST für laufende Sitzungen innerhalb von 1 Minute wirken. Der erste Administrator MUST per Konfiguration über seine E-Mail-Adresse bestimmt werden. Die Rolle wird beim Start der Anwendung vergeben, nur an ein bestätigtes, nicht gesperrtes Konto mit Passkey oder 2FA und nur, solange kein Administrator existiert. Ein Standard-Administratorpasswort MUST NOT existieren.
+Das System SHALL die festen Rollen Benutzer und Administrator führen. Jedes Konto MUST die Rolle Benutzer besitzen. Änderungen an Rollen MUST für laufende Sitzungen innerhalb von 1 Minute wirken. Der erste Administrator MUST per Konfiguration über seine E-Mail-Adresse bestimmt werden. Die Rolle wird beim Start der Anwendung vergeben, nur an ein bestätigtes, nicht gesperrtes Konto mit Passkey oder 2FA und nur, solange kein Administrator existiert. Bei dieser Vergabe MUST eine Nachricht mit den vorhandenen Anmeldeverfahren an das Konto gehen. Ein Standard-Administratorpasswort MUST NOT existieren.
 
 ##### Scenario: Neues Konto erhält Standardrolle
 - **WHEN** ein Konto entsteht
@@ -368,6 +368,11 @@ Das System SHALL die festen Rollen Benutzer und Administrator führen. Jedes Kon
 - **GIVEN** es gibt keinen Administrator, und das konfigurierte Konto ist bestätigt und hat einen zweiten Faktor
 - **WHEN** die Anwendung startet
 - **THEN** erhält es die Rolle Administrator
+
+##### Scenario: Nachricht an den ersten Administrator
+- **GIVEN** es gibt keinen Administrator, und das konfigurierte Konto ist bestätigt und hat einen zweiten Faktor
+- **WHEN** die Anwendung startet
+- **THEN** erhält das Konto eine Nachricht, die seine Anmeldeverfahren nennt
 
 ##### Scenario: Erster Administrator ohne zweiten Faktor
 - **GIVEN** das konfigurierte Konto ist bestätigt, hat aber weder Passkey noch 2FA

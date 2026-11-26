@@ -70,18 +70,25 @@ app.MapAdmin();
 // Beschreibung der API nur in der Entwicklung.
 if (app.Environment.IsDevelopment()) app.MapOpenApi().AllowAnonymous();
 
-if (!string.IsNullOrEmpty(app.Configuration.GetConnectionString("appdb")))
+var hasDatabase = !string.IsNullOrEmpty(app.Configuration.GetConnectionString("appdb"));
+// Migrationen beim Start nur lokal; produktiv gehört das in das Deployment.
+if (hasDatabase && app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+
+// Wolverine nimmt Nachrichten erst nach dem Start an.
+await app.StartAsync();
+if (hasDatabase)
 {
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
-    // Migrationen beim Start nur lokal; produktiv gehört das in das Deployment.
-    if (app.Environment.IsDevelopment())
-        await services.GetRequiredService<AppDbContext>().Database.MigrateAsync();
     // Nur hier entsteht der erste Administrator: Das Konto muss dann bestätigt sein und einen zweiten Faktor haben.
     await EnsureInitialAdministratorHandler.Handle(new(), services.GetRequiredService<InitialAdministrator>(),
-        services.GetRequiredService<IAccountDirectory>(), services.GetRequiredService<IAdministrationStore>());
+        services.GetRequiredService<IAccountDirectory>(), services.GetRequiredService<IAdministrationStore>(),
+        services.GetRequiredService<IPasskeyService>(), services.GetRequiredService<IMailOutbox>());
 }
-
-app.Run();
+await app.WaitForShutdownAsync();
 
 public partial class Program;
