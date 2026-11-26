@@ -57,6 +57,7 @@ Eine vorhandene lokale Datenbank kann noch Administratoren ohne zweiten Faktor a
 ## Lokale Daten und Nachrichten
 - Nachrichten werden nicht versendet, sondern von Mailpit abgefangen. Die Adresse der Oberfläche steht im Dashboard bei `mailpit` (Endpoint `ui`).
 - Nachrichten, die anonyme Anfragen auslösen (Registrierung, Bestätigung erneut senden, Passwort vergessen), sind auf 3 je Art und Adresse in 15 Minuten begrenzt. Ein Neustart der API setzt die Zählung zurück.
+- Fehlversuche für Adressen ohne Konto werden wie bei Konten gezählt; gespeichert wird nur ein Hash, höchstens 24 Stunden seit dem letzten Versuch ([ADR 0006](docs/adr/0006-anmeldeversuche-unbekannter-adressen.md)).
 - Die Datenbank liegt im Docker-Volume `app-postgres-data`. Zurücksetzen (löscht alle lokalen Konten): Anwendung beenden, dann `docker volume rm app-postgres-data`.
 - Migrationen laufen beim Start nur in Development. Neue Migration: `dotnet ef migrations add <Name> --project src/Infrastructure --startup-project src/Api --output-dir Migrations` mit `ASPNETCORE_ENVIRONMENT=Development`.
 

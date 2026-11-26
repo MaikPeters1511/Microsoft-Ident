@@ -205,3 +205,19 @@ public static Task<int> RemoveExpiredAsync(AppDbContext database, DateTimeOffset
 - **Andere Spuren:** Konten erzeugen beim Sperren eine Nachricht. Wer das Postfach nicht hat, sieht sie nicht; die Messung zeigt, ob ihr Einstellen messbar ist.
 - **Datenbankschritte** sind ähnlich, aber nicht identisch (Identity prüft beim Speichern eines Kontos zusätzlich). Maßgeblich ist die Messung, und sie gilt nur lokal.
 - **Andere Endpoints** werden in Task 4 nur gemessen.
+
+---
+
+## Ergebnisse (2026-11-26)
+
+**L2 ist teilweise behoben.** S2 und S3 sind nach dem Kriterium nicht mehr unterscheidbar, S1 nicht verlässlich. Kein Szenario wurde schlechter, deshalb bleibt die Änderung. Alle Messwerte stehen im Review-Bericht.
+
+**Prüfungen:** 425 .NET-Tests grün. Migration `AddUnknownSignIns` enthält nur `CreateTable` und `CreateIndex`. Die Proben liefen mit Wegwerf-Volume.
+
+**Abweichungen:**
+- Messung S1: Der erste Lauf fiel mit 18 von 20 heraus. Das ist nicht „knapp“, deshalb gab es keine Wiederholung zum Bestehen. Stattdessen wurden zwei weitere Durchgänge gemessen und **alle** Werte gewertet.
+- Task 3: Mit nur gleichzeitig abgeschickten Anfragen fiel die fehlende Sperre in 3 von 5 Läufen auf. Der Test hält jetzt die Zeile in eigener Verbindung fest: ohne Sperre 5 von 5 rot, mit Sperre 3 von 3 grün.
+- `ParallelSignInSteps` übergibt für den neuen Parameter `null`: Bei vorhandenen Konten wird er nicht benutzt.
+- Task 4: Statt die ersten drei Anfragen je Art getrennt auszuweisen, trifft unter der Mailgrenze jede Anfrage ein anderes Konto. Der ausgeschöpfte Zustand wurde zusätzlich gemessen.
+- Neuer Befund L6 (Registrierung), nur gemessen und nicht geändert. Die Vermutung aus der Planfreigabe, „Passwort vergessen“ könne auffallen, bestätigte sich nicht.
+- Ein Application-Test aus Task 2 war flackerhaft (7 von 60 Läufen rot; aufgefallen im ersten der abschließenden Läufe): Der Fake verglich einen gemeinsamen Hash-Zähler und zählte Hashes mit, die andere Versuche außerhalb der Sperre berechneten. Er erfasst jetzt je Aufrufweg (`AsyncLocal`). Danach 200 von 200 grün; ohne Hash unter der Sperre 10 von 10 rot. Die Anwendung war nicht betroffen.

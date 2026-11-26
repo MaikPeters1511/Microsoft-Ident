@@ -14,6 +14,7 @@ Ein Produktions-Deployment ist nicht Teil der Spec. Ohne diese Punkte ist die An
 - **`AllowedHosts`** auf die echten Hostnamen setzen. Ohne Wert oder mit `*` startet die Anwendung außerhalb von Development nicht; die Vorgabe `localhost` lehnt alle anderen Namen ab.
 - **Mail:** Endgültig gescheiterte Zustellungen alarmieren (Log „moved to the error queue“). Offene Nachrichten überstehen keinen Neustart.
 - **Grenzen je Instanz:** Mailgrenze und Rate Limit zählen je API-Instanz.
-- **Zeitunterschied bei der Anmeldung (Review L2)** entscheiden: Er verrät gemessen, welche Adressen ein Konto haben.
+- **Zeitunterschiede (Review L2, L6)** bewerten: Bei gleichzeitigen Anmeldeversuchen bleibt ein kleiner Rest, und die Registrierung ist messbar unterscheidbar. Auf der Zielumgebung neu messen.
+- **Datenschutz:** Für Adressen ohne Konto werden 24 Stunden lang pseudonyme Zählstände gespeichert (`UnknownSignIns`, ADR 0006).
 - **Manuelle Prüfungen** aus [manual-tests.md](../manual-tests.md) durchführen.
 - Offene Befunde aus [review-2026-11.md](review-2026-11.md) entscheiden.
