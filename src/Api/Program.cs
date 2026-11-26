@@ -1,4 +1,3 @@
-using System.Net.Sockets;
 using App.Api;
 using App.Api.Endpoints;
 using App.Api.OpenApi;
@@ -38,8 +37,8 @@ builder.Host.UseWolverine(options =>
     options.CodeGeneration.AlwaysUseServiceLocationFor<IProfileStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IPasskeyService>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IAdministrationStore>();
-    // Mailserver kurzzeitig nicht erreichbar: erneut versuchen.
-    options.Policies.OnException<SocketException>().RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds());
+    // Nur vorübergehende Zustellfehler: erneut versuchen. Offene Nachrichten überstehen keinen Neustart.
+    options.Policies.OnException<TransientMailException>().RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds());
 });
 builder.Services.AddAccountSessions(builder.Configuration);
 builder.Services.AddAuthorizationBuilder()

@@ -24,8 +24,26 @@ public sealed class SmtpMailSender(IConfiguration configuration, IHostEnvironmen
         using var client = new SmtpClient();
         // Unverschlüsselt nur lokal gegen Mailpit.
         var security = environment.IsDevelopment() ? SecureSocketOptions.None : SecureSocketOptions.StartTls;
-        await client.ConnectAsync(endpoint.Host, endpoint.Port, security, ct);
-        await client.SendAsync(new SendRequest(message), ct);
-        await client.DisconnectAsync(true, ct);
+        // Eigene Frist je Versuch: Ein schweigender Server endete sonst erst als Abbruch, ohne Wiederholung.
+        var patience = configuration.GetValue("Smtp:Timeout", TimeSpan.FromSeconds(10));
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(patience);
+        var sent = false;
+        try
+        {
+            await client.ConnectAsync(endpoint.Host, endpoint.Port, security, deadline.Token);
+            await client.SendAsync(new SendRequest(message), deadline.Token);
+            sent = true;
+            await client.DisconnectAsync(true, deadline.Token);
+        }
+        // Nach dem Senden nie wiederholen, sonst käme die Nachricht doppelt an.
+        catch (OperationCanceledException e) when (!sent && !ct.IsCancellationRequested)
+        {
+            throw new TransientMailException(new TimeoutException("Der Mailserver antwortet nicht.", e));
+        }
+        catch (Exception e) when (!sent && MailFailures.IsTransient(e))
+        {
+            throw new TransientMailException(e);
+        }
     }
 }
