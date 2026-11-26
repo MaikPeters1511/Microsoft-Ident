@@ -8,7 +8,7 @@ Ein Produktions-Deployment ist nicht Teil der Spec. Ohne diese Punkte ist die An
 - **`App:PublicUrl` und `Passkeys:ServerDomain`** auf die echte Domain setzen. Eine spätere Änderung der Domain macht Passkeys unbrauchbar.
 - **Mail:** echter Versand über TLS mit Anmeldedaten aus einem Secret Store; dauerhafte Zustellung (Outbox).
 - **Datenbank:** Migrationen im Deployment ausführen, Verbindung verschlüsseln, Sicherungen.
-- **Administration:** `Admin:InitialEmail` nach der Einrichtung entfernen, mindestens zwei Administratoren mit starkem Faktor. Das Admin-Protokoll gegen Änderungen durch Datenbankzugriff absichern.
+- **Administration:** Bei der Ersteinrichtung vor dem Neustart die Faktoren des konfigurierten Kontos prüfen, danach `Admin:InitialEmail` entfernen, mindestens zwei Administratoren. Vor jeder Beförderung klären, wem die vorhandenen Faktoren gehören (Restrisiko zu M3). Bestehende Administratoren ohne zweiten Faktor aus früheren Ständen bereinigen. Das Admin-Protokoll gegen Änderungen durch Datenbankzugriff absichern.
 - **Logs und Telemetrie:** Zugriffsschutz und Aufbewahrungsdauer festlegen.
 - **Bootstrap 6** ist eine Alpha-Version (ADR 0004).
 - **`AllowedHosts`** auf die echten Hostnamen setzen (Review L5).

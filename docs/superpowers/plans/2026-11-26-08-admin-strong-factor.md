@@ -352,3 +352,26 @@ Der Schritt „er besitzt weiterhin genau einen Passkey ohne 2FA“ existiert be
 - [ ] **Step 1: Angriffsprobe** gegen `aspire run` mit Wegwerfkonten, beide Fälle aus der Erklärung: (a) ein Konto ohne zweiten Faktor lässt sich nicht befördern; (b) ein vorher angelegter Passkey erscheint in der Beförderungsnachricht, alte Sitzungen enden. API-Log nach Passwörtern durchsuchen.
 - [ ] **Step 2:** Erster Administrator von Hand: konfigurierte Adresse registrieren, bestätigen → keine Rolle; 2FA einrichten → keine Rolle; Neustart → Rolle. Dafür `Admin__InitialEmail` nur als Environment Variable des Laufs und ein frisches Wegwerf-Volume bzw. `--Persistence:UseVolume=false`, **das vorhandene lokale Volume nicht löschen.**
 - [ ] **Step 3:** README (Ersteinrichtung: registrieren, bestätigen, Faktor einrichten, **Faktoren prüfen**, neu starten, neu anmelden), ADR 0005, Review-Bericht (M3 behoben, Restrisiko aus „Was danach offen bleibt“), Produktionscheckliste, Skill `sec-agent`. Ergebnisse unten im Plan notieren. Spec-Abdeckungstest grün. **Commit** `docs: record stage 8 results`
+
+---
+
+## Ergebnisse (2026-11-26)
+
+**Stand:** 361 .NET-Tests (dreimal in Folge grün vor dem ersten Commit, einmal mit der Oberfläche) und 136 Angular-Tests grün; Angular-Build mit der schon vorher bestehenden Budget-Warnung (ca. 715 kB, Budget 500 kB).
+
+**Gegenproben:**
+- Ohne Stamp-Erneuerung bei der Vergabe: „Beförderung beendet Sitzungen“ rot.
+- Ohne Faktorprüfung beim ersten Administrator: `InitialAdministrator_NeedsASecondFactor` rot.
+- Ohne Kontosperre beim Entfernen der Faktoren: Specs 3 von 3 Läufen rot (3, 2 und 4 von 5 Administratoren verloren beide Faktoren); Application-Test 5 von 5 rot, mit Sperre 5 von 5 grün.
+
+**Angriffsprobe** gegen `aspire start` mit Wegwerf-Volume (`Persistence__UseVolume=false`; `app-postgres-data` nicht eingebunden), Konfiguration nur als Environment Variables, Prüfintervall 2 s, Rate Limit erhöht: 14 von 14 Prüfungen bestanden.
+- Erster Administrator: bestätigt ohne Faktor, auch nach Neustart, sowie mit 2FA vor dem Neustart ohne Rolle; nach dem Neustart Rolle, alte Sitzung 401.
+- Konto ohne Faktor: Beförderung 409 `admin.no_strong_factor`.
+- Vorher angelegter Passkey: Nachricht nennt Anzahl und Datum, alte Sitzung 401.
+- Restrisiko bestätigt: neue Anmeldung mit diesem Passkey 204.
+- API-Log (1670 Zeilen): kein Passwort, kein `credentialJson`, Token oder 2FA-Schlüssel; keine Einträge `fail`/`crit`.
+
+**Abweichungen und Funde:**
+- Die Nebenläufigkeitstests erkannten die fehlende Sperre zunächst nicht. Beide sind jetzt deterministisch (gesperrte Kontozeile bzw. Barriere im Fake).
+- Die Vergabe beim Start verschickt keine Nachricht. Die Spec verlangt sie nur für Beförderungen in der Benutzerverwaltung.
+- Vorbestehend seit Stufe 5, nicht geändert: Fällt die Security-Stamp-Prüfung eines widerrufenen Sitzungscookies in eine laufende Passkey-Anmeldung, geht deren Zustand verloren (erster Versuch 401, zweiter 204). Eine Änderung beträfe das Abmeldeverhalten und braucht eine eigene Entscheidung. Die Tests verwerfen die alte Sitzung vorher.

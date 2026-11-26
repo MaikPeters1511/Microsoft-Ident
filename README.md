@@ -32,11 +32,19 @@ Es gibt kein Standardpasswort. Die Adresse wird per Konfiguration bestimmt:
 dotnet user-secrets set Admin:InitialEmail du@example.test --project src/AppHost
 ```
 
-1. Anwendung (neu) starten, mit dieser Adresse registrieren und die Nachricht aus Mailpit bestätigen. War das Konto schon bestätigt, genügt der Neustart.
-2. Anmelden und im Profil **sofort** 2FA oder einen Passkey einrichten. Bis dahin ist das Administratorkonto nur durch sein Passwort geschützt.
-3. Abmelden und mit Passkey oder mit Passwort und App-Code neu anmelden. Erst dann ist die Administration erreichbar.
+1. Anwendung (neu) starten, mit dieser Adresse registrieren und die Nachricht aus Mailpit bestätigen.
+2. Anmelden und im Profil einen Passkey oder 2FA einrichten. Ohne zweiten Faktor wird die Rolle nicht vergeben.
+3. **Faktoren prüfen:** Im Profil dürfen nur eigene Passkeys stehen, und 2FA darf nur aktiv sein, wenn du sie selbst eingerichtet hast. Passt etwas nicht, entferne es und ändere das Passwort.
+4. Anwendung neu starten. Die Rolle wird **nur beim Start** vergeben; dabei enden alle Sitzungen des Kontos. Anders als bei einer Beförderung in der Benutzerverwaltung wird keine Nachricht verschickt, deshalb ist Schritt 3 wichtig.
+5. Mit Passkey oder mit Passwort und App-Code neu anmelden. Erst dann ist die Administration erreichbar.
 
-Die Rolle wird nur vergeben, solange es keinen Administrator gibt. Richte **mindestens zwei** Administratoren ein: Sobald ein Administrator einen Passkey oder 2FA besitzt, lassen sich diese nur nach starker Anmeldung ändern. Verliert er den einzigen Faktor, muss ihm eine andere Person mit Administratorrolle die Rolle entziehen und nach der Neueinrichtung wieder geben. Für einen einzigen Administrator ohne Faktor und ohne Wiederherstellungscodes gibt es keinen Weg über die Oberfläche.
+Die Rolle wird nur vergeben, solange es keinen Administrator gibt. Weitere Administratoren ernennst du in der Benutzerverwaltung; auch deren Konten brauchen vorher einen Passkey oder 2FA. Prüfe vorher, wem diese Verfahren gehören.
+
+Als Administrator kannst du den letzten zweiten Faktor nicht entfernen. Zum Wechsel der Authenticator-App ohne Passkey: erst einen Passkey hinzufügen, dann 2FA deaktivieren und neu einrichten.
+
+Richte **mindestens zwei** Administratoren ein. Geht der einzige Faktor verloren, muss eine andere Person mit Administratorrolle die Rolle entziehen und nach der Neueinrichtung wieder geben (bei einem Konto, das nur 2FA hat, ist das Zurücksetzen erst nach dem Entziehen möglich). Für einen einzigen Administrator ohne Zugriff auf seinen Faktor und ohne Wiederherstellungscodes gibt es keinen Weg über die Oberfläche.
+
+Eine vorhandene lokale Datenbank kann noch Administratoren ohne zweiten Faktor aus einem früheren Stand enthalten. Sie bleiben unverändert: Faktor einrichten oder das Volume zurücksetzen.
 
 ## Lokale Daten und Nachrichten
 - Nachrichten werden nicht versendet, sondern von Mailpit abgefangen. Die Adresse der Oberfläche steht im Dashboard bei `mailpit` (Endpoint `ui`).

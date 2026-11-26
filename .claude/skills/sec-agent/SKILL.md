@@ -70,6 +70,9 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **Administration:** Rolle und Sperre je Anfrage aus der Datenbank. Den Kontostatus nach der Kontosperre mit neu gelesenem Konto prüfen.
 - **Starke Anmeldung ist nur so stark wie das Einrichten eines Faktors:** Darf eine Passwort-Sitzung Faktoren ändern, lässt sich "stark" aus dem Passwort allein herstellen.
 - **Nebenläufigkeitstests gegenprüfen:** Das Scenario "Letzter Administrator" blieb ohne Datenbanksperre zunächst grün. Erst gemeinsam abgeschickte Anfragen (Token vorab holen) machten den Fehler sichtbar.
+- **Nebenläufigkeit deterministisch testen:** Gleichzeitiges Abschicken reicht oft nicht. Im Specs-Test die Kontozeile in einer eigenen Verbindung sperren, beide Anfragen starten, dann freigeben; im Application-Test den Fake erst lesen und dann auf den zweiten Leser warten lassen. Jeden solchen Test ohne die Sperre rot sehen.
+- **Privilegierte Rolle:** Nur an Konten mit zweitem Faktor vergeben, bei der Vergabe den Security Stamp ändern und die vorhandenen Faktoren nennen (ohne frei wählbare Namen). Das erkennt untergeschobene Faktoren nicht; sie funktionieren bei einer neuen Anmeldung weiter.
+- **Widerrufenes Cookie und Passkey-Anmeldung (gemessen):** Fällt die Security-Stamp-Prüfung eines alten Sitzungscookies in den laufenden Passkey-Vorgang, meldet Identity auch das `TwoFactorUserIdScheme` ab, das den Passkey-Zustand trägt: erster Versuch 401, zweiter 204. Tests verwerfen die alte Sitzung zuerst (Logout). Im Anwendungscode noch nicht geändert.
 
 ### Tests
 Erfolgs- und Fehlerfälle als Scenarios: abgebrochene Zeremonie, abgelaufener State, fremder Origin, fremder Benutzer, fehlendes Antiforgery-Token. E2E mit virtuellem Authenticator (siehe `qa-agent`).
