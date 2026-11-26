@@ -1,11 +1,14 @@
 using System.Security.Cryptography;
 using System.Text;
 using App.Application.Abstractions;
+using App.Domain.Accounts;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace App.Infrastructure.Identity;
 
-public sealed class SecondFactorService(UserManager<ApplicationUser> users, TimeProvider time) : ISecondFactorService
+public sealed class SecondFactorService(UserManager<ApplicationUser> users, TimeProvider time, AppDbContext database)
+    : ISecondFactorService
 {
     private const int RecoveryCodeCount = 10;
 
@@ -29,21 +32,23 @@ public sealed class SecondFactorService(UserManager<ApplicationUser> users, Time
 
     public async Task<bool> VerifyAuthenticatorCodeAsync(string accountId, string code)
     {
+        if (!AuthenticatorCode.TryNormalize(code, out var normalized)) return false;
         var user = await RequireAsync(accountId);
-        var normalized = code.Replace(" ", "").Replace("-", "");
-        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalized)));
-        var now = time.GetUtcNow();
-
-        // Identity akzeptiert denselben Code mehrfach; ein mitgelesener Code darf nicht noch einmal wirken.
-        if (user.LastAuthenticatorCodeHash == hash && now - user.LastAuthenticatorCodeAt < ReplayWindow)
-            return false;
         if (!await users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, normalized))
             return false;
+        // Identity akzeptiert denselben Code mehrfach; ein mitgelesener Code darf nicht noch einmal wirken.
+        return await ConsumeAsync(accountId, normalized);
+    }
 
-        user.LastAuthenticatorCodeHash = hash;
-        user.LastAuthenticatorCodeAt = now;
-        Ensure(await users.UpdateAsync(user));
-        return true;
+    // Alle benutzten Codes im Zeitfenster zählen, nicht nur der letzte.
+    private async Task<bool> ConsumeAsync(string accountId, string code)
+    {
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(code)));
+        var now = time.GetUtcNow();
+        var expired = now - ReplayWindow;
+        await database.UsedAuthenticatorCodes.Where(c => c.UsedAt < expired).ExecuteDeleteAsync();
+        return await database.Database.ExecuteSqlAsync(
+            $"""INSERT INTO "UsedAuthenticatorCodes" ("AccountId", "Hash", "UsedAt") VALUES ({accountId}, {hash}, {now}) ON CONFLICT DO NOTHING""") == 1;
     }
 
     public async Task<bool> RedeemRecoveryCodeAsync(string accountId, string code) =>

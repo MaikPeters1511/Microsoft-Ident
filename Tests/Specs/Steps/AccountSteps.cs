@@ -86,6 +86,50 @@ public sealed class AccountSteps : IDisposable
     [Given("seit der Anmeldung wurde die Sitzung erneut geprüft")]
     public async Task GivenSessionWasRevalidated() => await Task.Delay(TimeSpan.FromSeconds(3));
 
+    private readonly List<string> _acceptedAgain = [];
+
+    private async Task SignInWithAppCodeAsync(string code)
+    {
+        await SignInAsync(_api);
+        (await SecondFactorAsync(code)).EnsureSuccessStatusCode();
+        (await _api.PostAsync("/api/auth/logout", new { })).EnsureSuccessStatusCode();
+        await SignInAsync(_api); // Passwort richtig, der zweite Faktor steht wieder aus
+    }
+
+    private async Task TryAgainAsync(string label, string code)
+    {
+        if ((await SecondFactorAsync(code)).StatusCode != HttpStatusCode.Unauthorized) _acceptedAgain.Add(label);
+    }
+
+    // Identity liest den Code als Zahl; für die Einmal-Verwendung darf die Schreibweise keine Rolle spielen.
+    [When("ein benutzter App-Code in anderen Schreibweisen erneut eingegeben wird")]
+    public async Task WhenUsedCodeIsAltered()
+    {
+        var code = FreshCode();
+        await SignInWithAppCodeAsync(code);
+        await TryAgainAsync("führende Null", "0" + code);
+        await TryAgainAsync("Pluszeichen", "+" + code);
+        await TryAgainAsync("Nullzeichen", code + "\0");
+    }
+
+    [When("er sich nacheinander mit zwei App-Codes anmeldet und dann den ersten erneut eingibt")]
+    public async Task WhenFirstCodeReturns()
+    {
+        var (first, second) = (FreshCode(), Totp.Code(_key, -1));
+        await SignInWithAppCodeAsync(first);
+        (await SecondFactorAsync(second)).EnsureSuccessStatusCode();
+        (await _api.PostAsync("/api/auth/logout", new { })).EnsureSuccessStatusCode();
+        await SignInAsync(_api);
+        await TryAgainAsync("erster Code", first);
+    }
+
+    [Then("wird jede Schreibweise abgelehnt")]
+    public async Task ThenNoneAccepted()
+    {
+        await Assert.That(string.Join(", ", _acceptedAgain)).IsEqualTo("");
+        await AssertSessionAsync(_api, false);
+    }
+
     [When("er die App einrichtet und einen gültigen Code eingibt")]
     public Task WhenEnables() => EnableAsync();
 

@@ -21,6 +21,16 @@ Feature: Anmeldung mit zweitem Faktor
     When er sich mit einem App-Code anmeldet, abmeldet und denselben Code erneut eingibt
     Then sind keine geschützten Inhalte erreichbar
 
+  Scenario: Ein benutzter App-Code gilt auch abgewandelt nicht
+    Given ein abgemeldetes Konto mit 2FA
+    When ein benutzter App-Code in anderen Schreibweisen erneut eingegeben wird
+    Then wird jede Schreibweise abgelehnt
+
+  Scenario: Ein früher benutzter App-Code gilt auch nach einem späteren nicht
+    Given ein abgemeldetes Konto mit 2FA
+    When er sich nacheinander mit zwei App-Codes anmeldet und dann den ersten erneut eingibt
+    Then wird jede Schreibweise abgelehnt
+
   Scenario: Falsche Codes
     Given ein abgemeldetes Konto mit 2FA
     When nach richtigem Passwort 5 falsche Codes eingegeben werden

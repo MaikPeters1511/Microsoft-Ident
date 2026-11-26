@@ -14,6 +14,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
     public DbSet<AdminAuditEntry> AdminAudit => Set<AdminAuditEntry>();
 
+    public DbSet<UsedAuthenticatorCode> UsedAuthenticatorCodes => Set<UsedAuthenticatorCode>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -23,6 +25,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             Name = AccountRoles.Administrator,
             NormalizedName = AccountRoles.Administrator.ToUpperInvariant(),
             ConcurrencyStamp = AdministratorRoleId, // fest, sonst sieht EF bei jedem Lauf eine Modelländerung
+        });
+        builder.Entity<UsedAuthenticatorCode>(entity =>
+        {
+            entity.ToTable("UsedAuthenticatorCodes");
+            // Der Primärschlüssel erzwingt die einmalige Verwendung.
+            entity.HasKey(c => new { c.AccountId, c.Hash });
+            entity.HasIndex(c => c.UsedAt);
         });
         builder.Entity<AdminAuditEntry>(entity =>
         {

@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125193115_AddAdministration";
+    public override string LastMigrationId => "20261126085801_RememberUsedAuthenticatorCodes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -87,12 +87,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<DateTimeOffset?>("LastAuthenticatorCodeAt")
-                    .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("LastAuthenticatorCodeHash")
-                    .HasColumnType("text");
-
                 b.Property<bool>("LockoutEnabled")
                     .HasColumnType("boolean");
 
@@ -140,6 +134,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("App.Infrastructure.Identity.UsedAuthenticatorCode", b =>
+            {
+                b.Property<string>("AccountId")
+                    .HasColumnType("text");
+
+                b.Property<string>("Hash")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("UsedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("AccountId", "Hash");
+
+                b.HasIndex("UsedAt");
+
+                b.ToTable("UsedAuthenticatorCodes");
             });
 
         modelBuilder.Entity("App.Infrastructure.Identity.UsedChallenge", b =>
