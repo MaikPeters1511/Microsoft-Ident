@@ -81,8 +81,10 @@ public static class DependencyInjection
             options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
             options.SlidingExpiration = false;
         });
-        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval =
-            configuration.GetValue("Auth:SecurityStampInterval", TimeSpan.FromMinutes(1)));
+        var interval = configuration.GetValue("Auth:SecurityStampInterval", TimeSpan.FromMinutes(1));
+        if (interval <= TimeSpan.Zero || interval > TimeSpan.FromMinutes(1))
+            throw new InvalidOperationException("Auth:SecurityStampInterval muss größer als 0 und höchstens 1 Minute sein.");
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = interval);
         return services;
     }
 

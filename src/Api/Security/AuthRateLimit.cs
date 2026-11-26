@@ -15,6 +15,14 @@ public static class AuthRateLimit
     public const string TokenPolicy = "antiforgery";
 
     private const int TokenFactor = 5;
+    private const int DefaultLimit = 20;
+
+    /// <summary>Ein höheres Limit ist nur für Tests und Entwicklung gedacht.</summary>
+    public static void EnsureNotRaised(IConfiguration configuration)
+    {
+        if (configuration.GetValue("RateLimit:PermitLimit", DefaultLimit) > DefaultLimit)
+            throw new InvalidOperationException("RateLimit:PermitLimit darf außerhalb von Development höchstens 20 sein.");
+    }
 
     public static IServiceCollection AddAuthRateLimit(this IServiceCollection services) =>
         services.AddRateLimiter(options =>
@@ -27,7 +35,7 @@ public static class AuthRateLimit
     private static RateLimitPartition<string> PerSource(HttpContext context, int factor)
     {
         var limit = context.RequestServices.GetRequiredService<IConfiguration>()
-            .GetValue("RateLimit:PermitLimit", 20) * factor;
+            .GetValue("RateLimit:PermitLimit", DefaultLimit) * factor;
         return RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) });

@@ -112,6 +112,17 @@ public class SessionSettingsTests
         await Assert.That(options.SlidingExpiration).IsFalse();
     }
 
+    // Die Spec verlangt, dass Sitzungen binnen 1 Minute enden; keine Einstellung darf das lockern.
+    [Test]
+    public async Task ALongerRevalidationInterval_IsRefused()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection([new("Auth:SecurityStampInterval", "00:01:01")]).Build();
+
+        await Assert.That(() => new ServiceCollection().AddAccountSessions(configuration))
+            .Throws<InvalidOperationException>();
+    }
+
     // Ohne diesen Store legt Identity 2FA-Schlüssel und Codes im Klartext ab.
     [Test]
     public async Task UserTokens_AreStoredThroughTheProtectingStore()

@@ -43,6 +43,12 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddAdminAccess();
 
 var app = builder.Build();
+app.UseSecurityHeaders();
+if (!app.Environment.IsDevelopment())
+{
+    AuthRateLimit.EnsureNotRaised(app.Configuration);
+    app.UseHsts();
+}
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
