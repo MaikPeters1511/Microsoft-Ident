@@ -85,7 +85,7 @@ Das System SHALL die Anmeldung erst für bestätigte Konten zulassen. Die Bestä
 - **AND** nur für ein unbestätigtes Konto wird eine Nachricht gesendet
 
 #### Requirement: Anmeldung mit Passwort
-Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die Grenze MUST auch bei gleichzeitigen Anfragen gelten. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, unbestätigtem Konto, automatischer und administrativer Sperre unterscheiden. Die Meldung MUST allgemein auf eine mögliche ausstehende Bestätigung hinweisen und das erneute Senden der Bestätigungsnachricht anbieten.
+Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die Grenze MUST auch bei gleichzeitigen Anfragen gelten. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, unbestätigtem Konto, automatischer und administrativer Sperre unterscheiden. Die Meldung MUST allgemein auf eine mögliche ausstehende Bestätigung hinweisen und das erneute Senden der Bestätigungsnachricht anbieten. Fehlgeschlagene Anmeldungen für unbekannte Adressen MUST nach derselben Zähl- und Sperrregel verarbeitet werden wie für vorhandene Konten. Von unbekannten Adressen MUST NOT der Klartext gespeichert werden.
 
 ##### Scenario: Erfolgreiche Anmeldung
 - **GIVEN** ein bestätigtes Konto
@@ -114,6 +114,11 @@ Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermö
 - **WHEN** innerhalb von 15 Minuten das richtige Passwort eingegeben wird
 - **THEN** beginnt keine Sitzung
 - **AND** der Inhaber wird per Nachricht über die Sperre informiert
+
+##### Scenario: Wiederholte Versuche für eine unbekannte Adresse
+- **WHEN** viele falsche Passwörter gleichzeitig für eine unbekannte Adresse eingehen
+- **THEN** werden sie wie bei einem vorhandenen Konto verarbeitet: höchstens 5 nacheinander, danach gilt die Sperre
+- **AND** die Adresse wird nicht im Klartext gespeichert
 
 ##### Scenario: Gleichzeitige Fehlversuche
 - **WHEN** viele falsche Passwörter gleichzeitig für ein Konto eingehen

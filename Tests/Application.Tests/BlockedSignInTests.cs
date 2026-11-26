@@ -26,7 +26,7 @@ public class BlockedSignInTests
         accounts.SetTwoFactor(Email, twoFactor);
 
         var outcome = await SignInWithPasswordHandler.Handle(
-            new(Email, Password), accounts, accounts, new RecordingOutbox());
+            new(Email, Password), accounts, accounts, new RecordingOutbox(), new FakeUnknownSignIns(accounts));
 
         await Assert.That(outcome is SignInDenied).IsTrue();
     }
@@ -58,7 +58,8 @@ public class BlockedSignInTests
         var signedIn = secondFactor
             ? await SignInWithSecondFactorHandler.Handle(new(Email, "", FakeSecondFactor.Code, false), accounts, accounts,
                 new FakeSecondFactor(accounts), new RecordingOutbox())
-            : (await SignInWithPasswordHandler.Handle(new(Email, Password), accounts, accounts, new RecordingOutbox()))
+            : (await SignInWithPasswordHandler.Handle(
+                new(Email, Password), accounts, accounts, new RecordingOutbox(), new FakeUnknownSignIns(accounts)))
                 is SignInAllowed;
 
         await Assert.That(signedIn).IsFalse();

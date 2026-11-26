@@ -16,6 +16,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
     public DbSet<UsedAuthenticatorCode> UsedAuthenticatorCodes => Set<UsedAuthenticatorCode>();
 
+    public DbSet<UnknownSignIn> UnknownSignIns => Set<UnknownSignIn>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -25,6 +27,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             Name = AccountRoles.Administrator,
             NormalizedName = AccountRoles.Administrator.ToUpperInvariant(),
             ConcurrencyStamp = AdministratorRoleId, // fest, sonst sieht EF bei jedem Lauf eine Modelländerung
+        });
+        builder.Entity<UnknownSignIn>(entity =>
+        {
+            entity.ToTable("UnknownSignIns");
+            entity.HasKey(u => u.Key);
+            entity.Property(u => u.Key).HasMaxLength(64);
+            entity.HasIndex(u => u.LastAttemptAt);
         });
         builder.Entity<UsedAuthenticatorCode>(entity =>
         {

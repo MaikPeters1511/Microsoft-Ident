@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126085801_RememberUsedAuthenticatorCodes";
+    public override string LastMigrationId => "20261126114918_AddUnknownSignIns";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -134,6 +134,28 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("App.Infrastructure.Identity.UnknownSignIn", b =>
+            {
+                b.Property<string>("Key")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<int>("Failures")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("LastAttemptAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("LockedUntil")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Key");
+
+                b.HasIndex("LastAttemptAt");
+
+                b.ToTable("UnknownSignIns");
             });
 
         modelBuilder.Entity("App.Infrastructure.Identity.UsedAuthenticatorCode", b =>

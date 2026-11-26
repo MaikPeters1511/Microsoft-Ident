@@ -32,7 +32,7 @@ public class SecondFactorTests
     }
 
     private Task<SignInOutcome> Password(string password = Right) =>
-        SignInWithPasswordHandler.Handle(new(Id, password), _accounts, _accounts, _outbox);
+        SignInWithPasswordHandler.Handle(new(Id, password), _accounts, _accounts, _outbox, new FakeUnknownSignIns(_accounts));
 
     private Task<bool> Code(string? code, bool recovery = false, string? id = Id) =>
         SignInWithSecondFactorHandler.Handle(new(id, "", code, recovery), _accounts, _accounts, _factor, _outbox);

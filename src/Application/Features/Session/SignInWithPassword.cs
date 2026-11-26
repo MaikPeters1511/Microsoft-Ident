@@ -20,16 +20,23 @@ public union SignInOutcome(SignInAllowed, SignInDenied, SecondFactorRequired);
 public static class SignInWithPasswordHandler
 {
     public static async Task<SignInOutcome> Handle(SignInWithPassword command,
-        IAccountDirectory accounts, ICredentialService credentials, IMailOutbox outbox)
+        IAccountDirectory accounts, ICredentialService credentials, IMailOutbox outbox, IUnknownSignInStore unknown)
     {
         var password = command.Password ?? "";
-        var account = EmailAddress.TryCreate(command.Email, out var email)
-            ? await accounts.FindByEmailAsync(email) : null;
+        var valid = EmailAddress.TryCreate(command.Email, out var email);
+        var account = valid ? await accounts.FindByEmailAsync(email) : null;
 
         // Überlange Eingaben begrenzen die Hash-Last.
-        if (account is null || password.Length > 128)
+        if (password.Length > 128)
         {
-            accounts.SpendPasswordHashTime(password.Length > 128 ? "" : password);
+            accounts.SpendPasswordHashTime("");
+            return new SignInDenied();
+        }
+
+        if (account is null)
+        {
+            if (valid) await UnknownAccountGate.SpendAsync(email, password, accounts, unknown);
+            else accounts.SpendPasswordHashTime(password);
             return new SignInDenied();
         }
 

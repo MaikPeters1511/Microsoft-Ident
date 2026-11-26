@@ -124,6 +124,9 @@ public static class DependencyInjection
             dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keys));
         builder.Services.AddScoped<IAccountDirectory, AccountDirectory>();
         builder.Services.AddScoped<ICredentialService, CredentialService>();
+        builder.Services.AddScoped<IUnknownSignInStore, UnknownSignInStore>();
+        if (!string.IsNullOrEmpty(builder.Configuration.GetConnectionString("appdb")))
+            builder.Services.AddHostedService<UnknownSignInCleanup>();
         builder.Services.AddScoped<ISessionService, SessionService>();
         builder.Services.AddScoped<ISecondFactorService, SecondFactorService>();
         builder.Services.AddScoped<IProfileStore, ProfileStore>();

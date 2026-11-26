@@ -8,9 +8,12 @@ public class SignInTests
     private const string Right = "ein-langes-passwort";
     private readonly FakeAccounts _accounts = new();
     private readonly RecordingOutbox _outbox = new();
+    private readonly FakeUnknownSignIns _unknown;
+
+    public SignInTests() => _unknown = new(_accounts);
 
     private Task<SignInOutcome> SignIn(string email, string password) =>
-        SignInWithPasswordHandler.Handle(new(email, password), _accounts, _accounts, _outbox);
+        SignInWithPasswordHandler.Handle(new(email, password), _accounts, _accounts, _outbox, _unknown);
 
     private static string Name(SignInOutcome outcome) => outcome switch
     {
@@ -105,5 +108,46 @@ public class SignInTests
 
         await Assert.That(passed).IsEqualTo(expected);
         if (pending == "veraltet") await Assert.That(factor.CodeChecks).IsEqualTo(0);
+    }
+
+    // Wie bei einem vorhandenen Konto: fünf Prüfungen nacheinander, danach gesperrt und außerhalb der Sperre.
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task UnknownAddress_IsCountedAndLockedLikeAnAccount(bool atOnce)
+    {
+        var count = atOnce ? 15 : 7;
+        Task<SignInOutcome> Attempt(int _) => SignIn("niemand@example.test", "falsches-passwort");
+
+        var outcomes = new List<SignInOutcome>();
+        if (atOnce) outcomes.AddRange(await Task.WhenAll(Enumerable.Range(0, count).Select(Attempt)));
+        else
+            for (var i = 0; i < count; i++) outcomes.Add(await Attempt(i));
+
+        await Assert.That(outcomes.All(o => o is SignInDenied)).IsTrue();
+        await Assert.That(_unknown.HashesUnderLock).IsEqualTo(5);
+        await Assert.That(_accounts.HashSpent).IsEqualTo(count);
+        await Assert.That(_outbox.Sent).IsEmpty();
+    }
+
+    [Test]
+    [Arguments("keine-adresse", false)]
+    [Arguments("niemand@example.test", true)]
+    public async Task InvalidInput_TouchesNoStore(string email, bool tooLong)
+    {
+        await SignIn(email, tooLong ? new string('x', 129) : "falsches-passwort");
+
+        await Assert.That(_unknown.Accesses).IsEqualTo(0);
+        await Assert.That(_accounts.HashSpent).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ExistingAccount_DoesNotUseTheStore()
+    {
+        _accounts.Add("a@example.test", Right, confirmed: true);
+
+        await SignIn("a@example.test", "falsches-passwort");
+
+        await Assert.That(_unknown.Accesses).IsEqualTo(0);
     }
 }
