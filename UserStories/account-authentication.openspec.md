@@ -465,7 +465,7 @@ Entfällt.
 ## Änderungsprotokoll
 - **2026-11-25 (Security-Review):** *MODIFIED* „Registrierung“ (jede gültige Adresse), „E-Mail-Bestätigung“ (Link und Passwort; verhindert Übernahme durch Vorab-Registrierung), „Anmeldung mit Passwort“ (Grenze gilt auch parallel), „Passwort-Wiederherstellung“ (auch unbestätigte Konten).
 - **2026-11-25 (Plan 6, vom Product Owner freigegeben):** *ADDED* „Schutz der Anmeldeverfahren von Administratoren“. Ohne diese Regel wäre ein Administrator mit Passkey, aber ohne 2FA, nur so gut geschützt wie sein Passwort.
-- **2026-11-26 (Security-Review):** Behoben ohne Änderung der Requirements: Widerrufene Sitzungen können auch innerhalb der Prüfminute nichts mehr ändern. Offene Befunde M1 und M3 würden Requirements ändern, siehe `docs/security/review-2026-11.md`.
+- **2026-11-26 (Security-Review):** Behoben ohne Änderung der Requirements: Widerrufene Sitzungen können auch innerhalb der Prüfminute nichts mehr ändern. App-Codes gelten jetzt in jeder Schreibweise nur einmal (M2). Offene Befunde M1 und M3 würden Requirements ändern, siehe `docs/security/review-2026-11.md`.
 
 ## 4. UI/UX Requirements
 - **Seiten:** Registrieren, Bestätigung, Anmelden, zweiter Faktor, Passwort vergessen, Passwort zurücksetzen, Profil (Bereiche *Allgemein*, *Darstellung & Sprache*, *Sicherheit* mit Passwort, 2FA und Passkeys), Administration (Kontoliste, Kontodetail)
