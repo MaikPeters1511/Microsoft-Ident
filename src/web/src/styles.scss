@@ -8,3 +8,8 @@
   --danger-base: var(--red-600);
   --danger-bg: var(--red-600);
 }
+
+// WCAG 1.4.10: Lange Wörter wie E-Mail-Adressen müssen bei 320 Pixeln Breite umbrechen.
+main {
+  overflow-wrap: break-word;
+}
