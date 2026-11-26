@@ -115,7 +115,8 @@ public sealed partial class RegistrationSteps : IDisposable
     public async Task ThenStrangerCannotSignIn()
     {
         var response = await _api.PostAsync("/api/auth/login", new { email = _address, password = Password });
-        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Forbidden); // weiterhin unbestätigt
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That((await _api.GetAsync("/api/auth/me")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
     }
 
     [Then("ist das Konto bestätigt")]

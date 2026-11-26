@@ -85,7 +85,7 @@ Das System SHALL die Anmeldung erst für bestätigte Konten zulassen. Die Bestä
 - **AND** nur für ein unbestätigtes Konto wird eine Nachricht gesendet
 
 #### Requirement: Anmeldung mit Passwort
-Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die Grenze MUST auch bei gleichzeitigen Anfragen gelten. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, automatischer und administrativer Sperre unterscheiden.
+Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die Grenze MUST auch bei gleichzeitigen Anfragen gelten. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, unbestätigtem Konto, automatischer und administrativer Sperre unterscheiden. Die Meldung MUST allgemein auf eine mögliche ausstehende Bestätigung hinweisen und das erneute Senden der Bestätigungsnachricht anbieten.
 
 ##### Scenario: Erfolgreiche Anmeldung
 - **GIVEN** ein bestätigtes Konto
@@ -102,7 +102,12 @@ Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermö
 - **GIVEN** ein unbestätigtes Konto
 - **WHEN** der Inhaber sich mit richtigem Passwort anmeldet
 - **THEN** beginnt keine Sitzung
-- **AND** er wird auf die ausstehende Bestätigung hingewiesen
+- **AND** die Rückmeldung ist dieselbe wie bei falschen Zugangsdaten
+
+##### Scenario: Registrieren und Anmelden verrät nichts über vorhandene Konten
+- **GIVEN** eine freie und eine bereits registrierte Adresse
+- **WHEN** jemand beide mit einem selbst gewählten Passwort registriert und sich damit anmeldet
+- **THEN** sind alle Rückmeldungen für beide Adressen gleich
 
 ##### Scenario: Sperre nach Fehlversuchen
 - **GIVEN** 5 Fehlversuche in Folge für ein Konto
@@ -466,6 +471,7 @@ Entfällt.
 - **2026-11-25 (Security-Review):** *MODIFIED* „Registrierung“ (jede gültige Adresse), „E-Mail-Bestätigung“ (Link und Passwort; verhindert Übernahme durch Vorab-Registrierung), „Anmeldung mit Passwort“ (Grenze gilt auch parallel), „Passwort-Wiederherstellung“ (auch unbestätigte Konten).
 - **2026-11-25 (Plan 6, vom Product Owner freigegeben):** *ADDED* „Schutz der Anmeldeverfahren von Administratoren“. Ohne diese Regel wäre ein Administrator mit Passkey, aber ohne 2FA, nur so gut geschützt wie sein Passwort.
 - **2026-11-26 (Security-Review):** Behoben ohne Änderung der Requirements: Widerrufene Sitzungen können auch innerhalb der Prüfminute nichts mehr ändern. App-Codes gelten jetzt in jeder Schreibweise nur einmal (M2). Offene Befunde M1 und M3 würden Requirements ändern, siehe `docs/security/review-2026-11.md`.
+- **2026-11-26 (Security-Review M1, vom Product Owner freigegeben):** *MODIFIED* „Anmeldung mit Passwort“: Ein unbestätigtes Konto erhält dieselbe Rückmeldung wie falsche Zugangsdaten. Der bisherige eigene Hinweis verriet über Registrieren und Anmelden, ob eine Adresse vergeben war.
 
 ## 4. UI/UX Requirements
 - **Seiten:** Registrieren, Bestätigung, Anmelden, zweiter Faktor, Passwort vergessen, Passwort zurücksetzen, Profil (Bereiche *Allgemein*, *Darstellung & Sprache*, *Sicherheit* mit Passwort, 2FA und Passkeys), Administration (Kontoliste, Kontodetail)

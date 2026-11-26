@@ -67,7 +67,7 @@
     "title": "Sign in",
     "submit": "Sign in",
     "forgot": "Forgot your password?",
-    "unconfirmed": "Your account is not confirmed yet. Open the link in our message."
+    "unconfirmedHint": "Your account may not be confirmed yet. If so, open the link in our message or request it again."
   },
   "profile": {
     "title": "Profile",

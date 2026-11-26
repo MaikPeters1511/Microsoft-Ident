@@ -18,7 +18,7 @@ public static class SessionEndpoints
     {
         var anonymous = app.MapGroup("/api/auth").AllowAnonymous().RequireRateLimiting(AuthRateLimit.Policy);
         anonymous.MapPost("/login", SignInAsync)
-            .WithSummary("Mit Passwort anmelden").Produces(204).Produces<TwoFactorRequiredResponse>(200).ProducesProblem(401).ProducesProblem(403);
+            .WithSummary("Mit Passwort anmelden").Produces(204).Produces<TwoFactorRequiredResponse>(200).ProducesProblem(401);
         anonymous.MapPost("/login/two-factor",
             (CodeRequest request, IMessageBus bus, ISessionService session, CancellationToken ct) =>
                 SecondFactorAsync(request.Code, isRecoveryCode: false, bus, session, ct))
@@ -52,7 +52,6 @@ public static class SessionEndpoints
             // Die Sitzung gehört in die Web-Schicht, nicht in den Handler.
             SignInAllowed allowed => await StartAsync(session, allowed.AccountId, SignInMethod.Password),
             SecondFactorRequired required => await AwaitSecondFactorAsync(session, required.AccountId),
-            SignInUnconfirmed => Failure(StatusCodes.Status403Forbidden, "account.unconfirmed"),
             SignInDenied => Failure(StatusCodes.Status401Unauthorized, "credentials.invalid"),
         };
     }

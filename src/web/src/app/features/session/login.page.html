@@ -5,17 +5,17 @@
     <app-second-factor (completed)="continue()" (restart)="restart()" />
   } @else {
 
-  @if (errors().length || unconfirmedEmail()) {
+  @if (errors().length) {
     <div class="alert theme-danger" role="alert">
-      @if (unconfirmedEmail()) {
-        <p class="mb-0">{{ t('login.unconfirmed') }}</p>
-      }
       @for (key of errors(); track key) {
         <p class="mb-0">{{ t(key) }}</p>
       }
+      @if (errors().includes('errors.credentials')) {
+        <p class="mb-0">{{ t('login.unconfirmedHint') }}</p>
+      }
     </div>
   }
-  @if (unconfirmedEmail(); as email) {
+  @if (rejectedEmail(); as email) {
     <button type="button" class="btn-outline theme-primary mb-3" data-test="resend" [disabled]="busy()"
       (click)="resend(email)">
       {{ t('register.resend') }}

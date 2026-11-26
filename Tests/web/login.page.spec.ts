@@ -63,12 +63,16 @@ describe('LoginPage', () => {
     expect(element.querySelector<HTMLInputElement>('#password')!.value).toBe('');
   });
 
-  it('weist auf die ausstehende Bestätigung hin und kann sie erneut senden', async () => {
+  it('weist bei jeder Ablehnung allgemein auf die Bestätigung hin und kann sie erneut senden', async () => {
     const { fixture, element, http } = await filled();
+    expect(element.querySelector('[data-test="resend"]')).toBeNull();
     await submit(fixture);
-    expectPost(http, '/api/auth/login').flush({ code: 'account.unconfirmed' }, { status: 403, statusText: 'Forbidden' });
+    expectPost(http, '/api/auth/login').flush({ code: 'credentials.invalid' }, { status: 401, statusText: 'x' });
     await fixture.whenStable();
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('noch nicht bestätigt');
+
+    const alert = element.querySelector('[role="alert"]')!.textContent;
+    expect(alert).toContain('E-Mail oder Passwort ist falsch');
+    expect(alert).toContain('noch nicht bestätigt');
 
     element.querySelector<HTMLButtonElement>('[data-test="resend"]')!.click();
     const resend = expectPost(http, '/api/auth/resend-confirmation');
@@ -77,5 +81,15 @@ describe('LoginPage', () => {
     await fixture.whenStable();
 
     expect(element.textContent).toContain('erneut gesendet');
+  });
+
+  // Bei anderen Fehlern wäre der Hinweis irreführend.
+  it('bietet bei zu vielen Anfragen kein erneutes Senden an', async () => {
+    const { fixture, element, http } = await filled();
+    await submit(fixture);
+    expectPost(http, '/api/auth/login').flush(null, { status: 429, statusText: 'x' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('[data-test="resend"]')).toBeNull();
   });
 });

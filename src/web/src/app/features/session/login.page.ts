@@ -32,7 +32,8 @@ export class LoginPage {
   protected readonly submitted = signal(false);
   protected readonly busy = signal(false);
   protected readonly errors = signal<string[]>([]);
-  protected readonly unconfirmedEmail = signal<string | null>(null);
+  /** Nach abgelehnter Anmeldung: für "Bestätigung erneut senden". Ob das Konto unbestätigt ist, bleibt offen. */
+  protected readonly rejectedEmail = signal<string | null>(null);
   protected readonly resent = signal(false);
   protected readonly secondFactor = signal(false);
 
@@ -45,7 +46,8 @@ export class LoginPage {
     if (this.form.invalid) return;
     const { email, password } = this.form.getRawValue();
     this.start();
-    this.unconfirmedEmail.set(null);
+    this.rejectedEmail.set(null);
+    this.resent.set(false);
     // Erst die Passkey-Anfrage beenden; ohne laufende Anfrage geht es sofort weiter.
     const waiting = this.passkeySignIn()?.stop();
     if (waiting) void waiting.then(() => this.signIn(email, password));
@@ -66,8 +68,8 @@ export class LoginPage {
         this.busy.set(false);
         this.submitted.set(false);
         this.form.controls.password.reset();
-        if (error.status === 403 && error.error?.code === 'account.unconfirmed') this.unconfirmedEmail.set(email);
-        else this.errors.set(error.status === 401 ? ['errors.credentials'] : errorKeys(error));
+        if (error.status === 401) this.rejectedEmail.set(email);
+        this.errors.set(error.status === 401 ? ['errors.credentials'] : errorKeys(error));
       },
     });
   }

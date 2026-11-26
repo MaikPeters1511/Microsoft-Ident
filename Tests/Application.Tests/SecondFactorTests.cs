@@ -30,7 +30,6 @@ public class SecondFactorTests
     private static string Name(SignInOutcome outcome) => outcome switch
     {
         SignInAllowed => "allowed",
-        SignInUnconfirmed => "unconfirmed",
         SignInDenied => "denied",
         SecondFactorRequired => "second-factor",
     };

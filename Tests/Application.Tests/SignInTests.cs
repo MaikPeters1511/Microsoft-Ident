@@ -15,7 +15,6 @@ public class SignInTests
     private static string Name(SignInOutcome outcome) => outcome switch
     {
         SignInAllowed => "allowed",
-        SignInUnconfirmed => "unconfirmed",
         SignInDenied => "denied",
         SecondFactorRequired => "second-factor",
     };
@@ -39,12 +38,12 @@ public class SignInTests
     }
 
     [Test]
-    public async Task Unconfirmed_IsOnlyRevealedWithRightPassword()
+    public async Task Unconfirmed_LooksLikeWrongCredentials_AndCountsFailures()
     {
         _accounts.Add("u@example.test", Right, confirmed: false);
         await Assert.That(Name(await SignIn("u@example.test", "falsches-passwort"))).IsEqualTo("denied");
         await Assert.That(_accounts.Failures("u@example.test")).IsEqualTo(1);
-        await Assert.That(Name(await SignIn("u@example.test", Right))).IsEqualTo("unconfirmed");
+        await Assert.That(Name(await SignIn("u@example.test", Right))).IsEqualTo("denied");
     }
 
     [Test]

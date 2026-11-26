@@ -10,14 +10,12 @@ public record SignInWithPassword(string? Email, string? Password)
 
 public record SignInAllowed(string AccountId);
 
-public record SignInUnconfirmed;
-
 public record SignInDenied;
 
 /// <summary>Passwort richtig, der zweite Faktor steht noch aus. Es gibt noch keine Sitzung.</summary>
 public record SecondFactorRequired(string AccountId);
 
-public union SignInOutcome(SignInAllowed, SignInUnconfirmed, SignInDenied, SecondFactorRequired);
+public union SignInOutcome(SignInAllowed, SignInDenied, SecondFactorRequired);
 
 public static class SignInWithPasswordHandler
 {
@@ -41,11 +39,12 @@ public static class SignInWithPasswordHandler
 
         // Die Kontosperre hat das Konto neu geladen; dieser Stand kennt eine Sperrung, die davor wirksam wurde.
         // Spätere Änderungen sieht er nicht. Eine solche Sitzung endet bei der nächsten Prüfung oder Änderung.
-        // Nach dem Passwort und ohne eigene Meldung: Die Sperre ist von außen nicht erkennbar.
-        if (await accounts.FindByIdAsync(account.Id) is not { Blocked: false } current) return new SignInDenied();
+        // Unbestätigt oder gesperrt hat keine eigene Meldung: Über Registrieren und Anmelden ließe sich sonst
+        // erkennen, ob eine Adresse schon vergeben war.
+        if (await accounts.FindByIdAsync(account.Id) is not { Blocked: false, Confirmed: true } current)
+            return new SignInDenied();
         account = current;
 
-        if (!account.Confirmed) return new SignInUnconfirmed();
         return account.TwoFactorEnabled ? new SecondFactorRequired(account.Id) : new SignInAllowed(account.Id);
     }
 }

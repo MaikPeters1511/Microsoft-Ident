@@ -67,7 +67,7 @@
     "title": "Anmelden",
     "submit": "Anmelden",
     "forgot": "Passwort vergessen?",
-    "unconfirmed": "Dein Konto ist noch nicht bestätigt. Öffne den Link in unserer Nachricht."
+    "unconfirmedHint": "Dein Konto ist vielleicht noch nicht bestätigt. Öffne dann den Link in unserer Nachricht oder fordere sie neu an."
   },
   "profile": {
     "title": "Profil",

@@ -94,13 +94,39 @@ public sealed class SessionSteps : IDisposable
         await Assert.That(_first.Item1).IsEqualTo(HttpStatusCode.Unauthorized);
     }
 
-    [Then("er wird auf die ausstehende Bestätigung hingewiesen")]
-    public async Task ThenUnconfirmedHint()
+    [Then("die Rückmeldung ist dieselbe wie bei falschen Zugangsdaten")]
+    public async Task ThenSameAsWrongCredentials()
     {
-        await Assert.That(_response!.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
-        var body = await _response.Content.ReadFromJsonAsync<JsonElement>();
-        await Assert.That(body.GetProperty("code").GetString()).IsEqualTo("account.unconfirmed");
+        var unconfirmed = await FeedbackAsync(_response!);
+        await Assert.That(unconfirmed).IsEqualTo(await FeedbackAsync(await SignInAsync("falsches-passwort")));
+        await Assert.That(unconfirmed.Item1).IsEqualTo(HttpStatusCode.Unauthorized);
     }
+
+    private readonly string _freeAddress = AccountFixture.NewAddress();
+    private readonly List<string> _freeFeedback = [];
+    private readonly List<string> _takenFeedback = [];
+
+    [Given("eine freie und eine bereits registrierte Adresse")]
+    public Task GivenFreeAndTaken() => GivenConfirmed();
+
+    // Der Angriff aus dem Security-Review: Er braucht keine Zeitmessung, nur die beiden Antworten.
+    [When("jemand beide mit einem selbst gewählten Passwort registriert und sich damit anmeldet")]
+    public async Task WhenAttackerRegistersAndSignsIn()
+    {
+        const string chosen = "selbst-gewaehltes-passwort";
+        foreach (var (address, feedback) in new[] { (_freeAddress, _freeFeedback), (_address, _takenFeedback) })
+        {
+            using var attacker = new ApiClient();
+            var registration = await attacker.PostAsync("/api/auth/register",
+                new { email = address, password = chosen, language = "de", theme = "system" });
+            feedback.Add($"{(int)registration.StatusCode}|{await registration.Content.ReadAsStringAsync()}");
+            feedback.Add((await FeedbackAsync(await SignInAsync(chosen, address, attacker))).ToString());
+        }
+    }
+
+    [Then("sind alle Rückmeldungen für beide Adressen gleich")]
+    public async Task ThenIndistinguishable() =>
+        await Assert.That(string.Join(" / ", _freeFeedback)).IsEqualTo(string.Join(" / ", _takenFeedback));
 
     [Then("der Inhaber wird per Nachricht über die Sperre informiert")]
     public async Task ThenLockoutMail()

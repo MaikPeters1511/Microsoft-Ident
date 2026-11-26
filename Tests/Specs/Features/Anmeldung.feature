@@ -15,7 +15,12 @@ Feature: Anmeldung mit Passwort
     Given ein unbestätigtes Konto
     When der Inhaber sich mit richtigem Passwort anmeldet
     Then beginnt keine Sitzung
-    And er wird auf die ausstehende Bestätigung hingewiesen
+    And die Rückmeldung ist dieselbe wie bei falschen Zugangsdaten
+
+  Scenario: Registrieren und Anmelden verrät nichts über vorhandene Konten
+    Given eine freie und eine bereits registrierte Adresse
+    When jemand beide mit einem selbst gewählten Passwort registriert und sich damit anmeldet
+    Then sind alle Rückmeldungen für beide Adressen gleich
 
   Scenario: Sperre nach Fehlversuchen
     Given 5 Fehlversuche in Folge für ein Konto

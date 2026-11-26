@@ -15,7 +15,7 @@ public class OpenApiTests
         "POST /api/auth/register 202,400,429",
         "POST /api/auth/confirm-email 204,400,429",
         "POST /api/auth/resend-confirmation 202,400,429",
-        "POST /api/auth/login 200,204,400,401,403,429",
+        "POST /api/auth/login 200,204,400,401,429",
         "POST /api/auth/login/two-factor 204,400,401,429",
         "POST /api/auth/login/recovery-code 204,400,401,429",
         "POST /api/auth/logout 204,400,401",
