@@ -29,3 +29,8 @@ Du bist der UX-Designer und Barrierefreiheits-Experte des Teams.
 
 ## OpenSpec
 Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → apply → archive, siehe `po-agent`). Prüfe Change-Specs auf UI/UX-, i18n- und a11y-Anforderungen; ergänze fehlende als Requirements/Scenarios über den `po-agent` (z.B. Keyboard-Navigation, ARIA).
+
+## Erfahrungen aus diesem Projekt (Barrierefreiheit)
+- Bootstrap 6.0.0-alpha.2: Weiß auf der Stufe 500 von `primary` erreicht 3,56:1. `--primary-base`, `--primary-bg`, `--danger-base` und `--danger-bg` stehen in `styles.scss` auf Stufe 600.
+- Lange E-Mail-Adressen erzwingen bei 320 px seitliches Scrollen; `overflow-wrap: break-word` auf `main`.
+- Fehlerfokus über die Direktive `form[appFocusInvalid]`. Verschwindet der benutzte Knopf, den Fokus gezielt setzen. Seitlich scrollbare Bereiche brauchen `tabindex="0"`, `role="region"` und einen Namen.

@@ -42,7 +42,7 @@
 
 **Interfaces:** Produces: Direktive `form[appFocusInvalid]`.
 
-- [ ] **Step 1: Failing Test** – `form-focus.spec.ts`
+- [x] **Step 1: Failing Test** – `form-focus.spec.ts`
 ```ts
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -141,8 +141,8 @@ describe('Fehler werden dem Feld zugeordnet und angekündigt', () => {
   });
 });
 ```
-- [ ] **Step 2:** `npm run test:web` → die Fälle ohne Fokuslogik FAIL (Registrierung und Anmeldung sind bereits grün).
-- [ ] **Step 3: Direktive**
+- [x] **Step 2:** `npm run test:web` → die Fälle ohne Fokuslogik FAIL (Registrierung und Anmeldung sind bereits grün).
+- [x] **Step 3: Direktive**
 ```ts
 import { Directive, ElementRef, Injector, afterNextRender, inject } from '@angular/core';
 
@@ -172,8 +172,8 @@ In `two-factor.section.ts`: `protected readonly codeSubmitted = signal(false);`;
           <p id="setupCode-error" class="fg-danger">{{ t('secondFactor.required') }}</p>
         }
 ```
-- [ ] **Step 4:** `npm run test:web && npm run build:web` → grün.
-- [ ] **Step 5:** `git add src/web Tests/web && git commit -m "fix(web): move focus to the invalid field in every form"`
+- [x] **Step 4:** `npm run test:web && npm run build:web` → grün.
+- [x] **Step 5:** `git add src/web Tests/web && git commit -m "fix(web): move focus to the invalid field in every form"`
 
 ---
 
@@ -181,7 +181,7 @@ In `two-factor.section.ts`: `protected readonly codeSubmitted = signal(false);`;
 
 **Files:** Create: `src/web/src/app/core/translated-title.strategy.ts`, `Tests/web/page-title.spec.ts`. Modify: `app.routes.ts`, `app.config.ts`, `app.ts`, `Tests/web/app.spec.ts`
 
-- [ ] **Step 1: Failing Tests** – `page-title.spec.ts`
+- [x] **Step 1: Failing Tests** – `page-title.spec.ts`
 ```ts
 import { TestBed } from '@angular/core/testing';
 import { Router, TitleStrategy, provideRouter } from '@angular/router';
@@ -234,8 +234,8 @@ In `app.spec.ts`:
   });
 ```
 (`Router` aus `@angular/router` importieren; dafür in `provideRouter([])` die Route `{ path: '', children: [] }` ergänzen.)
-- [ ] **Step 2:** `npm run test:web` → FAIL.
-- [ ] **Step 3: Implementierung** – `translated-title.strategy.ts`
+- [x] **Step 2:** `npm run test:web` → FAIL.
+- [x] **Step 3: Implementierung** – `translated-title.strategy.ts`
 ```ts
 import { Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -280,8 +280,8 @@ export class TranslatedTitleStrategy extends TitleStrategy {
       }, { injector }));
 ```
 `router` muss dafür vor dem Konstruktor als Feld initialisiert sein (ist der Fall).
-- [ ] **Step 4:** `npm run test:web && npm run build:web` → grün.
-- [ ] **Step 5:** `git add src/web Tests/web && git commit -m "feat(web): add translated page titles and keep focus on navigation"`
+- [x] **Step 4:** `npm run test:web && npm run build:web` → grün.
+- [x] **Step 5:** `git add src/web Tests/web && git commit -m "feat(web): add translated page titles and keep focus on navigation"`
 
 ---
 
@@ -289,7 +289,7 @@ export class TranslatedTitleStrategy extends TitleStrategy {
 
 **Files:** Create: `Tests/Domain.Tests/Repository/{RepositoryFiles,TranslationTests}.cs`
 
-- [ ] **Step 1: Tests**
+- [x] **Step 1: Tests**
 
 `RepositoryFiles.cs`
 ```csharp
@@ -415,9 +415,9 @@ public partial class TranslationTests
     private static partial Regex Word();
 }
 ```
-- [ ] **Step 2:** `dotnet test --project Tests/Domain.Tests`. Meldet der Texttest Treffer, jeden prüfen: echter fester Text → übersetzen; Artefakt des Ausdrucks → Ausdruck korrigieren, **nicht** die Ausnahmeliste erweitern.
-- [ ] **Step 3: Gegentests** (jeweils Rot beobachten, wieder entfernen): `<p>Fester Text</p>` in eine Vorlage; `aria-label="Menü"` statisch; `t('gibt.es.nicht')`.
-- [ ] **Step 4:** `git add Tests/Domain.Tests && git commit -m "test: enforce complete translations and no hardcoded text"`
+- [x] **Step 2:** `dotnet test --project Tests/Domain.Tests`. Meldet der Texttest Treffer, jeden prüfen: echter fester Text → übersetzen; Artefakt des Ausdrucks → Ausdruck korrigieren, **nicht** die Ausnahmeliste erweitern.
+- [x] **Step 3: Gegentests** (jeweils Rot beobachten, wieder entfernen): `<p>Fester Text</p>` in eine Vorlage; `aria-label="Menü"` statisch; `t('gibt.es.nicht')`.
+- [x] **Step 4:** `git add Tests/Domain.Tests && git commit -m "test: enforce complete translations and no hardcoded text"`
 
 ---
 
@@ -427,7 +427,7 @@ public partial class TranslationTests
 
 **Interfaces:** Produces: `Browsers.NewPageAsync(...) → UiSession(Page)`, `UiSession.AddAuthenticatorAsync()`.
 
-- [ ] **Step 1: Gemeinsamer Start mit Sperre** – `ExclusiveAppHost.cs`
+- [x] **Step 1: Gemeinsamer Start mit Sperre** – `ExclusiveAppHost.cs`
 ```csharp
 using Aspire.Hosting;
 using Aspire.Hosting.Testing;
@@ -521,7 +521,7 @@ public static class AppUnderTest
 ```
 `dotnet test --project Tests/Specs` → weiterhin grün. **Commit** `test: guard the fixed test port across processes`
 
-- [ ] **Step 2: Projekt** – in `Directory.Packages.props`:
+- [x] **Step 2: Projekt** – in `Directory.Packages.props`:
 ```xml
     <PackageVersion Include="Microsoft.Playwright" Version="1.65.1" />
     <PackageVersion Include="Deque.AxeCore.Playwright" Version="4.14.0" />
@@ -651,7 +651,7 @@ public static class Browsers
 ```
 Zertifikatsfehler werden **nicht** ignoriert (kein `IgnoreHTTPSErrors`): Chrome bietet WebAuthn auf Seiten mit Zertifikatsfehler nicht an, und das Entwicklungszertifikat ist laut README vertrauenswürdig.
 
-- [ ] **Step 3: Machbarkeitsprobe** – `SmokeTests.cs`
+- [x] **Step 3: Machbarkeitsprobe** – `SmokeTests.cs`
 ```csharp
 using System.Text.RegularExpressions;
 using App.Specs.Support;
@@ -687,7 +687,7 @@ public class SmokeTests
 }
 ```
 `dotnet test --project Tests/E2E`. **Abbruchbedingung:** Scheitert der Start von Chrome, das Zertifikat oder der virtuelle Authenticator aus Gründen, die sich nicht in den Testdateien beheben lassen, **anhalten und fragen** (Alternative wäre `playwright install chromium`, ein zusätzlicher Download).
-- [ ] **Step 4:** `dotnet test --solution App.slnx` → alle Projekte grün, `Specs` und `E2E` nacheinander. **Commit** `test(e2e): add browser tests with a virtual authenticator`
+- [x] **Step 4:** `dotnet test --solution App.slnx` → alle Projekte grün, `Specs` und `E2E` nacheinander. **Commit** `test(e2e): add browser tests with a virtual authenticator`
 
 ---
 
@@ -697,7 +697,7 @@ public class SmokeTests
 
 Die Tests beschreiben vorhandenes Verhalten und dürfen sofort grün sein. Je Datei mindestens einen Gegentest (eine Erwartung oder das Verhalten absichtlich brechen, Rot beobachten, zurücknehmen). Schlägt ein Test fehl, zuerst die Ursache klären (Skill `superpowers:systematic-debugging`); ein echter Fehler der Anwendung wird mit eigenem Commit `fix:` behoben und im Ergebnis genannt.
 
-- [ ] **Step 1: Helfer** – `Ui.cs`
+- [x] **Step 1: Helfer** – `Ui.cs`
 ```csharp
 using System.Text.RegularExpressions;
 using App.Specs.Support;
@@ -762,7 +762,7 @@ public static partial class Ui
     }
 }
 ```
-- [ ] **Step 2: Konto** – `AccountFlowTests.cs`
+- [x] **Step 2: Konto** – `AccountFlowTests.cs`
 ```csharp
 using System.Text.RegularExpressions;
 using App.Specs.Support;
@@ -806,7 +806,7 @@ public class AccountFlowTests
     }
 }
 ```
-- [ ] **Step 3: Passkeys** – `PasskeyFlowTests.cs`; `SmokeTests.cs` bleibt als Test für den Button-Weg.
+- [x] **Step 3: Passkeys** – `PasskeyFlowTests.cs`; `SmokeTests.cs` bleibt als Test für den Button-Weg.
 ```csharp
 namespace App.E2E;
 
@@ -832,7 +832,7 @@ public class PasskeyFlowTests
 ```
 Wählt der virtuelle Authenticator bei der Conditional UI nichts aus (Verhalten von Chrome, nicht vorab geprüft), diesen Test entfernen und das im Ergebnis festhalten; die Conditional UI bleibt dann durch die Angular-Tests abgedeckt.
 
-- [ ] **Step 4: 2FA** – `TwoFactorFlowTests.cs`
+- [x] **Step 4: 2FA** – `TwoFactorFlowTests.cs`
 ```csharp
 using static Microsoft.Playwright.Assertions;
 using App.Specs.Support;
@@ -867,7 +867,7 @@ public class TwoFactorFlowTests
     }
 }
 ```
-- [ ] **Step 5: Administration** – `AdminFlowTests.cs`
+- [x] **Step 5: Administration** – `AdminFlowTests.cs`
 ```csharp
 using App.Specs.Support;
 using Microsoft.Playwright;
@@ -937,7 +937,7 @@ public class AdminFlowTests
 ```
 Die Aktion „Konto sperren“ braucht eine höchstens 5 Minuten alte Anmeldung; dauert der Lauf länger, meldet sich der Test selbst erneut an statt das Fenster zu vergrößern.
 
-- [ ] **Step 6: Tastatur (Spec-Scenario)** – `KeyboardTests.cs`
+- [x] **Step 6: Tastatur (Spec-Scenario)** – `KeyboardTests.cs`
 ```csharp
 using App.Specs.Support;
 using Microsoft.Playwright;
@@ -1014,7 +1014,7 @@ public class KeyboardTests
 ```
 Meldet `ToBeFocusedAsync` für die Überschrift etwas anderes, ist das Ergebnis maßgeblich: Prüfen, ob der Fokus sinnvoll liegt, und einen echten Mangel in der Anwendung beheben.
 
-- [ ] **Step 7: Sprache und Theme** – `PreferenceTests.cs`
+- [x] **Step 7: Sprache und Theme** – `PreferenceTests.cs`
 ```csharp
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
@@ -1060,7 +1060,7 @@ public class PreferenceTests
 }
 ```
 Die englische Beschriftung des Theme-Umschalters vorab mit `en.json` (`shell.theme`) abgleichen.
-- [ ] **Step 8:** `dotnet test --solution App.slnx` zweimal → grün. **Commit** `test(e2e): cover account, passkey, two-factor, admin, keyboard and preference flows`
+- [x] **Step 8:** `dotnet test --solution App.slnx` zweimal → grün. **Commit** `test(e2e): cover account, passkey, two-factor, admin, keyboard and preference flows`
 
 ---
 
@@ -1068,7 +1068,7 @@ Die englische Beschriftung des Theme-Umschalters vorab mit `en.json` (`shell.the
 
 **Files:** Create: `Tests/E2E/AccessibilityTests.cs`
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 ```csharp
 using App.Specs.Support;
 using Deque.AxeCore.Commons;
@@ -1180,11 +1180,11 @@ public class AccessibilityTests
 }
 ```
 Weicht die API von `Deque.AxeCore` in 4.14.0 ab (Namen von `AxeRunOptions`/`RunOnly`), an die Paketsignaturen anpassen; Umfang der Prüfung bleibt gleich.
-- [ ] **Step 2:** `dotnet test --project Tests/E2E` und die Befundliste vollständig festhalten.
-- [ ] **Step 3: Befunde beheben.** Je Ursache (nicht je Fundstelle) ein Commit `fix(web): …`; der Axe-Test ist der rote Test. Regeln:
+- [x] **Step 2:** `dotnet test --project Tests/E2E` und die Befundliste vollständig festhalten.
+- [x] **Step 3: Befunde beheben.** Je Ursache (nicht je Fundstelle) ein Commit `fix(web): …`; der Axe-Test ist der rote Test. Regeln:
   - Kontrast über Bootstrap-CSS-Variablen in `src/web/src/styles.scss` korrigieren, für Hell **und** Dunkel prüfen; keine Änderungen in `node_modules`.
   - **Keine Regel abschalten und keine Elemente ausnehmen.** Ist ein Befund falsch-positiv oder nur durch eine Gestaltungsentscheidung lösbar, anhalten und mit Screenshot fragen.
-- [ ] **Step 4:** `npm run test:web && npm run build:web && dotnet test --solution App.slnx` → grün. **Commit** `test(e2e): check accessibility and reflow on every page`
+- [x] **Step 4:** `npm run test:web && npm run build:web && dotnet test --solution App.slnx` → grün. **Commit** `test(e2e): check accessibility and reflow on every page`
 
 ---
 
@@ -1192,7 +1192,7 @@ Weicht die API von `Deque.AxeCore` in 4.14.0 ab (Namen von `AxeRunOptions`/`RunO
 
 **Files:** Create: `Tests/spec-coverage.md`, `Tests/Domain.Tests/Repository/SpecCoverageTests.cs`
 
-- [ ] **Step 1: Failing Test**
+- [x] **Step 1: Failing Test**
 ```csharp
 using System.Text.RegularExpressions;
 
@@ -1235,8 +1235,8 @@ public partial class SpecCoverageTests
     private static partial Regex Row();
 }
 ```
-- [ ] **Step 2:** `Tests/spec-coverage.md` zunächst **leer** anlegen (nur Überschrift) → Test FAIL mit den 9 fehlenden Scenarios.
-- [ ] **Step 3:** Datei füllen:
+- [x] **Step 2:** `Tests/spec-coverage.md` zunächst **leer** anlegen (nur Überschrift) → Test FAIL mit den 9 fehlenden Scenarios.
+- [x] **Step 3:** Datei füllen:
 ```markdown
 # Abdeckung der Spec-Scenarios
 
@@ -1255,7 +1255,7 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Registrierung und Anmeldung per Tastatur | `Tests/E2E/KeyboardTests.cs` | `RegisterAndSignIn_ByKeyboardOnly` |
 ```
 Je Verweis den genannten Test lesen und bestätigen, dass er **das Verhalten** des Scenarios prüft, nicht nur gleich heißt. Reicht er nicht, Test ergänzen. Dasselbe stichprobenartig für fünf gleichnamige Reqnroll-Scenarios (Given, When und Then gegen die Spec lesen).
-- [ ] **Step 4:** grün. **Commit** `test: prove that every spec scenario is covered`
+- [x] **Step 4:** grün. **Commit** `test: prove that every spec scenario is covered`
 
 ---
 
@@ -1263,7 +1263,7 @@ Je Verweis den genannten Test lesen und bestätigen, dass er **das Verhalten** d
 
 **Files:** Create: `src/Api/Security/SecurityHeaders.cs`, `Tests/Api.Tests/SecurityHeaderTests.cs`. Modify: `src/Api/Program.cs`, `src/Api/Security/AuthRateLimit.cs`, `src/Infrastructure/DependencyInjection.cs`, `src/web/src/index.html`, `Tests/Infrastructure.Tests/SessionSettingsTests.cs`, `Tests/Domain.Tests/Repository/TranslationTests.cs` (Nachbar: neue Datei `WebShellTests.cs`)
 
-- [ ] **Step 1: Failing Tests** – `SecurityHeaderTests.cs`
+- [x] **Step 1: Failing Tests** – `SecurityHeaderTests.cs`
 ```csharp
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
@@ -1337,8 +1337,8 @@ public class WebShellTests
         .Contains("<meta name=\"referrer\" content=\"no-referrer\">");
 }
 ```
-- [ ] **Step 2:** → FAIL.
-- [ ] **Step 3: Implementierung** – `SecurityHeaders.cs`
+- [x] **Step 2:** → FAIL.
+- [x] **Step 3: Implementierung** – `SecurityHeaders.cs`
 ```csharp
 namespace App.Api.Security;
 
@@ -1390,7 +1390,7 @@ und in `PerSource` `DefaultLimit` verwenden. `AddAccountSessions`, vor dem `Conf
             throw new InvalidOperationException("Auth:SecurityStampInterval muss größer als 0 und höchstens 1 Minute sein.");
 ```
 und `interval` im `Configure` verwenden. `index.html` nach dem Viewport-Meta: `<meta name="referrer" content="no-referrer">`.
-- [ ] **Step 4:** `dotnet test --solution App.slnx` → grün. **Commit** `feat(security): add response headers and bound security settings`
+- [x] **Step 4:** `dotnet test --solution App.slnx` → grün. **Commit** `feat(security): add response headers and bound security settings`
 
 ---
 
@@ -1398,22 +1398,22 @@ und `interval` im `Configure` verwenden. `index.html` nach dem Viewport-Meta: `<
 
 **Files:** Create: `docs/security/review-2026-11.md`, `docs/security/production-checklist.md`
 
-- [ ] **Step 1:** Skill `code-review-dotnet-ts-angular` auf `git diff main...HEAD` anwenden; zusätzlich den gesamten Code, wo ein Pfad außerhalb des Diffs liegt.
-- [ ] **Step 2: Scans:** `dotnet list App.slnx package --vulnerable --include-transitive`, `npm audit`; Suche nach Secrets in **allen Commits**:
+- [x] **Step 1:** Skill `code-review-dotnet-ts-angular` auf `git diff main...HEAD` anwenden; zusätzlich den gesamten Code, wo ein Pfad außerhalb des Diffs liegt.
+- [x] **Step 2: Scans:** `dotnet list App.slnx package --vulnerable --include-transitive`, `npm audit`; Suche nach Secrets in **allen Commits**:
 ```bash
 git log -p main..HEAD main | grep -n -I -E 'BEGIN [A-Z ]*PRIVATE KEY|(api[_-]?key|client[_-]?secret|connectionstring)["'"'"' ]*[:=]["'"'"' ]*[A-Za-z0-9+/=_;-]{12,}' | head -50
 git ls-files | grep -i -E '\.(pem|pfx|key|p12|env)$|secrets\.json'
 ```
 Jeden Treffer bewerten. Testpasswörter in `Tests/` sind erwartet.
-- [ ] **Step 3: Matrix:** Für **jeden** Endpoint aus `EndpointDataSource` festhalten: anonym oder angemeldet, Antiforgery, Rate Limit, frische Anmeldung, Admin-Policy, Faktorschutz. Jeden anonymen Endpoint ohne Rate Limit und jede ändernde Funktion ohne frische Anmeldung begründen oder als Befund führen.
-- [ ] **Step 4: Fehlerpfade (die Lücke, durch die der Log-Fehler unentdeckt blieb).** Mit `aspire run` und nur Wegwerfkonten:
+- [x] **Step 3: Matrix:** Für **jeden** Endpoint aus `EndpointDataSource` festhalten: anonym oder angemeldet, Antiforgery, Rate Limit, frische Anmeldung, Admin-Policy, Faktorschutz. Jeden anonymen Endpoint ohne Rate Limit und jede ändernde Funktion ohne frische Anmeldung begründen oder als Befund führen.
+- [x] **Step 4: Fehlerpfade (die Lücke, durch die der Log-Fehler unentdeckt blieb).** Mit `aspire run` und nur Wegwerfkonten:
   1. PostgreSQL-Container anhalten (`docker pause`), jeden ändernden Endpoint mit Passwort, Code, Token bzw. Passkey-Antwort aufrufen, Container fortsetzen (`docker unpause`).
   2. Mailpit anhalten, Wiederherstellung und Registrierung auslösen, warten bis alle Wiederholungen scheitern, fortsetzen.
   3. API-Log nach jedem verwendeten Passwort, Code, Token, Link, 2FA-Schlüssel, Cookie-Wert und jeder Testadresse durchsuchen. Antworten dürfen keine Stacktraces enthalten.
   4. Auch Traces im Aspire-Dashboard auf Query-Strings und Attribute mit diesen Werten prüfen.
-- [ ] **Step 5 (nur nach ausdrücklicher Zustimmung): Unabhängiges Review.** Einen Subagenten **ohne** diesen Verlauf (`sec-agent`) beauftragen, nur lesend: `git diff main...HEAD`, Spec, ADRs; Aufgabe: ausnutzbare Schwachstellen mit Datei, Zeile und Angriffsweg. Jeden Befund selbst nachprüfen, bevor er übernommen wird.
-- [ ] **Step 6: Befunde.** Jeder bestätigte Befund wird zuerst durch einen roten Test oder eine reproduzierbare Probe belegt. **Critical und High beheben** (je ein Commit). Medium und Low im Bericht mit Empfehlung führen und dem User zur Entscheidung vorlegen. Erfordert eine Behebung eine Änderung der Spec, vorher fragen.
-- [ ] **Step 7:** `production-checklist.md` mit diesem Inhalt anlegen, ergänzt um Befunde:
+- [x] **Step 5 (nur nach ausdrücklicher Zustimmung): Unabhängiges Review.** Einen Subagenten **ohne** diesen Verlauf (`sec-agent`) beauftragen, nur lesend: `git diff main...HEAD`, Spec, ADRs; Aufgabe: ausnutzbare Schwachstellen mit Datei, Zeile und Angriffsweg. Jeden Befund selbst nachprüfen, bevor er übernommen wird.
+- [x] **Step 6: Befunde.** Jeder bestätigte Befund wird zuerst durch einen roten Test oder eine reproduzierbare Probe belegt. **Critical und High beheben** (je ein Commit). Medium und Low im Bericht mit Empfehlung führen und dem User zur Entscheidung vorlegen. Erfordert eine Behebung eine Änderung der Spec, vorher fragen.
+- [x] **Step 7:** `production-checklist.md` mit diesem Inhalt anlegen, ergänzt um Befunde:
 ```markdown
 # Vor einem Produktivbetrieb
 
@@ -1430,7 +1430,7 @@ Ein Produktions-Deployment ist nicht Teil der Spec. Ohne diese Punkte ist die An
 - **Bootstrap 6** ist eine Alpha-Version (ADR 0004).
 ```
 `review-2026-11.md`: Umfang, Vorgehen, Matrix, Ergebnis der Fehlerpfade, Befunde mit Schwere und Status, ob ein unabhängiges Review stattfand.
-- [ ] **Step 8: Commit** `docs(security): record review and production checklist`
+- [x] **Step 8: Commit** `docs(security): record review and production checklist`
 
 ---
 
@@ -1438,7 +1438,7 @@ Ein Produktions-Deployment ist nicht Teil der Spec. Ohne diese Punkte ist die An
 
 **Files:** Create: `src/Api/OpenApi/ApiDocumentation.cs`, `Tests/Api.Tests/OpenApiTests.cs`. Modify: `src/Api/Api.csproj`, `Directory.Packages.props`, `src/Api/Program.cs`, alle Dateien in `src/Api/Endpoints`, `src/Api/Security/AntiforgeryProtection.cs`
 
-- [ ] **Step 1: Failing Test** – die Tabelle ist der Vertrag.
+- [x] **Step 1: Failing Test** – die Tabelle ist der Vertrag.
 ```csharp
 using System.Net;
 using System.Text.Json;
@@ -1545,8 +1545,8 @@ public class OpenApiTests
 }
 ```
 In `SecureByDefaultTests.Endpoints_RequireSession_ExceptExplicitlyAnonymous` ändert sich nichts: die Route des Dokuments ist ausdrücklich anonym und nur in Development vorhanden.
-- [ ] **Step 2:** → FAIL.
-- [ ] **Step 3:** `<PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />` und `<PackageReference Include="Microsoft.AspNetCore.OpenApi" />` in `Api.csproj`. Verlangt die Wiederherstellung einen Download, vorher Paket, Quelle und Größe nennen und fragen.
+- [x] **Step 2:** → FAIL.
+- [x] **Step 3:** `<PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />` und `<PackageReference Include="Microsoft.AspNetCore.OpenApi" />` in `Api.csproj`. Verlangt die Wiederherstellung einen Download, vorher Paket, Quelle und Größe nennen und fragen.
 
 `ApiDocumentation.cs`
 ```csharp
@@ -1664,18 +1664,18 @@ An jeden Endpoint diese Aufrufe anhängen (400, 401, 429 und die Admin-403 ergä
 | resend-confirmation (admin) | `.WithSummary("Bestätigung erneut senden").Produces(204).P(404).P(409)` |
 
 Für `.ProducesProblem(400)` gilt: `ProducesValidationProblem()` nur bei `register`; sonst genügt der Transformer.
-- [ ] **Step 4:** grün; `aspire run`, `/openapi/v1.json` der API abrufen und stichprobenartig mit dem Verhalten vergleichen.
-- [ ] **Step 5: Commit** `docs(api): describe all endpoints with openapi`
+- [x] **Step 4:** grün; `aspire run`, `/openapi/v1.json` der API abrufen und stichprobenartig mit dem Verhalten vergleichen.
+- [x] **Step 5: Commit** `docs(api): describe all endpoints with openapi`
 
 ---
 
 ### Task 11: Abschluss
 
-- [ ] **Step 1:** README: E2E-Tests (Voraussetzung installiertes Chrome, `E2E_BROWSER_CHANNEL`), OpenAPI-Adresse, Verweise auf Review und Produktionscheckliste. Skills `qa-agent` (E2E-Erfahrungen) und `ux-agent` (a11y-Befunde) um tatsächlich Gemessenes ergänzen.
-- [ ] **Step 2:** `dotnet build App.slnx --no-incremental`, `dotnet test --solution App.slnx` **dreimal**, `npm run test:web`, `npm run build:web`, `npm audit`, NuGet-Prüfung. Schlägt ein Lauf nur gelegentlich fehl, Ursache klären statt wiederholen.
-- [ ] **Step 3: Browser:** Jede Seite einmal von Hand per Tastatur (Reihenfolge, sichtbarer Fokus, Sprunglink, Dialoge) in Hell und Dunkel; das kann kein automatischer Test vollständig prüfen.
-- [ ] **Step 4:** Spec: Tasks 11–13 abhaken; in der Definition of Done **nur** nachgewiesene Punkte abhaken. ADRs bei abweichenden Entscheidungen ergänzen. Ergebnisse und Abweichungen unten in diesem Plan notieren. **Commit** `docs: record stage 7 results`
-- [ ] **Step 5:** Dem User die manuellen Prüfungen nennen, die niemand außer ihm durchführen kann: Passkey mit echtem Gerät (Safari, iPhone, Sicherheitsschlüssel), 2FA mit echter Authenticator-App, Screenreader (VoiceOver).
+- [x] **Step 1:** README: E2E-Tests (Voraussetzung installiertes Chrome, `E2E_BROWSER_CHANNEL`), OpenAPI-Adresse, Verweise auf Review und Produktionscheckliste. Skills `qa-agent` (E2E-Erfahrungen) und `ux-agent` (a11y-Befunde) um tatsächlich Gemessenes ergänzen.
+- [x] **Step 2:** `dotnet build App.slnx --no-incremental`, `dotnet test --solution App.slnx` **dreimal**, `npm run test:web`, `npm run build:web`, `npm audit`, NuGet-Prüfung. Schlägt ein Lauf nur gelegentlich fehl, Ursache klären statt wiederholen.
+- [x] **Step 3: Browser:** Jede Seite einmal von Hand per Tastatur (Reihenfolge, sichtbarer Fokus, Sprunglink, Dialoge) in Hell und Dunkel; das kann kein automatischer Test vollständig prüfen.
+- [x] **Step 4:** Spec: Tasks 11–13 abhaken; in der Definition of Done **nur** nachgewiesene Punkte abhaken. ADRs bei abweichenden Entscheidungen ergänzen. Ergebnisse und Abweichungen unten in diesem Plan notieren. **Commit** `docs: record stage 7 results`
+- [x] **Step 5:** Dem User die manuellen Prüfungen nennen, die niemand außer ihm durchführen kann: Passkey mit echtem Gerät (Safari, iPhone, Sicherheitsschlüssel), 2FA mit echter Authenticator-App, Screenreader (VoiceOver).
 - [ ] **Step 6 (erst nach ausdrücklicher Abnahme durch den User, eigener Auftrag):** Requirements nach `UserStories/specs/{account-authentication,user-profile,user-administration}.openspec.md` übernehmen, Change nach `UserStories/archive/YYYY-MM-DD-account-authentication.openspec.md` verschieben, Status `archived`, `Tests/spec-coverage.md` und `SpecCoverageTests` auf die neuen Pfade umstellen. Merge nach `main` und Push sind gesondert zu entscheiden.
 
 ---
@@ -1688,3 +1688,18 @@ Produktions-Deployment, CI/CD, Verkleinerung des Startbundles (rund 714 kB bei 5
 - Der virtuelle Authenticator ersetzt keine Prüfung mit echten Geräten.
 - Die E2E-Tests hängen vom installierten Chrome ab; ein Update kann ihr Verhalten ändern.
 - Ein Selbst-Review übersieht leicht die eigenen Annahmen. Der Log-Fehler blieb so über vier Stufen unentdeckt.
+
+---
+
+## Abweichungen und Ergebnisse der Ausführung (2026-11-25/26)
+- **Downloads:** neu im Cache `Microsoft.Playwright` 1.65.1 (entpackt 911 MB), `Deque.AxeCore.Playwright`/`Commons` 4.14.0, `System.IO.Abstractions` 17.0.24, `Newtonsoft.Json` 13.0.1. Kein Browser-Download; OpenAPI kam aus dem Cache. Keine bekannten Schwachstellen.
+- **E2E-Probe:** installiertes Chrome, Dev-Zertifikat und virtueller Authenticator funktionieren, auch mit Conditional UI.
+- **Wertloser Test gefunden:** Der Conditional-UI-Test blieb ohne Conditional UI grün (wartete auf eine schon geltende Adresse). Er wartet jetzt auf die erfolgreiche Passkey-Anmeldung. Gegenprobe mit sieben eingebauten Fehlern: alle erkannt.
+- **axe:** Kontrast der Stufe 500 (3,56:1) bei gefüllten Buttons und Links in beiden Themes; seitliches Scrollen bei 320 px in Profil und Kontodetail. Behoben; keine Regel abgeschaltet, kein Element ausgenommen.
+- **Manuell gefunden, von axe nicht erfasst:** dunkler Pfeil der Auswahlfelder bei „System“ auf dunklem Betriebssystem. Behoben mit Test.
+- **Security-Review:** Eigene Prüfung ohne Fund (auch Fehlerpfade mit angehaltener Datenbank und Mailserver: 30 markierte Werte, kein Treffer). Das **unabhängige Review** fand 1 High, 3 Medium, 5 Low. H1, M1 und M2 gegen die Anwendung bestätigt, die übrigen am Code. **H1 behoben**; er entstand mit dem Auffrischen der Sitzung, das auch mein Fix aus Plan 5 betraf, und war von keinem eigenen Review erkannt worden. Der in Plan 4 als geprüft gemeldete Replay-Schutz für App-Codes ist umgehbar (M2, offen). Bericht: `docs/security/review-2026-11.md`.
+- **Reihenfolge:** Task 10 lief, während das unabhängige Review auf einer eigenen Kopie des Standes `c47a490` arbeitete.
+- **Manuelle Tastaturprüfung (Task 11):** Anmeldung (dunkel, System), Registrierung samt Sprunglink und Fehlerfokus (hell), Profil (dunkel); Administration und Dialoge bereits in Stufe 6. **Nicht von Hand geprüft:** Passwort vergessen, Zurücksetzen, Bestätigung und der Schritt zweiter Faktor; diese deckt die Automatik ab.
+- **Prüfstand:** Build ohne Warnungen; 322 .NET-Tests in 3 Läufen grün, nach der letzten Korrektur 323 in 1 Lauf; 128 Angular-Tests; Web-Build erfolgreich (Startbundle rund 715 kB, Budget 500 kB); `npm audit` und NuGet ohne Befund.
+- **Offen:** M1–M3 und L1–L5; Task 11 Step 6 (Archivieren) erst nach Abnahme; Prüfung mit echtem Authenticator, echter Authenticator-App und Screenreader.
+

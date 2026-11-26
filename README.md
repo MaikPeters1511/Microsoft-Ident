@@ -54,7 +54,16 @@ dotnet test --solution App.slnx
 ```bash
 npm run test:web
 ```
-Die Tests in `Tests/Specs` starten PostgreSQL, Mailpit, API und Frontend; Port 4200 muss frei sein.
+Die Tests in `Tests/Specs` und `Tests/E2E` starten PostgreSQL, Mailpit, API und Frontend. Port 4200 muss frei sein, also vorher `aspire stop`. Eine Dateisperre lässt beide Testprojekte nacheinander laufen.
+
+### E2E-Tests im Browser
+`Tests/E2E` nutzt Playwright mit dem **installierten Google Chrome** (eigenes, leeres Profil, ohne Fenster) und einen virtuellen Authenticator für Passkeys. Ein Browser-Download ist nicht nötig. Anderer Browser-Kanal: Environment Variable `E2E_BROWSER_CHANNEL`. Die Prüfung mit axe deckt nur einen Teil von WCAG ab und ersetzt keine Prüfung mit Screenreader und echten Geräten.
+
+## API-Beschreibung
+In der Entwicklung liefert die API ihr OpenAPI-Dokument unter `/openapi/v1.json`, lokal <https://localhost:7180/openapi/v1.json> (Port laut Dashboard). Außerhalb von Development gibt es den Endpoint nicht.
+
+## Sicherheit
+[Security-Review](docs/security/review-2026-11.md) mit offenen Befunden und [Checkliste vor einem Produktivbetrieb](docs/security/production-checklist.md).
 
 ## Struktur
 | Pfad | Inhalt |

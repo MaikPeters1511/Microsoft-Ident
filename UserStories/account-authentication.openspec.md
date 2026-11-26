@@ -465,6 +465,7 @@ Entfällt.
 ## Änderungsprotokoll
 - **2026-11-25 (Security-Review):** *MODIFIED* „Registrierung“ (jede gültige Adresse), „E-Mail-Bestätigung“ (Link und Passwort; verhindert Übernahme durch Vorab-Registrierung), „Anmeldung mit Passwort“ (Grenze gilt auch parallel), „Passwort-Wiederherstellung“ (auch unbestätigte Konten).
 - **2026-11-25 (Plan 6, vom Product Owner freigegeben):** *ADDED* „Schutz der Anmeldeverfahren von Administratoren“. Ohne diese Regel wäre ein Administrator mit Passkey, aber ohne 2FA, nur so gut geschützt wie sein Passwort.
+- **2026-11-26 (Security-Review):** Behoben ohne Änderung der Requirements: Widerrufene Sitzungen können auch innerhalb der Prüfminute nichts mehr ändern. Offene Befunde M1 und M3 würden Requirements ändern, siehe `docs/security/review-2026-11.md`.
 
 ## 4. UI/UX Requirements
 - **Seiten:** Registrieren, Bestätigung, Anmelden, zweiter Faktor, Passwort vergessen, Passwort zurücksetzen, Profil (Bereiche *Allgemein*, *Darstellung & Sprache*, *Sicherheit* mit Passwort, 2FA und Passkeys), Administration (Kontoliste, Kontodetail)
@@ -529,15 +530,15 @@ Jede Stufe ist für sich lauffähig. Je Stufe: Scenarios als `.feature` (Red), d
 - [x] 8. 2FA: Einrichtung, Anmeldung, Wiederherstellungscodes
 - [x] 9. Passkeys: Hinzufügen, Anmelden, Verwalten
 - [x] 10. Rollen, erster Administrator, Admin-Oberfläche und Protokoll
-- [ ] 11. i18n-, Theme-Kontrast- und Barrierefreiheitsprüfung
-- [ ] 12. E2E-Tests (QA), Security-Review
-- [ ] 13. README und OpenAPI
+- [x] 11. i18n-, Theme-Kontrast- und Barrierefreiheitsprüfung
+- [x] 12. E2E-Tests (QA), Security-Review
+- [x] 13. README und OpenAPI
 
 ## 9. Acceptance Criteria (DoD)
-- [ ] Jedes Scenario aus Abschnitt 3 ist durch einen automatisierten Test abgedeckt und grün (Tastaturbedienung zusätzlich manuell geprüft).
-- [ ] Backend (.NET 11, C# 15) baut ohne Warnungen; TUnit- und Reqnroll-Tests sind grün.
-- [ ] Angular-22-Oberfläche mit Bootstrap 6 baut; Unit-Tests sind grün.
-- [ ] E2E-Tests inklusive Passkey-, 2FA- und Admin-Flows sind grün.
-- [ ] OpenAPI-Dokument beschreibt alle Endpoints.
-- [ ] Keine Secrets im Repository; keine bekannten kritischen oder hohen Schwachstellen in Abhängigkeiten.
+- [x] Jedes Scenario aus Abschnitt 3 ist durch einen automatisierten Test abgedeckt und grün (Tastaturbedienung zusätzlich manuell geprüft).
+- [x] Backend (.NET 11, C# 15) baut ohne Warnungen; TUnit- und Reqnroll-Tests sind grün.
+- [x] Angular-22-Oberfläche mit Bootstrap 6 baut; Unit-Tests sind grün.
+- [x] E2E-Tests inklusive Passkey-, 2FA- und Admin-Flows sind grün.
+- [x] OpenAPI-Dokument beschreibt alle Endpoints.
+- [x] Keine Secrets im Repository; keine bekannten kritischen oder hohen Schwachstellen in Abhängigkeiten.
 - [ ] Spec ist archiviert und in `UserStories/specs/` übernommen (`account-authentication`, `user-profile`, `user-administration`).

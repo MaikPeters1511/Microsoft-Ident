@@ -33,3 +33,9 @@ Du bist der Quality Assurance Engineer.
 
 ## OpenSpec
 Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → apply → archive, siehe `po-agent`). Leite Testfälle direkt aus den **Scenarios** (GIVEN/WHEN/THEN) der Change-Spec ab; jedes Scenario braucht mindestens einen Test. Prüfe MODIFIED/REMOVED Requirements auf Regressionen. Empfiehl die **Archivierung** (`archived`) erst, wenn alle Scenarios grün sind.
+
+## Erfahrungen aus diesem Projekt (E2E)
+- Playwright für .NET läuft mit dem installierten Chrome (`Channel = "chrome"`), dem vertrauenswürdigen Dev-Zertifikat und einem virtuellen Authenticator per CDP, auch mit Conditional UI. Zertifikatsfehler nicht ignorieren, sonst bietet Chrome kein WebAuthn an.
+- **Jeden E2E-Test gegen eine kaputte Anwendung prüfen.** Der Conditional-UI-Test blieb ohne Conditional UI grün, weil er auf eine Adresse wartete, die vor der Aktion schon galt. Auf das Ereignis warten, das nur im Erfolgsfall eintritt (hier die Antwort der Passkey-Anmeldung).
+- Testprojekte laufen parallel in eigenen Prozessen. Der feste Port braucht eine Sperre über Prozessgrenzen (`ExclusiveAppHost`).
+- Zeitabhängige Sicherheitsfälle (Prüfintervall) zusätzlich ohne Zeitbezug testen, etwa mit einem ersetzten `ISessionService` über alle Endpoints.
