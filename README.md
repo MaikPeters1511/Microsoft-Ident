@@ -56,6 +56,7 @@ Eine vorhandene lokale Datenbank kann noch Administratoren ohne zweiten Faktor a
 
 ## Lokale Daten und Nachrichten
 - Nachrichten werden nicht versendet, sondern von Mailpit abgefangen. Die Adresse der Oberfläche steht im Dashboard bei `mailpit` (Endpoint `ui`).
+- Nachrichten, die anonyme Anfragen auslösen (Registrierung, Bestätigung erneut senden, Passwort vergessen), sind auf 3 je Art und Adresse in 15 Minuten begrenzt. Ein Neustart der API setzt die Zählung zurück.
 - Die Datenbank liegt im Docker-Volume `app-postgres-data`. Zurücksetzen (löscht alle lokalen Konten): Anwendung beenden, dann `docker volume rm app-postgres-data`.
 - Migrationen laufen beim Start nur in Development. Neue Migration: `dotnet ef migrations add <Name> --project src/Infrastructure --startup-project src/Api --output-dir Migrations` mit `ASPNETCORE_ENVIRONMENT=Development`.
 
@@ -76,6 +77,9 @@ Die Tests in `Tests/Specs` und `Tests/E2E` starten PostgreSQL, Mailpit, API und 
 
 ### E2E-Tests im Browser
 `Tests/E2E` nutzt Playwright mit dem **installierten Google Chrome** (eigenes, leeres Profil, ohne Fenster) und einen virtuellen Authenticator für Passkeys. Ein Browser-Download ist nicht nötig. Anderer Browser-Kanal: Environment Variable `E2E_BROWSER_CHANNEL`. Die Prüfung mit axe deckt nur einen Teil von WCAG ab und ersetzt keine Prüfung mit Screenreader und echten Geräten.
+
+### Manuelle Prüfungen
+Echte Authenticatoren, Authenticator-App und VoiceOver: [Checkliste](docs/manual-tests.md).
 
 ## API-Beschreibung
 In der Entwicklung liefert die API ihr OpenAPI-Dokument unter `/openapi/v1.json`, lokal <https://localhost:7180/openapi/v1.json> (Port laut Dashboard). Außerhalb von Development gibt es den Endpoint nicht.

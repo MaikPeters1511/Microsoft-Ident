@@ -25,3 +25,7 @@ Es gibt die festen Rollen Benutzer und Administrator. Admin-Funktionen verlangen
 - **Beförderung beendet Sitzungen** (neuer Security Stamp). Die Nachricht nennt Anzahl und Daten der Passkeys und den 2FA-Stand, aber keine frei wählbaren Namen.
 - **Erster Administrator nur beim Start,** nicht mehr bei Bestätigung oder Passwort-Reset. So liegt zwischen Einrichtung und Rollenvergabe ein bewusster Schritt, vor dem die Faktoren geprüft werden können.
 - **Restrisiko:** Ein vorher untergeschobener Faktor wird nicht erkannt. Wer ihn besitzt, kann sich nach der Beförderung neu damit anmelden und gilt als stark angemeldet, bis der Faktor entfernt ist. Die Nachricht macht ihn nur sichtbar.
+
+## Ergänzung (2026-11-26, Stufe 9)
+- Auch der **erste Administrator** bekommt eine Nachricht mit seinen Anmeldeverfahren.
+- **Fremder Faktor ohne eigenen:** Die betroffene Person kann ihn nicht selbst entfernen (Änderungen verlangen eine starke Anmeldung). Eine andere Person mit Administratorrolle sperrt das Konto oder entzieht die Rolle; beim ersten Administrator greift der Betrieb in die Datenbank ein (README).

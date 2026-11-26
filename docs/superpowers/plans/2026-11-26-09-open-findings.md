@@ -262,3 +262,29 @@ public static bool IsTransient(Exception e) => e switch
 - Mailgrenze und Rate Limit gelten je Instanz. Wer die Mailgrenze ausschöpft, verzögert weitere Nachrichten an dieses Konto um bis zu 15 Minuten.
 - Data-Protection-Schlüssel liegen unverschlüsselt im konfigurierten Verzeichnis.
 - Manuelle Prüfungen führt eine Person aus; die Spec wird erst nach Abnahme archiviert.
+
+---
+
+## Ergebnisse (2026-11-26)
+
+**Stand:** 414 .NET-Tests dreimal in Folge grün, 136 Angular-Tests grün, `dotnet build` ohne Warnungen, Startbundle 420 kB ohne Budget-Warnung (vorher 715 kB).
+
+| Task | Ergebnis |
+|---|---|
+| 1 Mailtexte, erster Administrator | umgesetzt; Gegenprobe ohne Versand: neues Scenario rot |
+| 2 Passkey-401 | rot nachgestellt, Ursache an den `Set-Cookie`-Headern belegt (`__Host-2fa` gelöscht), behoben |
+| 3 L1 | umgesetzt; vor der Änderung rot |
+| 4 L3 | umgesetzt; Paralleltest ohne `lock` 8 von 8 Läufen rot |
+| 5 L4 | umgesetzt, mit Nachtrag (schweigender Server) |
+| 6 L5 | umgesetzt |
+| 7 L2 | **nicht behoben**, nur gemessen (Review-Bericht) |
+| 8 Startbundle | umgesetzt; Bildvergleich ohne sichtbare Unterschiede |
+| 9 Verifikation, Doku | erledigt |
+
+**Abweichungen:**
+- Task 1, Schritt 1: kein neues Scenario. „Passwort allein ändert keine Anmeldeverfahren“ belegt das Verhalten bereits.
+- Task 4: Der Paralleltest erkannte die fehlende Sperre mit 50 Durchgängen nur in 3 von 5 Läufen; jetzt 2000 Durchgänge.
+- Task 5: Die Probe mit angehaltenem Mailpit zeigte **keine** Wiederholung, weil der Aspire-Proxy die Verbindung annimmt und schweigt. Ergänzt: eigene Frist je Versuch, keine Wiederholung nach erfolgreichem Senden. Danach vier Versuche, dann Fehlerqueue; Log ohne Adresse, Link, Token und Passwort.
+- Task 7: Die Schwelle von 1,5 im Plan war falsch gewählt: Bei 1,42 und 1,47 war die vorhandene Adresse in 20 von 20 Runden langsamer. Freigegeben war „beheben, wenn messbar“, deshalb wurde der geplante Fix gebaut. Er drehte den Unterschied um (0,50) und wurde zurückgenommen. Eine Angleichung braucht eine Entscheidung.
+- Task 8: Ganze Module reichten nicht (625 kB). Nötig waren einzelne Teildateien und eine Auswahl der Utility-Gruppen. Verglichen wurden Screenshots vorher (zwei Läufe, für das Bildrauschen) und nachher, hell und dunkel, 1280 und 320 px. Abweichungen lagen in zufälligen Inhalten, im Weichzeichner hinter Dialogen oder in einzelnen Pixeln.
+- Task 9, Schritt 2: Die drei Hinweise wurden auf Deutsch im Browser-Bereich geprüft. Nachdem dieser geschlossen wurde, folgten alle Hinweise und die 409-Meldungen in DE und EN in headless Chrome mit einem temporären Test.
