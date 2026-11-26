@@ -1,1 +1,10 @@
 @use "bootstrap/scss/bootstrap.scss";
+
+// WCAG 2.2 AA (1.4.3): Weiß auf der Bootstrap-Stufe 500 erreicht nur 3,56:1, nötig sind 4,5:1.
+// "base" färbt auch Links, "bg" die gefüllten Buttons. Die Prüfung läuft in Tests/E2E (axe, Hell und Dunkel).
+:root {
+  --primary-base: var(--blue-600);
+  --primary-bg: var(--blue-600);
+  --danger-base: var(--red-600);
+  --danger-bg: var(--red-600);
+}
