@@ -16,6 +16,8 @@ public class AccessibilityTests
     /// <summary>Befunde der aktuellen Ansicht: automatische Regeln und Umbruch bei 320 Pixeln (WCAG 1.4.10).</summary>
     private static async Task CheckAsync(IPage page, string view, List<string> findings)
     {
+        // Während eines Farbübergangs (etwa unter dem Mauszeiger) misst axe Zwischenfarben, die niemand lesen muss.
+        await page.WaitForFunctionAsync("() => document.getAnimations().every(a => a.playState !== 'running')");
         var result = await page.RunAxe(Wcag);
         findings.AddRange(result.Violations.SelectMany(v =>
             v.Nodes.Select(n => $"{view}: {v.Id} {n.Target} – {v.Help}. {string.Join(' ', (n.Any ?? []).Select(c => c.Message))}")));
