@@ -36,6 +36,9 @@
           (click)="choose(action)">{{ t('admin.actions.' + action) }}</button>
       }
     </div>
+    @for (hint of hints(); track hint) {
+      <p class="mt-2" data-test="hint">{{ t('admin.hints.' + hint) }}</p>
+    }
   }
 
   <dialog #dialog class="dialog" aria-labelledby="admin-confirm-title">

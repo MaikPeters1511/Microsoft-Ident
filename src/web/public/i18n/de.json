@@ -60,7 +60,8 @@
       "invalid": "Gib einen Namen mit 1 bis 50 Zeichen ein."
     },
     "admin": {
-      "strongRequired": "Als Administrator änderst du Anmeldeverfahren nur nach einer Anmeldung mit Passkey oder mit 2FA."
+      "strongRequired": "Als Administrator änderst du Anmeldeverfahren nur nach einer Anmeldung mit Passkey oder mit 2FA.",
+      "lastFactor": "Als Administrator kannst du deinen letzten zweiten Faktor nicht entfernen. Richte zuerst einen weiteren ein."
     }
   },
   "login": {
@@ -176,7 +177,9 @@
       "notFound": "Dieses Konto gibt es nicht.",
       "self": "Diese Aktion kannst du nicht auf dein eigenes Konto anwenden.",
       "unconfirmed": "Das Konto ist noch nicht bestätigt.",
-      "notApplicable": "Diese Aktion passt nicht zum aktuellen Zustand des Kontos."
+      "notApplicable": "Diese Aktion passt nicht zum aktuellen Zustand des Kontos.",
+      "noStrongFactor": "Das Konto braucht zuerst einen Passkey oder 2FA.",
+      "targetLastFactor": "Entziehe zuerst die Administratorrolle: Das Konto hätte sonst keinen zweiten Faktor mehr."
     },
     "detailTitle": "Konto",
     "backToList": "Zurück zur Liste",
@@ -198,8 +201,12 @@
       "resetTwoFactor": "2FA zurücksetzen",
       "resend": "Bestätigung erneut senden"
     },
+    "hints": {
+      "needsFactor": "Zum Administrator kann das Konto erst werden, wenn es einen Passkey oder 2FA hat.",
+      "revokeFirst": "Für das Zurücksetzen der 2FA zuerst die Administratorrolle entziehen."
+    },
     "warnings": {
-      "grant": "Das Konto darf danach alle Konten verwalten.",
+      "grant": "Das Konto darf danach alle Konten verwalten. Alle Sitzungen des Kontos enden.",
       "revoke": "Das Konto verliert sofort den Zugriff auf die Administration.",
       "block": "Die Anmeldung mit Passwort und Passkey wird gesperrt, laufende Sitzungen enden.",
       "resetTwoFactor": "2FA und Wiederherstellungscodes werden entfernt, laufende Sitzungen enden. Prüfe vorher die Identität der Person."

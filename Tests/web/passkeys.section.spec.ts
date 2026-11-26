@@ -113,6 +113,20 @@ describe('Passkeys im Profil', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('Höchstzahl von 10');
   });
 
+  it('erklärt, dass Administratoren den letzten zweiten Faktor behalten', async () => {
+    const { fixture, element, http } = await page();
+
+    await click(fixture, '[aria-label="Handy löschen"]');
+    await click(fixture, '[data-test="confirm-delete"]');
+    expectPost(http, '/api/auth/passkeys/id-2')
+      .flush({ code: 'admin.last_factor' }, { status: 409, statusText: 'Conflict' });
+    await advance(fixture);
+
+    const alert = element.querySelector('[role="alert"]')?.textContent;
+    expect(alert).toContain('letzten zweiten Faktor');
+    expect(alert).not.toContain('Höchstzahl');
+  });
+
   it('benennt um und sendet ungültige Namen nicht', async () => {
     const { fixture, element, http } = await page();
     await click(fixture, '[aria-label="Laptop umbenennen"]');

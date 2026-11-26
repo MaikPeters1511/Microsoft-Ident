@@ -39,7 +39,7 @@ export class PasskeyService {
 export function passkeyErrorKeys(error: unknown): string[] {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 401) return ['passkeys.rejected'];
-    if (error.status === 409) return ['passkeys.limit'];
+    if (error.status === 409 && error.error?.code !== 'admin.last_factor') return ['passkeys.limit'];
     return errorKeys(error);
   }
   const name = (error as DOMException | undefined)?.name;

@@ -135,6 +135,19 @@ describe('Profilseite', () => {
     expect(element.querySelector('[data-test="setup"]')).not.toBeNull();
   });
 
+  it('erklärt beim Deaktivieren, dass Administratoren den letzten zweiten Faktor behalten', async () => {
+    const { fixture, element, http } = await page({ enabled: true, recoveryCodesLeft: 10 });
+
+    await click(fixture, 'disable');
+    await click(fixture, 'confirm-disable');
+    expectPost(http, '/api/auth/two-factor/disable')
+      .flush({ code: 'admin.last_factor' }, { status: 409, statusText: 'Conflict' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-two-factor-section [role="alert"]')?.textContent)
+      .toContain('letzten zweiten Faktor');
+  });
+
   it('verlangt bei alter Anmeldung eine erneute Anmeldung', async () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const { fixture, element, http } = await page();

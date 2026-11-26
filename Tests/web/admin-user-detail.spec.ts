@@ -63,6 +63,39 @@ describe('Kontodetail', () => {
     expect(actions(element)).toEqual([]);
   });
 
+  it('befördert nur Konten mit zweitem Faktor und erklärt, warum', async () => {
+    const { element } = await open({ ...details, twoFactorEnabled: false, passkeyCount: 0 });
+
+    expect(actions(element)).toEqual(['block']);
+    expect(element.textContent).toContain('wenn es einen Passkey oder 2FA hat');
+  });
+
+  it('setzt bei einem Administrator ohne Passkey keine 2FA zurück und erklärt, warum', async () => {
+    const { element } = await open({ ...details, passkeyCount: 0, roles: ['User', 'Administrator'] });
+
+    expect(actions(element)).toEqual(['revoke', 'block']);
+    expect(element.textContent).toContain('zuerst die Administratorrolle entziehen');
+  });
+
+  it('zeigt ohne Anlass keinen Hinweis', async () => {
+    const { element } = await open();
+
+    expect(element.querySelectorAll('[data-test="hint"]').length).toBe(0);
+  });
+
+  it.each([
+    ['admin.no_strong_factor', 'braucht zuerst einen Passkey oder 2FA'],
+    ['admin.target_last_factor', 'Entziehe zuerst die Administratorrolle'],
+  ])('erklärt den Konflikt %s', async (code, message) => {
+    const { fixture, element, http } = await open({ ...details, blockedAt: '2026-11-25T10:00:00+00:00' });
+
+    await click(fixture, 'unblock');
+    expectPost(http, '/api/admin/users/id-1/unblock').flush({ code }, { status: 409, statusText: 'Conflict' });
+    await fixture.whenStable();
+
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain(message);
+  });
+
   it('sperrt erst nach Bestätigung und lädt danach neu', async () => {
     const { fixture, element, http } = await open();
 

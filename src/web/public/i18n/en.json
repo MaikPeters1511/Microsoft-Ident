@@ -60,7 +60,8 @@
       "invalid": "Enter a name with 1 to 50 characters."
     },
     "admin": {
-      "strongRequired": "As an administrator you can only change sign-in methods after signing in with a passkey or with 2FA."
+      "strongRequired": "As an administrator you can only change sign-in methods after signing in with a passkey or with 2FA.",
+      "lastFactor": "As an administrator you cannot remove your last second factor. Set up another one first."
     }
   },
   "login": {
@@ -176,7 +177,9 @@
       "notFound": "This account does not exist.",
       "self": "You cannot apply this action to your own account.",
       "unconfirmed": "The account is not confirmed yet.",
-      "notApplicable": "This action does not match the current state of the account."
+      "notApplicable": "This action does not match the current state of the account.",
+      "noStrongFactor": "The account needs a passkey or 2FA first.",
+      "targetLastFactor": "Remove the administrator role first: otherwise the account would have no second factor left."
     },
     "detailTitle": "Account",
     "backToList": "Back to the list",
@@ -198,8 +201,12 @@
       "resetTwoFactor": "Reset 2FA",
       "resend": "Resend confirmation"
     },
+    "hints": {
+      "needsFactor": "The account can become an administrator once it has a passkey or 2FA.",
+      "revokeFirst": "To reset 2FA, remove the administrator role first."
+    },
     "warnings": {
-      "grant": "The account will be able to manage all accounts.",
+      "grant": "The account will be able to manage all accounts. All sessions of the account end.",
       "revoke": "The account loses access to the administration immediately.",
       "block": "Sign-in with password and passkey is blocked, active sessions end.",
       "resetTwoFactor": "2FA and recovery codes are removed, active sessions end. Verify the person's identity first."

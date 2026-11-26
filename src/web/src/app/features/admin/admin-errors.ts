@@ -10,6 +10,8 @@ const conflicts: Record<string, string> = {
   'admin.self': 'admin.errors.self',
   'admin.unconfirmed': 'admin.errors.unconfirmed',
   'admin.not_applicable': 'admin.errors.notApplicable',
+  'admin.no_strong_factor': 'admin.errors.noStrongFactor',
+  'admin.target_last_factor': 'admin.errors.targetLastFactor',
 };
 
 export function adminFailure(error: HttpErrorResponse): AdminFailure {

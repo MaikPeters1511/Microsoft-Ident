@@ -31,18 +31,32 @@ export class UserDetailPage {
   protected readonly done = signal(false);
   protected readonly busy = signal(false);
 
+  /** Erklärt, warum eine naheliegende Aktion fehlt. */
+  protected readonly hints = computed<string[]>(() => {
+    const account = this.account();
+    if (!account) return [];
+    const self = account.email === this.sessions.session()?.email;
+    const isAdministrator = account.roles.includes('Administrator');
+    const shown: [string, boolean][] = [
+      ['needsFactor', !isAdministrator && account.confirmed && !account.twoFactorEnabled && account.passkeyCount === 0],
+      ['revokeFirst', isAdministrator && !self && account.twoFactorEnabled && account.passkeyCount === 0],
+    ];
+    return shown.filter(([, applies]) => applies).map(([name]) => name);
+  });
+
   /** Rein für die Bedienung; die Regeln prüft der Server. */
   protected readonly actions = computed<AdminActionName[]>(() => {
     const account = this.account();
     if (!account) return [];
     const self = account.email === this.sessions.session()?.email;
     const isAdministrator = account.roles.includes('Administrator');
+    const hasFactor = account.twoFactorEnabled || account.passkeyCount > 0;
     const offered: [AdminActionName, boolean][] = [
-      ['grant', !isAdministrator && account.confirmed],
+      ['grant', !isAdministrator && account.confirmed && hasFactor],
       ['revoke', isAdministrator && !self],
       ['block', !account.blockedAt && !self],
       ['unblock', !!account.blockedAt || !!account.lockedOutUntil],
-      ['resetTwoFactor', account.twoFactorEnabled && !self],
+      ['resetTwoFactor', account.twoFactorEnabled && !self && !(isAdministrator && account.passkeyCount === 0)],
       ['resend', !account.confirmed],
     ];
     return offered.filter(([, applies]) => applies).map(([name]) => name);
