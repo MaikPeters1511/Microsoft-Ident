@@ -1,4 +1,32 @@
-@use "bootstrap/scss/bootstrap.scss";
+// Nur die benutzten Teile von Bootstrap, damit das Startbundle im Budget bleibt. Wer eine weitere Komponente oder
+// Utility-Klasse verwendet, ergänzt sie hier; ohne den Eintrag erscheint sie ohne Wirkung.
+@use "bootstrap/scss/_config.scss" as *;
+@use "bootstrap/scss/_functions.scss" as *;
+@use "bootstrap/scss/_utilities.scss" as *;
+@use "bootstrap/scss/_root.scss" as root;
+@use "bootstrap/scss/content/_reboot.scss" as reboot;
+@use "bootstrap/scss/content/_tables.scss" as tables;
+@use "bootstrap/scss/layout/_containers.scss" as containers;
+@use "bootstrap/scss/forms/_form-control.scss" as form-control;
+@use "bootstrap/scss/forms/_labels.scss" as labels;
+@use "bootstrap/scss/forms/_form-text.scss" as form-text;
+@use "bootstrap/scss/buttons/_button.scss" as button;
+@use "bootstrap/scss/_alert.scss" as alert;
+@use "bootstrap/scss/_dialog.scss" as dialog;
+@use "bootstrap/scss/_list-group.scss" as list-group;
+@use "bootstrap/scss/_nav.scss" as nav;
+@use "bootstrap/scss/_navbar.scss" as navbar;
+@use "bootstrap/scss/_transitions.scss" as transitions;
+@use "bootstrap/scss/helpers/_theme-colors.scss" as theme-colors;
+@use "bootstrap/scss/helpers/_visually-hidden.scss" as visually-hidden;
+
+$utilities: map-get-multiple(
+  $utilities,
+  ("display", "flex-wrap", "gap", "align-items", "justify-content", "margin-top", "margin-bottom", "margin-start",
+    "width", "fg")
+);
+
+@use "bootstrap/scss/utilities/_api.scss";
 
 // WCAG 2.2 AA (1.4.3): Weiß auf der Bootstrap-Stufe 500 erreicht nur 3,56:1, nötig sind 4,5:1.
 // "base" färbt auch Links, "bg" die gefüllten Buttons. Die Prüfung läuft in Tests/E2E (axe, Hell und Dunkel).
