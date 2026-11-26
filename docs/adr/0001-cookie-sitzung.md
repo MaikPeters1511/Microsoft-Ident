@@ -16,3 +16,6 @@ Anmeldemethode und -zeit liegen in den `AuthenticationProperties` der Sitzung. E
 - Lokal ist ein Dev-Proxy nötig, produktiv ein Reverse Proxy.
 - Clients außerhalb des Browsers brauchen ein eigenes ADR.
 - Abmelden löscht das Cookie im Browser. Eine zuvor kopierte Sitzung bleibt bis zum Ablauf gültig; alle Sitzungen enden nur über den Security Stamp (z.B. Passwort zurücksetzen).
+
+## Ergänzung (2026-11-26, Security-Review)
+Das Prüfintervall von 1 Minute gilt nur für **lesende** Anfragen. Vor jeder ändernden Anfrage mit Sitzung wird der Security Stamp sofort geprüft (`RevokedSessionProtection`). Ohne diese Prüfung konnte sich eine widerrufene Sitzung innerhalb des Fensters über `RefreshSignInAsync` mit dem aktuellen Stamp erneuern und so den Passwort-Reset überstehen. Rest: Zwischen Prüfung und Änderung liegen Millisekunden ohne gemeinsame Sperre.
