@@ -148,6 +148,17 @@ public static class AdminFixture
         return actor;
     }
 
+    public static async Task<string> SecurityStampAsync(string accountId)
+    {
+        var app = await AppUnderTest.GetAsync();
+        await using var connection = new Npgsql.NpgsqlConnection(await app.GetConnectionStringAsync("appdb"));
+        await connection.OpenAsync();
+        await using var command = new Npgsql.NpgsqlCommand(
+            """SELECT "SecurityStamp" FROM "AspNetUsers" WHERE "Id" = @id""", connection);
+        command.Parameters.AddWithValue("id", accountId);
+        return (string)(await command.ExecuteScalarAsync())!;
+    }
+
     /// <summary>Protokolleinträge direkt aus der Datenbank; es gibt dafür bewusst keinen Endpoint.</summary>
     public static async Task<List<(string? ActorId, string Action)>> AuditAsync(string targetId)
     {

@@ -96,7 +96,8 @@ public class PasskeyTests
     public async Task SignIn_RequiresAConfirmedAccount()
     {
         _passkeys.AssertionAccount = Id;
-        await Assert.That(await SignInWithPasskeyHandler.Handle(new("gueltig"), _accounts, _passkeys)).IsEqualTo(Id);
+        await Assert.That(await SignInWithPasskeyHandler.Handle(new("gueltig"), _accounts, _passkeys))
+            .IsEqualTo(new VerifiedSignIn(Id, "geprueft"));
 
         _accounts.Add(Id, "ein-langes-passwort", confirmed: false);
         await Assert.That(await SignInWithPasskeyHandler.Handle(new("gueltig"), _accounts, _passkeys)).IsNull();
@@ -110,7 +111,8 @@ public class PasskeyTests
         for (var i = 0; i < 5; i++) await _accounts.RegisterFailureAsync(account);
         _passkeys.AssertionAccount = Id;
 
-        await Assert.That(await SignInWithPasskeyHandler.Handle(new("gueltig"), _accounts, _passkeys)).IsEqualTo(Id);
+        await Assert.That(await SignInWithPasskeyHandler.Handle(new("gueltig"), _accounts, _passkeys))
+            .IsEqualTo(new VerifiedSignIn(Id, "geprueft"));
     }
 
     [Test]

@@ -35,7 +35,7 @@ public class SecondFactorTests
         SignInWithPasswordHandler.Handle(new(Id, password), _accounts, _accounts, _outbox);
 
     private Task<bool> Code(string? code, bool recovery = false, string? id = Id) =>
-        SignInWithSecondFactorHandler.Handle(new(id, code, recovery), _accounts, _accounts, _factor, _outbox);
+        SignInWithSecondFactorHandler.Handle(new(id, "", code, recovery), _accounts, _accounts, _factor, _outbox);
 
     private static string Name(SignInOutcome outcome) => outcome switch
     {

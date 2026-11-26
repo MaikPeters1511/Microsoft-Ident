@@ -62,3 +62,9 @@ Feature: Administrative Aktionen
     When er dessen 2FA zurücksetzen will
     Then wird die Aktion mit dem Grund "admin.target_last_factor" abgelehnt
     And nach dem Entzug der Rolle gelingt das Zurücksetzen
+
+  # Eine während der Sperre doch entstandene Sitzung darf nach dem Entsperren nicht wieder gelten.
+  Scenario: Entsperren verwirft Sitzungsstände aus der Sperrzeit
+    Given ein Administrator und ein gesperrtes Zielkonto
+    When er das Zielkonto entsperrt und sich dabei der Sitzungsstand ändert
+    Then besitzt das Zielkonto die Rolle "User"

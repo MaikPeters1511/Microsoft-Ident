@@ -24,14 +24,15 @@ public static class PasskeyEndpoints
         anonymous.MapPost("/sign-in", async (CredentialRequest request, ISessionService session,
             IMessageBus bus, CancellationToken ct) =>
         {
-            var accountId = await bus.InvokeAsync<string?>(new SignInWithPasskey(request.CredentialJson), ct);
-            if (accountId is null)
+            if (await bus.InvokeAsync<VerifiedSignIn?>(new SignInWithPasskey(request.CredentialJson), ct)
+                is not { } verified)
                 return Failure(StatusCodes.Status401Unauthorized, "credentials.invalid");
 
             await session.EndPendingAsync();
             // Starke Anmeldung: Gerätebesitz und Benutzerverifikation. Kein zusätzlicher Code.
-            await session.StartAsync(accountId, SignInMethod.Passkey);
-            return Results.NoContent();
+            return await session.StartAsync(verified.AccountId, SignInMethod.Passkey, verified.Stamp)
+                ? Results.NoContent()
+                : Failure(StatusCodes.Status401Unauthorized, "credentials.invalid");
         })
             .WithSummary("Mit Passkey anmelden").Produces(204).ProducesProblem(401);
 

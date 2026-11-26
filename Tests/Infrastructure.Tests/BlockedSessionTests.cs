@@ -41,13 +41,13 @@ public class BlockedSessionTests
         await Assert.That(valid is not null).IsEqualTo(survives);
     }
 
-    private sealed class StampStore(ApplicationUser user) : IUserSecurityStampStore<ApplicationUser>
+    internal sealed class StampStore(ApplicationUser user) : IUserSecurityStampStore<ApplicationUser>
     {
         public Task<ApplicationUser?> FindByIdAsync(string id, CancellationToken ct) => Task.FromResult<ApplicationUser?>(user);
         public Task<string> GetUserIdAsync(ApplicationUser u, CancellationToken ct) => Task.FromResult(u.Id);
         public Task<string?> GetSecurityStampAsync(ApplicationUser u, CancellationToken ct) => Task.FromResult(u.SecurityStamp);
         public Task SetSecurityStampAsync(ApplicationUser u, string s, CancellationToken ct) => throw new NotSupportedException();
-        public Task<string?> GetUserNameAsync(ApplicationUser u, CancellationToken ct) => throw new NotSupportedException();
+        public Task<string?> GetUserNameAsync(ApplicationUser u, CancellationToken ct) => Task.FromResult(u.UserName);
         public Task SetUserNameAsync(ApplicationUser u, string? n, CancellationToken ct) => throw new NotSupportedException();
         public Task<string?> GetNormalizedUserNameAsync(ApplicationUser u, CancellationToken ct) => throw new NotSupportedException();
         public Task SetNormalizedUserNameAsync(ApplicationUser u, string? n, CancellationToken ct) => throw new NotSupportedException();

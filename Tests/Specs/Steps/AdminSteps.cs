@@ -269,6 +269,14 @@ public sealed class AdminSteps : IDisposable
     [When("er das Zielkonto sperrt")]
     public Task WhenBlocks() => SucceedsAsync("block");
 
+    [When("er das Zielkonto entsperrt und sich dabei der Sitzungsstand ändert")]
+    public async Task WhenUnblocksWithNewStamp()
+    {
+        var before = await AdminFixture.SecurityStampAsync(_target.Id);
+        await SucceedsAsync("unblock");
+        await Assert.That(await AdminFixture.SecurityStampAsync(_target.Id)).IsNotEqualTo(before);
+    }
+
     [When("er das Zielkonto entsperrt")]
     public Task WhenUnblocks() => SucceedsAsync("unblock");
 

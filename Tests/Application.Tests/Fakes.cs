@@ -40,6 +40,8 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
 
     public void SetBlocked(string id) => _accounts[id] = _accounts[id] with { Blocked = true };
 
+    public void SetStamp(string id, string stamp) => _accounts[id] = _accounts[id] with { Stamp = stamp };
+
     public int Failures(string email) => _failures.GetValueOrDefault(email);
 
     public string PasswordOf(string email) => _passwords[email];

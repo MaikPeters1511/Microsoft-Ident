@@ -9,6 +9,7 @@ internal sealed class FakeSecondFactor(FakeAccounts accounts) : ISecondFactorSer
 
     public int CodeChecks;
     public Action? OnChanged { get; set; }
+    public Action? OnVerify { get; set; }
 
     public Task<TwoFactorStatus> StatusAsync(string accountId) =>
         Task.FromResult(new TwoFactorStatus(accounts.HasTwoFactor(accountId), _recovery.Count));
@@ -20,6 +21,7 @@ internal sealed class FakeSecondFactor(FakeAccounts accounts) : ISecondFactorSer
     {
         Interlocked.Increment(ref CodeChecks);
         await Task.Yield();
+        OnVerify?.Invoke();
         return code == Code;
     }
 

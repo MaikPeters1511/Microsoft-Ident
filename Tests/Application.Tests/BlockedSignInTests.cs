@@ -39,7 +39,7 @@ public class BlockedSignInTests
         var factor = new FakeSecondFactor(accounts);
 
         var passed = await SignInWithSecondFactorHandler.Handle(
-            new(Email, FakeSecondFactor.Code, false), accounts, accounts, factor, new RecordingOutbox());
+            new(Email, "", FakeSecondFactor.Code, false), accounts, accounts, factor, new RecordingOutbox());
 
         await Assert.That(passed).IsFalse();
         await Assert.That(factor.CodeChecks).IsEqualTo(0);
@@ -56,7 +56,7 @@ public class BlockedSignInTests
         accounts.OnExclusive = () => accounts.SetBlocked(Email);
 
         var signedIn = secondFactor
-            ? await SignInWithSecondFactorHandler.Handle(new(Email, FakeSecondFactor.Code, false), accounts, accounts,
+            ? await SignInWithSecondFactorHandler.Handle(new(Email, "", FakeSecondFactor.Code, false), accounts, accounts,
                 new FakeSecondFactor(accounts), new RecordingOutbox())
             : (await SignInWithPasswordHandler.Handle(new(Email, Password), accounts, accounts, new RecordingOutbox()))
                 is SignInAllowed;

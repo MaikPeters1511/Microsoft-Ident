@@ -67,10 +67,10 @@ public class RevokedSessionTests
         public Task EndAsync() { Ended++; return Task.CompletedTask; }
         public Task<SessionInfo?> CurrentAsync() =>
             Task.FromResult<SessionInfo?>(new(SignInMethod.Passkey, DateTimeOffset.UtcNow));
-        public Task StartAsync(string accountId, SignInMethod method) => throw new NotSupportedException();
+        public Task<bool> StartAsync(string accountId, SignInMethod method, string stamp) => throw new NotSupportedException();
         public Task RefreshAsync(string accountId) => throw new NotSupportedException();
-        public Task StartPendingSecondFactorAsync(string accountId) => throw new NotSupportedException();
-        public Task<string?> PendingAccountIdAsync() => throw new NotSupportedException();
+        public Task StartPendingSecondFactorAsync(string accountId, string stamp) => throw new NotSupportedException();
+        public Task<PendingSignIn?> PendingAsync() => throw new NotSupportedException();
         public Task EndPendingAsync() => throw new NotSupportedException();
     }
 

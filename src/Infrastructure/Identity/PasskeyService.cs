@@ -54,7 +54,7 @@ public sealed class PasskeyService(SignInManager<ApplicationUser> signIn, UserMa
 
     public Task<string> RequestOptionsAsync() => signIn.MakePasskeyRequestOptionsAsync(null);
 
-    public async Task<string?> VerifyAssertionAsync(string credentialJson)
+    public async Task<VerifiedSignIn?> VerifyAssertionAsync(string credentialJson)
     {
         PasskeyAssertionResult<ApplicationUser> result;
         try
@@ -68,7 +68,8 @@ public sealed class PasskeyService(SignInManager<ApplicationUser> signIn, UserMa
 
         if (!result.Succeeded || !await ConsumeAsync(credentialJson)) return null;
         Ensure(await users.AddOrUpdatePasskeyAsync(result.User, result.Passkey)); // Signaturzähler
-        return result.User.Id;
+        // Der Stand, zu dem die geprüften Daten gehören.
+        return new(result.User.Id, result.User.SecurityStamp!);
     }
 
     public async Task<IReadOnlyList<PasskeyInfo>> ListAsync(string accountId) =>

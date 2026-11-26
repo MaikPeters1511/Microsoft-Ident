@@ -5,6 +5,7 @@ using App.Domain.Accounts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace App.Infrastructure.Identity;
 
@@ -19,12 +20,18 @@ public sealed class SessionService(SignInManager<ApplicationUser> signIn, UserMa
 
     private HttpContext Http => accessor.HttpContext ?? throw new InvalidOperationException("Kein HTTP-Kontext.");
 
-    public async Task StartAsync(string accountId, SignInMethod method)
+    public async Task<bool> StartAsync(string accountId, SignInMethod method, string stamp)
     {
+        var user = await RequireAsync(accountId);
+        // Nur ein schon verfolgtes Konto kann veraltet sein; sonst kam es gerade frisch aus dem Speicher.
+        if (database.Entry(user).State != EntityState.Detached) await database.Entry(user).ReloadAsync();
+        // Das Cookie entsteht aus genau diesem Stand. Eine spätere Änderung beendet es.
+        if (user.SecurityStamp != stamp || user.BlockedAt is not null) return false;
         var properties = new AuthenticationProperties { IsPersistent = false };
         properties.Items[MethodKey] = method.ToString();
         properties.Items[TimeKey] = time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
-        await signIn.SignInWithClaimsAsync(await RequireAsync(accountId), properties, []);
+        await signIn.SignInWithClaimsAsync(user, properties, []);
+        return true;
     }
 
     public async Task RefreshAsync(string accountId)
@@ -52,21 +59,22 @@ public sealed class SessionService(SignInManager<ApplicationUser> signIn, UserMa
 
     public Task EndAsync() => signIn.SignOutAsync();
 
-    public async Task StartPendingSecondFactorAsync(string accountId)
+    public async Task StartPendingSecondFactorAsync(string accountId, string stamp)
     {
         var user = await RequireAsync(accountId);
         var identity = new ClaimsIdentity(
-            [new Claim(AccountClaim, user.Id), new Claim(StampClaim, await users.GetSecurityStampAsync(user))],
+            [new Claim(AccountClaim, user.Id), new Claim(StampClaim, stamp)],
             IdentityConstants.TwoFactorUserIdScheme);
         await Http.SignInAsync(IdentityConstants.TwoFactorUserIdScheme, new ClaimsPrincipal(identity));
     }
 
-    public async Task<string?> PendingAccountIdAsync()
+    public async Task<PendingSignIn?> PendingAsync()
     {
         var principal = (await Http.AuthenticateAsync(IdentityConstants.TwoFactorUserIdScheme)).Principal;
         var id = principal?.FindFirstValue(AccountClaim);
         if (id is null || await users.FindByIdAsync(id) is not { } user) return null;
-        return principal!.FindFirstValue(StampClaim) == await users.GetSecurityStampAsync(user) ? id : null;
+        var stamp = principal!.FindFirstValue(StampClaim);
+        return stamp is not null && stamp == await users.GetSecurityStampAsync(user) ? new(id, stamp) : null;
     }
 
     public Task EndPendingAsync() => Http.SignOutAsync(IdentityConstants.TwoFactorUserIdScheme);

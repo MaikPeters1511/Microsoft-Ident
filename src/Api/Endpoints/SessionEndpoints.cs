@@ -50,8 +50,9 @@ public static class SessionEndpoints
         return outcome switch
         {
             // Die Sitzung gehört in die Web-Schicht, nicht in den Handler.
-            SignInAllowed allowed => await StartAsync(session, allowed.AccountId, SignInMethod.Password),
-            SecondFactorRequired required => await AwaitSecondFactorAsync(session, required.AccountId),
+            SignInAllowed allowed =>
+                await StartAsync(session, allowed.AccountId, SignInMethod.Password, allowed.Stamp),
+            SecondFactorRequired required => await AwaitSecondFactorAsync(session, required),
             SignInDenied => Failure(StatusCodes.Status401Unauthorized, "credentials.invalid"),
         };
     }
@@ -60,24 +61,24 @@ public static class SessionEndpoints
         string? code, bool isRecoveryCode, IMessageBus bus, ISessionService session, CancellationToken ct)
     {
         // Das Konto kommt aus dem Zwischenzustand, nicht aus der Anfrage.
-        var accountId = await session.PendingAccountIdAsync();
-        if (accountId is null
-            || !await bus.InvokeAsync<bool>(new SignInWithSecondFactor(accountId, code, isRecoveryCode), ct))
+        if (await session.PendingAsync() is not { } pending
+            || !await bus.InvokeAsync<bool>(
+                new SignInWithSecondFactor(pending.AccountId, pending.Stamp, code, isRecoveryCode), ct))
             return Failure(StatusCodes.Status401Unauthorized, "credentials.invalid");
 
         await session.EndPendingAsync();
-        return await StartAsync(session, accountId, SignInMethod.PasswordAndSecondFactor);
+        return await StartAsync(session, pending.AccountId, SignInMethod.PasswordAndSecondFactor, pending.Stamp);
     }
 
-    private static async Task<IResult> StartAsync(ISessionService session, string accountId, SignInMethod method)
-    {
-        await session.StartAsync(accountId, method);
-        return Results.NoContent();
-    }
+    private static async Task<IResult> StartAsync(
+        ISessionService session, string accountId, SignInMethod method, string stamp) =>
+        await session.StartAsync(accountId, method, stamp)
+            ? Results.NoContent()
+            : Failure(StatusCodes.Status401Unauthorized, "credentials.invalid");
 
-    private static async Task<IResult> AwaitSecondFactorAsync(ISessionService session, string accountId)
+    private static async Task<IResult> AwaitSecondFactorAsync(ISessionService session, SecondFactorRequired required)
     {
-        await session.StartPendingSecondFactorAsync(accountId);
+        await session.StartPendingSecondFactorAsync(required.AccountId, required.Stamp);
         return Results.Ok(new TwoFactorRequiredResponse(true));
     }
 

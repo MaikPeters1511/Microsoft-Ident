@@ -19,8 +19,10 @@ public interface IPasskeyService
 
     Task<string> RequestOptionsAsync();
 
-    /// <summary>Konto-ID bei gültiger, erstmals verwendeter Antwort; speichert den Signaturzähler.</summary>
-    Task<string?> VerifyAssertionAsync(string credentialJson);
+    /// <summary>
+    /// Konto und geprüfter Stand bei gültiger, erstmals verwendeter Antwort; speichert den Signaturzähler.
+    /// </summary>
+    Task<VerifiedSignIn?> VerifyAssertionAsync(string credentialJson);
 
     Task<IReadOnlyList<PasskeyInfo>> ListAsync(string accountId);
 

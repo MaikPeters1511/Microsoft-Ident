@@ -55,12 +55,12 @@ public class RecentAuthenticationTests
         public Task<SessionInfo?> CurrentAsync() =>
             Task.FromResult<SessionInfo?>(new(SignInMethod.Password, DateTimeOffset.UtcNow - age));
 
-        public Task StartAsync(string accountId, SignInMethod method) => throw new NotSupportedException();
+        public Task<bool> StartAsync(string accountId, SignInMethod method, string stamp) => throw new NotSupportedException();
         public Task RefreshAsync(string accountId) => throw new NotSupportedException();
         public Task EndAsync() => throw new NotSupportedException();
         public Task<bool> IsStillValidAsync() => Task.FromResult(true);
-        public Task StartPendingSecondFactorAsync(string accountId) => throw new NotSupportedException();
-        public Task<string?> PendingAccountIdAsync() => throw new NotSupportedException();
+        public Task StartPendingSecondFactorAsync(string accountId, string stamp) => throw new NotSupportedException();
+        public Task<PendingSignIn?> PendingAsync() => throw new NotSupportedException();
         public Task EndPendingAsync() => throw new NotSupportedException();
     }
 

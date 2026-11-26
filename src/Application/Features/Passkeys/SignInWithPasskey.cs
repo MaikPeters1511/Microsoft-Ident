@@ -17,14 +17,14 @@ public record SignInWithPasskey(string? CredentialJson)
 
 public static class SignInWithPasskeyHandler
 {
-    /// <summary>Die Konto-ID, oder null. Die automatische Sperre gilt hier bewusst nicht.</summary>
-    public static async Task<string?> Handle(
+    /// <summary>Konto und geprüfter Stand, oder null. Die automatische Sperre gilt hier bewusst nicht.</summary>
+    public static async Task<VerifiedSignIn?> Handle(
         SignInWithPasskey command, IAccountDirectory accounts, IPasskeyService passkeys)
     {
         if (!PasskeyInput.IsPlausible(command.CredentialJson)
-            || await passkeys.VerifyAssertionAsync(command.CredentialJson!) is not { } accountId)
+            || await passkeys.VerifyAssertionAsync(command.CredentialJson!) is not { } verified)
             return null;
         // Die Prüfung durch Identity berücksichtigt den Kontostatus nicht.
-        return await accounts.FindByIdAsync(accountId) is { Confirmed: true, Blocked: false } ? accountId : null;
+        return await accounts.FindByIdAsync(verified.AccountId) is { Confirmed: true, Blocked: false } ? verified : null;
     }
 }

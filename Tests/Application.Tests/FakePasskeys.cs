@@ -35,10 +35,11 @@ internal sealed class FakePasskeys : IPasskeyService
         return Task.CompletedTask;
     }
 
-    public Task<string?> VerifyAssertionAsync(string credentialJson)
+    public Task<VerifiedSignIn?> VerifyAssertionAsync(string credentialJson)
     {
         Interlocked.Increment(ref Verifications);
-        return Task.FromResult(credentialJson == "gueltig" ? AssertionAccount : null);
+        return Task.FromResult(credentialJson == "gueltig" && AssertionAccount is { } id
+            ? new VerifiedSignIn(id, "geprueft") : null);
     }
 
     public Task<IReadOnlyList<PasskeyInfo>> ListAsync(string accountId) =>

@@ -112,7 +112,8 @@ public sealed class AdministrationStore(UserManager<ApplicationUser> users, AppD
         user.BlockedAt = null;
         user.LockoutEnd = null;
         user.AccessFailedCount = 0;
-        Ensure(await users.UpdateAsync(user));
+        // Neuer Stamp: Was während der Sperre entstanden ist, gilt nicht wieder. Speichert auch die übrigen Felder.
+        Ensure(await users.UpdateSecurityStampAsync(user));
     }
 
     public async Task RecordAsync(string? actorId, string targetId, AdminAction action)
