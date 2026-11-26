@@ -7,12 +7,15 @@
 
   @if (errors().length) {
     <div class="alert theme-danger" role="alert">
-      @for (key of errors(); track key) {
-        <p class="mb-0">{{ t(key) }}</p>
-      }
-      @if (errors().includes('errors.credentials')) {
-        <p class="mb-0">{{ t('login.unconfirmedHint') }}</p>
-      }
+      <!-- .alert ordnet seine Kinder nebeneinander an; die Sätze sollen untereinander stehen. -->
+      <div>
+        @for (key of errors(); track key) {
+          <p class="mb-0">{{ t(key) }}</p>
+        }
+        @if (errors().includes('errors.credentials')) {
+          <p class="mb-0">{{ t('login.unconfirmedHint') }}</p>
+        }
+      </div>
     </div>
   }
   @if (rejectedEmail(); as email) {
