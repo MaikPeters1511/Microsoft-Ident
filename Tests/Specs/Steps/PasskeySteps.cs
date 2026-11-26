@@ -242,6 +242,42 @@ public sealed class PasskeySteps : IDisposable
         _response = await _api.PostAsync("/api/auth/login/two-factor", new { code = Totp.Code(_totpKey, 1) });
     }
 
+    private string _pendingAnswer = "";
+
+    [Given("eine angemeldete Person hat eine Passkey-Anmeldung begonnen")]
+    public async Task GivenStartedWhileSignedIn()
+    {
+        await GivenOwner();
+        await AddPasskeyAsync(_device);
+        _pendingAnswer = (await AnswerAsync(_api)).Answer;
+    }
+
+    [Given("ihre bisherige Sitzung wird widerrufen")]
+    public async Task GivenRevokedElsewhere()
+    {
+        (await _stranger.PostAsync("/api/auth/login", new { email = _address, password = AccountFixture.Password }))
+            .EnsureSuccessStatusCode();
+        (await _stranger.PostAsync("/api/auth/change-password",
+            new { currentPassword = AccountFixture.Password, newPassword = "ein-neues-langes-passwort" }))
+            .EnsureSuccessStatusCode();
+        (await _stranger.PostAsync("/api/auth/logout", new { })).EnsureSuccessStatusCode();
+        // Länger als das Prüfintervall im Testlauf: Die nächste Anfrage prüft den Security Stamp.
+        await Task.Delay(TimeSpan.FromSeconds(3));
+    }
+
+    [When("sie die Passkey-Anmeldung abschließt")]
+    public async Task WhenFinishes()
+    {
+        _response = await PasskeySignInAsync(_api, _pendingAnswer);
+    }
+
+    [When("sie sich abmeldet und dann die Passkey-Anmeldung abschließt")]
+    public async Task WhenLogsOutFirst()
+    {
+        await LogoutAsync();
+        _response = await PasskeySignInAsync(_api, _pendingAnswer);
+    }
+
     [Then("ist er per Passkey angemeldet")]
     public async Task ThenSignedIn()
     {

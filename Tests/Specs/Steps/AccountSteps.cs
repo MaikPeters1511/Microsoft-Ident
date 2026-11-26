@@ -293,6 +293,19 @@ public sealed class AccountSteps : IDisposable
         await AssertSessionAsync(_api, false);
     }
 
+    [When("er das richtige Passwort eingibt, das Passwort zurückgesetzt wird und er dann den App-Code eingibt")]
+    public async Task WhenResetBetweenSteps()
+    {
+        await WhenPasswordOnly();
+        using var elsewhere = new ApiClient();
+        (await elsewhere.PostAsync("/api/auth/forgot-password", new { email = _address })).EnsureSuccessStatusCode();
+        var (accountId, token) = await AccountFixture.LinkAsync(_address, "Passwort zurücksetzen", "reset-password");
+        (await elsewhere.PostAsync("/api/auth/reset-password", new { accountId, token, password = NewPassword }))
+            .EnsureSuccessStatusCode();
+        _response = await SecondFactorAsync(FreshCode());
+        await Assert.That(_response.StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+    }
+
     [When("das Passwort zurückgesetzt und mit dem neuen angemeldet wird")]
     public async Task WhenResetsPassword()
     {

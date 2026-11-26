@@ -2,6 +2,7 @@ using System.Security.Claims;
 using App.Infrastructure;
 using App.Infrastructure.Identity;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +27,7 @@ public class BlockedSessionTests
         services.AddSingleton<IUserStore<ApplicationUser>>(new StampStore(user));
         services.AddAccountIdentity();
         services.AddAccountSessions(new ConfigurationBuilder().Build());
+        services.AddSingleton<IHttpContextAccessor>(new HttpContextAccessor { HttpContext = new DefaultHttpContext() });
         await using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
         var options = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>().Options.ClaimsIdentity;

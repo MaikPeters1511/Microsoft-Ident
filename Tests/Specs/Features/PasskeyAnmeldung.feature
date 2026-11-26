@@ -55,3 +55,15 @@ Feature: Anmeldung mit Passkey
     Given ein abgemeldetes Konto mit Passkey und aktivierter 2FA
     When nur ein Passkey-Vorgang begonnen und dann ein App-Code eingereicht wird
     Then entsteht keine Passkey-Sitzung
+
+  Scenario: Passkey-Anmeldung mit einer inzwischen widerrufenen Sitzung
+    Given eine angemeldete Person hat eine Passkey-Anmeldung begonnen
+    And ihre bisherige Sitzung wird widerrufen
+    When sie die Passkey-Anmeldung abschließt
+    Then ist er per Passkey angemeldet
+
+  # Eine abgelehnte alte Sitzung darf nur sich selbst beenden. Abmelden verwirft weiterhin alles.
+  Scenario: Abmelden verwirft einen begonnenen Passkey-Vorgang
+    Given eine angemeldete Person hat eine Passkey-Anmeldung begonnen
+    When sie sich abmeldet und dann die Passkey-Anmeldung abschließt
+    Then entsteht keine Passkey-Sitzung

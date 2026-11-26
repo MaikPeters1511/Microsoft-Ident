@@ -189,6 +189,11 @@ Das System SHALL die Anmeldung mit Passkey ohne vorherige Eingabe eines Benutzer
 - **WHEN** eine Anmeldeantwort von einer nicht erlaubten Origin stammt
 - **THEN** beginnt keine Sitzung
 
+##### Scenario: Passkey-Anmeldung mit einer inzwischen widerrufenen Sitzung
+- **GIVEN** eine angemeldete Person hat eine Passkey-Anmeldung begonnen, und ihre bisherige Sitzung wird widerrufen
+- **WHEN** sie die Passkey-Anmeldung abschließt
+- **THEN** ist sie beim ersten Versuch angemeldet
+
 ##### Scenario: Gerät ohne Passkey-Unterstützung
 - **GIVEN** der Browser unterstützt keine Passkeys
 - **WHEN** die Anmeldeseite geöffnet wird

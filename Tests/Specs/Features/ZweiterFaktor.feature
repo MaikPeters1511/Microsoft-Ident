@@ -41,3 +41,8 @@ Feature: Anmeldung mit zweitem Faktor
     Given ein abgemeldetes Konto mit 2FA
     When das Passwort zurückgesetzt und mit dem neuen angemeldet wird
     Then wird weiterhin der zweite Faktor verlangt
+
+  Scenario: Eine Kontoänderung verwirft den offenen zweiten Schritt
+    Given ein abgemeldetes Konto mit 2FA
+    When er das richtige Passwort eingibt, das Passwort zurückgesetzt wird und er dann den App-Code eingibt
+    Then sind keine geschützten Inhalte erreichbar

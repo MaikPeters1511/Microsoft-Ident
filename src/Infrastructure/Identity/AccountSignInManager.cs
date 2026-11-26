@@ -13,6 +13,19 @@ public sealed class AccountSignInManager(UserManager<ApplicationUser> users, IHt
     IUserConfirmation<ApplicationUser> confirmation)
     : SignInManager<ApplicationUser>(users, accessor, claims, options, logger, schemes, confirmation)
 {
-    public override async Task<ApplicationUser?> ValidateSecurityStampAsync(ClaimsPrincipal? principal) =>
-        await base.ValidateSecurityStampAsync(principal) is { BlockedAt: null } user ? user : null;
+    private const string Rejected = "app.sessionRejected";
+
+    public override async Task<ApplicationUser?> ValidateSecurityStampAsync(ClaimsPrincipal? principal)
+    {
+        var user = await base.ValidateSecurityStampAsync(principal) is { BlockedAt: null } found ? found : null;
+        if (user is null) Context.Items[Rejected] = true;
+        return user;
+    }
+
+    // Eine abgelehnte Sitzung beendet nur sich selbst. Ein begonnener Anmeldevorgang gehört nicht zu ihr: Der offene
+    // zweite Faktor hängt selbst am Security Stamp, der Passkey-Vorgang ist eine einmalige Challenge.
+    // Wer sich abmeldet, verwirft weiterhin alles.
+    public override Task SignOutAsync() => Context.Items.ContainsKey(Rejected)
+        ? Context.SignOutAsync(IdentityConstants.ApplicationScheme)
+        : base.SignOutAsync();
 }
