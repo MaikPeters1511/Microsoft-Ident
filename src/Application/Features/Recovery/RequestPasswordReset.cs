@@ -12,10 +12,11 @@ public record RequestPasswordReset(string? Email)
 public static class RequestPasswordResetHandler
 {
     public static async Task Handle(RequestPasswordReset command, IAccountDirectory accounts,
-        ICredentialService credentials, IMailOutbox outbox, PublicUrl url)
+        ICredentialService credentials, IMailOutbox outbox, PublicUrl url, MailQuota quota)
     {
         if (!EmailAddress.TryCreate(command.Email, out var email)
-            || await accounts.FindByEmailAsync(email) is not { } account)
+            || await accounts.FindByEmailAsync(email) is not { } account
+            || !quota.TryTake(AccountMailKind.PasswordReset, account.Email))
             return;
         var token = await credentials.CreatePasswordResetTokenAsync(account);
         var link = new Uri(url.Value,

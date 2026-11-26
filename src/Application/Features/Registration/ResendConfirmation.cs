@@ -11,10 +11,12 @@ public record ResendConfirmation(string? Email)
 
 public static class ResendConfirmationHandler
 {
-    public static async Task Handle(ResendConfirmation command, IAccountDirectory accounts, IMailOutbox outbox, PublicUrl url)
+    public static async Task Handle(
+        ResendConfirmation command, IAccountDirectory accounts, IMailOutbox outbox, PublicUrl url, MailQuota quota)
     {
         if (EmailAddress.TryCreate(command.Email, out var email)
-            && await accounts.FindByEmailAsync(email) is { Confirmed: false } account)
+            && await accounts.FindByEmailAsync(email) is { Confirmed: false } account
+            && quota.TryTake(AccountMailKind.Confirmation, account.Email))
             await ConfirmationMail.QueueAsync(account, accounts, outbox, url);
     }
 }

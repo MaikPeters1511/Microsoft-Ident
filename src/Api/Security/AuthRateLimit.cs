@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
 
 namespace App.Api.Security;
@@ -32,12 +34,27 @@ public static class AuthRateLimit
             options.AddPolicy(TokenPolicy, context => PerSource(context, TokenFactor));
         });
 
+    /// <summary>Die Quelle, für die gezählt wird. Bei IPv6 das /64-Netz: Eine Quelle verfügt meist darüber.</summary>
+    public static string PartitionKey(IPAddress? address)
+    {
+        if (address is null) return "unknown";
+        if (address.IsIPv4MappedToIPv6) return address.MapToIPv4().ToString();
+        if (address.AddressFamily != AddressFamily.InterNetworkV6) return address.ToString();
+        var bytes = address.GetAddressBytes();
+        Array.Clear(bytes, 8, 8);
+        return $"{new IPAddress(bytes)}/64";
+    }
+
     private static RateLimitPartition<string> PerSource(HttpContext context, int factor)
     {
         var limit = context.RequestServices.GetRequiredService<IConfiguration>()
             .GetValue("RateLimit:PermitLimit", DefaultLimit) * factor;
-        return RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) });
+        // Gleitend, damit sich an der Grenze zweier Fenster nicht die doppelte Menge senden lässt.
+        return RateLimitPartition.GetSlidingWindowLimiter(
+            PartitionKey(context.Connection.RemoteIpAddress),
+            _ => new SlidingWindowRateLimiterOptions
+            {
+                PermitLimit = limit, Window = TimeSpan.FromMinutes(1), SegmentsPerWindow = 6,
+            });
     }
 }

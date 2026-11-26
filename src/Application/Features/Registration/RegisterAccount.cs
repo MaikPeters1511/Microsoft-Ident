@@ -19,7 +19,7 @@ public union RegisterAccountResult(RegistrationAccepted, RegistrationRejected);
 public static class RegisterAccountHandler
 {
     public static async Task<RegisterAccountResult> Handle(
-        RegisterAccount command, IAccountDirectory accounts, IMailOutbox outbox, PublicUrl url)
+        RegisterAccount command, IAccountDirectory accounts, IMailOutbox outbox, PublicUrl url, MailQuota quota)
     {
         var errors = new List<string>();
         if (!EmailAddress.TryCreate(command.Email, out var email)) errors.Add("email.invalid");
@@ -34,14 +34,15 @@ public static class RegisterAccountHandler
             var created = await accounts.TryCreateAsync(new(email, password, Language.From(command.Language), theme));
             if (created is not null)
             {
-                await ConfirmationMail.QueueAsync(created, accounts, outbox, url);
+                if (quota.TryTake(AccountMailKind.Confirmation, created.Email))
+                    await ConfirmationMail.QueueAsync(created, accounts, outbox, url);
                 return new RegistrationAccepted();
             }
             existing = await accounts.FindByEmailAsync(email); // paralleles Anlegen
         }
         else accounts.SpendPasswordHashTime(password);
 
-        if (existing is not null)
+        if (existing is not null && quota.TryTake(AccountMailKind.AlreadyRegistered, existing.Email))
             await outbox.QueueAsync(new(AccountMailKind.AlreadyRegistered, existing.Email, existing.Language.Code, null));
         return new RegistrationAccepted();
     }

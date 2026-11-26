@@ -174,6 +174,34 @@ public sealed class SessionSteps : IDisposable
         _second = (known.StatusCode, await known.Content.ReadAsStringAsync());
     }
 
+    private readonly List<(System.Net.HttpStatusCode Status, string Body)> _repeated = [];
+
+    [When("fünfmal nacheinander die Wiederherstellung für seine Adresse angefordert wird")]
+    public async Task WhenRequestsFiveTimes()
+    {
+        for (var i = 0; i < 5; i++)
+        {
+            using var response = await _api.PostAsync("/api/auth/forgot-password", new { email = _address });
+            _repeated.Add((response.StatusCode, await response.Content.ReadAsStringAsync()));
+        }
+    }
+
+    [Then("ist jede der fünf Antworten gleich")]
+    public async Task ThenFiveEqual()
+    {
+        await Assert.That(_repeated.Count).IsEqualTo(5);
+        await Assert.That(_repeated.Distinct().Single().Status).IsEqualTo(System.Net.HttpStatusCode.Accepted);
+    }
+
+    [Then("das Konto erhält drei Nachrichten")]
+    public async Task ThenThreeMails()
+    {
+        await Mailbox.WaitForAsync(_address, "Passwort zurücksetzen", count: 3);
+        await Task.Delay(TimeSpan.FromSeconds(3)); // Zeit für eine vierte, die es nicht geben darf
+        await Assert.That((await Mailbox.ForAsync(_address)).Count(m => m.Subject == "Passwort zurücksetzen"))
+            .IsEqualTo(3);
+    }
+
     [Then("ist die Rückmeldung gleich")]
     public async Task ThenSameFeedback() => await Assert.That(_first).IsEqualTo(_second);
 

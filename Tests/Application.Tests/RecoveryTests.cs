@@ -10,10 +10,11 @@ public class RecoveryTests
     private const string New = "ein-neues-langes-passwort";
     private readonly FakeAccounts _accounts = new();
     private readonly RecordingOutbox _outbox = new();
+    private readonly MailQuota _quota = new(TimeProvider.System);
     private static readonly PublicUrl Url = new(new Uri("https://app.test"));
 
     private Task Request(string email) =>
-        RequestPasswordResetHandler.Handle(new(email), _accounts, _accounts, _outbox, Url);
+        RequestPasswordResetHandler.Handle(new(email), _accounts, _accounts, _outbox, Url, _quota);
 
     private Task<PasswordResetOutcome> Reset(string? accountId, string? token, string? password) =>
         ResetPasswordHandler.Handle(new(accountId, token, password), _accounts, _outbox);
@@ -26,6 +27,16 @@ public class RecoveryTests
         await Request(email);
 
         await Assert.That(_outbox.Sent).IsEmpty();
+    }
+
+    [Test]
+    public async Task RepeatedRequests_SendOnlyThreeLinks()
+    {
+        _accounts.Add("a@example.test", Old, confirmed: true);
+
+        for (var i = 0; i < 5; i++) await Request("a@example.test");
+
+        await Assert.That(_outbox.Sent.Count).IsEqualTo(3);
     }
 
     // So holt der Inhaber des Postfachs eine fremd vorab belegte Adresse zurück.

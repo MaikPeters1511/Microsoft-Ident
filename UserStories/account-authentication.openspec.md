@@ -245,6 +245,15 @@ Das System SHALL das Zurücksetzen des Passworts über einen einmal verwendbaren
 - **WHEN** ein abgelaufener oder verwendeter Link benutzt wird
 - **THEN** bleibt das Passwort unverändert
 
+#### Requirement: Begrenzung von Nachrichten
+Durch anonyme Anfragen ausgelöste Nachrichten MUST je Art und Empfänger auf 3 in 15 Minuten begrenzt sein. Die Antwort an die anfragende Person MUST dabei unverändert bleiben.
+
+##### Scenario: Wiederholte Anforderung einer Nachricht
+- **GIVEN** ein bestätigtes Konto
+- **WHEN** fünfmal nacheinander die Passwort-Wiederherstellung für seine Adresse angefordert wird
+- **THEN** ist jede der fünf Antworten gleich
+- **AND** das Konto erhält drei Nachrichten
+
 #### Requirement: 2FA einrichten und deaktivieren
 Das System SHALL Kontoinhabern 2FA per Authenticator-App (TOTP) anbieten. Die Aktivierung MUST erst nach Eingabe eines gültigen Codes wirksam werden und 10 einmal verwendbare Wiederherstellungscodes einmalig anzeigen. Aktivieren, Deaktivieren und Erneuern der Codes MUST eine höchstens 5 Minuten alte Anmeldung verlangen. Der Inhaber MUST über Aktivierung, Deaktivierung und neue Codes benachrichtigt werden.
 

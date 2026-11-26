@@ -17,7 +17,8 @@ public static class TwoFactorEndpoints
             .WithSummary("Status der 2FA").Produces<TwoFactorStatus>(200);
 
         // Jede Änderung an 2FA verlangt eine frische Anmeldung.
-        var changes = app.MapGroup("/api/auth/two-factor").AddEndpointFilter<RecentAuthenticationFilter>()
+        var changes = app.MapGroup("/api/auth/two-factor").RequireRateLimiting(AuthRateLimit.Policy)
+            .AddEndpointFilter<RecentAuthenticationFilter>()
             .AddEndpointFilter<AdminFactorProtectionFilter>();
 
         changes.MapPost("/setup", async (HttpContext http, ISessionService session, IMessageBus bus, CancellationToken ct) =>
@@ -27,7 +28,7 @@ public static class TwoFactorEndpoints
             await session.RefreshAsync(http.User.AccountId()); // neuer Schlüssel ändert den Security Stamp
             return Secret(http, setup);
         })
-            .WithSummary("2FA-Einrichtung beginnen").Produces<AuthenticatorSetup>(200).ProducesProblem(403).ProducesProblem(409);
+            .WithSummary("2FA-Einrichtung beginnen").Produces<AuthenticatorSetup>(200).ProducesProblem(403).ProducesProblem(409).ProducesProblem(429);
 
         changes.MapPost("/enable", async (CodeRequest request, HttpContext http, ISessionService session,
             IMessageBus bus, CancellationToken ct) =>
@@ -39,7 +40,7 @@ public static class TwoFactorEndpoints
             await session.RefreshAsync(http.User.AccountId());
             return Secret(http, new RecoveryCodesResponse(codes));
         })
-            .WithSummary("2FA aktivieren").Produces<RecoveryCodesResponse>(200).ProducesProblem(403);
+            .WithSummary("2FA aktivieren").Produces<RecoveryCodesResponse>(200).ProducesProblem(403).ProducesProblem(429);
 
         changes.MapPost("/disable", async (HttpContext http, ISessionService session, IMessageBus bus, CancellationToken ct) =>
         {
@@ -58,7 +59,7 @@ public static class TwoFactorEndpoints
                     throw new InvalidOperationException($"Unbekannter Status {status}.");
             }
         })
-            .WithSummary("2FA deaktivieren").Produces(204).ProducesProblem(403).ProducesProblem(409);
+            .WithSummary("2FA deaktivieren").Produces(204).ProducesProblem(403).ProducesProblem(409).ProducesProblem(429);
 
         changes.MapPost("/recovery-codes", async (HttpContext http, IMessageBus bus, CancellationToken ct) =>
         {
@@ -66,7 +67,7 @@ public static class TwoFactorEndpoints
                 new RegenerateRecoveryCodes(http.User.AccountId()), ct);
             return codes is null ? Results.Conflict() : Secret(http, new RecoveryCodesResponse(codes));
         })
-            .WithSummary("Neue Wiederherstellungscodes").Produces<RecoveryCodesResponse>(200).ProducesProblem(403).ProducesProblem(409);
+            .WithSummary("Neue Wiederherstellungscodes").Produces<RecoveryCodesResponse>(200).ProducesProblem(403).ProducesProblem(409).ProducesProblem(429);
     }
 
     // Schlüssel und Codes dürfen in keinem Cache landen.

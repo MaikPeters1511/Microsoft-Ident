@@ -22,3 +22,9 @@ Feature: Passwort-Wiederherstellung
     Given ein unbestätigtes Konto, das eine fremde Person angelegt hat
     When der Inhaber der Adresse das Passwort zurücksetzt
     Then ist das Konto bestätigt und nur sein neues Passwort gilt
+
+  Scenario: Wiederholte Anforderung einer Nachricht
+    Given ein bestätigtes Konto
+    When fünfmal nacheinander die Wiederherstellung für seine Adresse angefordert wird
+    Then ist jede der fünf Antworten gleich
+    And das Konto erhält drei Nachrichten

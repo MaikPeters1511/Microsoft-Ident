@@ -56,6 +56,31 @@ public class RequestProtectionTests
         await Assert.That(third).IsEqualTo(HttpStatusCode.TooManyRequests);
     }
 
+    // Die Prüfung greift vor der Autorisierung; ohne Sitzung genügt deshalb für den Nachweis.
+    [Test]
+    [Arguments("setup")]
+    [Arguments("enable")]
+    [Arguments("disable")]
+    [Arguments("recovery-codes")]
+    public async Task TwoFactorChanges_AboveLimit_AreRejected(string change)
+    {
+        await using var factory = WithLimit(1);
+        using var client = factory.CreateClient(Https);
+        var token = await TokenAsync(client);
+        async Task<HttpStatusCode> SendAsync()
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/auth/two-factor/{change}")
+            {
+                Content = JsonContent.Create(new { code = "000000" }),
+            };
+            request.Headers.Add("X-XSRF-TOKEN", token);
+            return (await client.SendAsync(request)).StatusCode;
+        }
+
+        await Assert.That(await SendAsync()).IsEqualTo(HttpStatusCode.Unauthorized);
+        await Assert.That(await SendAsync()).IsEqualTo(HttpStatusCode.TooManyRequests);
+    }
+
     // Die SPA holt vor jedem POST ein Token; das darf das Kontingent der Anmeldefunktionen nicht verbrauchen.
     [Test]
     public async Task FetchingTokens_DoesNotConsumeTheAuthLimit()

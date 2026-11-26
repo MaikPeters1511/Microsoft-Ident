@@ -5,6 +5,7 @@ using App.Api.OpenApi;
 using App.Api.Security;
 using App.Application.Abstractions;
 using App.Application.Features.Administration;
+using App.Application.Features.Mail;
 using App.Application.Features.Registration;
 using App.Infrastructure;
 using App.Infrastructure.Identity;
@@ -22,6 +23,7 @@ builder.Services.AddSpaAntiforgery();
 builder.Services.AddAuthRateLimit();
 builder.AddInfrastructure();
 builder.Services.AddScoped<IMailOutbox, WolverineMailOutbox>();
+builder.Services.AddSingleton<MailQuota>();
 builder.Services.AddSingleton(new PublicUrl(new Uri(builder.Configuration["App:PublicUrl"]
     ?? throw new InvalidOperationException("App:PublicUrl ist nicht konfiguriert."))));
 builder.Services.AddSingleton(InitialAdministrator.From(builder.Configuration["Admin:InitialEmail"]));
