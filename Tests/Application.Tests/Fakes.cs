@@ -81,7 +81,11 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
     private readonly Dictionary<string, AccountRef> _accounts = new(StringComparer.OrdinalIgnoreCase);
 
     public int Count => _accounts.Count;
-    public int HashSpent { get; private set; }
+    private int _hashSpent;
+    public int HashSpent => _hashSpent;
+
+    /// <summary>Wird je Hash aufgerufen, aber nur im asynchronen Ablauf, der ihn gesetzt hat.</summary>
+    public AsyncLocal<Action?> OnHashInThisFlow { get; } = new();
 
     public void MarkConfirmed(string email) => _accounts[email] = _accounts[email] with { Confirmed = true };
 
@@ -112,7 +116,11 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
         return Task.FromResult(true);
     }
 
-    public void SpendPasswordHashTime(string password) => HashSpent++;
+    public void SpendPasswordHashTime(string password)
+    {
+        Interlocked.Increment(ref _hashSpent);
+        OnHashInThisFlow.Value?.Invoke();
+    }
 }
 
 internal sealed class RecordingOutbox : IMailOutbox

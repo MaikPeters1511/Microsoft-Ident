@@ -10,8 +10,10 @@ internal sealed class FakeUnknownSignIns(FakeAccounts accounts) : IUnknownSignIn
 
     public int Accesses { get; private set; }
 
+    private int _hashesUnderLock;
+
     /// <summary>Passwort-Hashes, die unter der Sperre berechnet wurden.</summary>
-    public int HashesUnderLock { get; private set; }
+    public int HashesUnderLock => _hashesUnderLock;
 
     public async Task<T> ExclusiveAsync<T>(EmailAddress email, Func<Task<T>> action)
     {
@@ -19,11 +21,11 @@ internal sealed class FakeUnknownSignIns(FakeAccounts accounts) : IUnknownSignIn
         try
         {
             Accesses++;
-            var before = accounts.HashSpent;
+            // Gilt nur für diesen Aufrufweg. Ein gemeinsamer Zähler zählte Hashes mit, die andere Versuche
+            // gleichzeitig außerhalb der Sperre berechnen.
+            accounts.OnHashInThisFlow.Value = () => Interlocked.Increment(ref _hashesUnderLock);
             await Task.Yield(); // ohne Sperre liefen sich parallele Versuche hier in die Quere
-            var result = await action();
-            HashesUnderLock += accounts.HashSpent - before;
-            return result;
+            return await action();
         }
         finally { _exclusive.Release(); }
     }
