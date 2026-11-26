@@ -1,0 +1,15 @@
+# Abdeckung der Spec-Scenarios
+
+Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen hier nicht.
+
+| Scenario | Datei | Test |
+|---|---|---|
+| Anfrage ohne Schutz gegen Fälschung | `Tests/Api.Tests/RequestProtectionTests.cs` | `Post_WithoutAntiforgeryToken_IsRejected` |
+| Zu viele Anfragen | `Tests/Api.Tests/RequestProtectionTests.cs` | `AnonymousAuthRequests_AboveLimit_AreRejected` |
+| Anmeldung liegt zu lange zurück | `Tests/Api.Tests/RecentAuthenticationTests.cs` | `SensitiveChange_WithOldSignIn_RequiresReauthentication` |
+| Gerät ohne Passkey-Unterstützung | `Tests/web/passkey-sign-in.spec.ts` | `Gerät ohne Passkey-Unterstützung` |
+| Sprache als Besucher wechseln | `Tests/E2E/PreferenceTests.cs` | `LanguageAndTheme_ApplyImmediately_AndSurviveReload` |
+| Theme wechseln | `Tests/E2E/PreferenceTests.cs` | `LanguageAndTheme_ApplyImmediately_AndSurviveReload` |
+| Systemeinstellung folgen | `Tests/E2E/PreferenceTests.cs` | `SystemTheme_FollowsTheOperatingSystem` |
+| Konfiguration nach der Ersteinrichtung | `Tests/Application.Tests/AdministrationTests.cs` | `WithExistingAdministrator_ConfigurationHasNoEffect` |
+| Registrierung und Anmeldung per Tastatur | `Tests/E2E/KeyboardTests.cs` | `RegisterAndSignIn_ByKeyboardOnly` |
