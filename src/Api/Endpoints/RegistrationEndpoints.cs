@@ -10,6 +10,7 @@ public static class RegistrationEndpoints
     {
         var group = app.MapGroup("/api/auth").AllowAnonymous().RequireRateLimiting(AuthRateLimit.Policy);
 
+        // Beantwortet wird nach der Prüfung der Eingaben; das Konto entsteht danach.
         group.MapPost("/register", async (RegisterAccount command, IMessageBus bus, CancellationToken ct) =>
         {
             var result = await bus.InvokeAsync<RegisterAccountResult>(command, ct);

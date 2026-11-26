@@ -1,5 +1,6 @@
 using App.Application.Abstractions;
 using App.Application.Features.Mail;
+using App.Application.Features.Registration;
 using App.Domain.Accounts;
 
 namespace App.Application.Tests;
@@ -81,6 +82,9 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
     private readonly Dictionary<string, AccountRef> _accounts = new(StringComparer.OrdinalIgnoreCase);
 
     public int Count => _accounts.Count;
+
+    /// <summary>Zugriffe, deren Dauer davon abhängen kann, ob es ein Konto gibt.</summary>
+    public int Lookups { get; private set; }
     private int _hashSpent;
     public int HashSpent => _hashSpent;
 
@@ -92,11 +96,15 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
     public Task<IReadOnlyList<string>> ValidatePasswordAsync(string password) =>
         Task.FromResult<IReadOnlyList<string>>(password.Length < 12 ? ["password.tooShort"] : []);
 
-    public Task<AccountRef?> FindByEmailAsync(EmailAddress email) =>
-        Task.FromResult(_accounts.GetValueOrDefault(email.Value));
+    public Task<AccountRef?> FindByEmailAsync(EmailAddress email)
+    {
+        Lookups++;
+        return Task.FromResult(_accounts.GetValueOrDefault(email.Value));
+    }
 
     public Task<AccountRef?> TryCreateAsync(NewAccount account)
     {
+        Lookups++;
         var created = new AccountRef(account.Email.Value, account.Email.Value, account.Language, Confirmed: false);
         if (!_accounts.TryAdd(created.Email, created)) return Task.FromResult<AccountRef?>(null);
         _passwords[created.Id] = account.Password;
@@ -130,6 +138,17 @@ internal sealed class RecordingOutbox : IMailOutbox
     public Task QueueAsync(AccountMail mail)
     {
         Sent.Add(mail);
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class RecordingRegistrations : IRegistrationQueue
+{
+    public List<CompleteRegistration> Items { get; } = [];
+
+    public Task QueueAsync(CompleteRegistration registration)
+    {
+        Items.Add(registration);
         return Task.CompletedTask;
     }
 }

@@ -22,6 +22,7 @@ builder.Services.AddSpaAntiforgery();
 builder.Services.AddAuthRateLimit();
 builder.AddInfrastructure();
 builder.Services.AddScoped<IMailOutbox, WolverineMailOutbox>();
+builder.Services.AddScoped<IRegistrationQueue, WolverineRegistrationQueue>();
 builder.Services.AddSingleton<MailQuota>();
 builder.Services.AddSingleton(new PublicUrl(new Uri(builder.Configuration["App:PublicUrl"]
     ?? throw new InvalidOperationException("App:PublicUrl ist nicht konfiguriert."))));

@@ -12,8 +12,53 @@ public class RegistrationTests
     private readonly MailQuota _quota = new(TimeProvider.System);
     private static readonly PublicUrl Url = new(new Uri("https://app.test"));
 
-    private Task<RegisterAccountResult> Register(string email, string password = "ein-langes-passwort") =>
-        RegisterAccountHandler.Handle(new(email, password, "en", "Dark"), _accounts, _outbox, Url, _quota);
+    private readonly RecordingRegistrations _queue = new();
+
+    private Task<RegisterAccountResult> Accept(string email, string password = "ein-langes-passwort", string theme = "Dark") =>
+        RegisterAccountHandler.Handle(new(email, password, "en", theme), _accounts, _queue);
+
+    private Task CompleteAsync(CompleteRegistration registration) =>
+        CompleteRegistrationHandler.Handle(registration, _accounts, _outbox, Url, _quota);
+
+    /// <summary>Beide Schritte nacheinander, wie in der Anwendung.</summary>
+    private async Task<RegisterAccountResult> Register(string email, string password = "ein-langes-passwort")
+    {
+        var queued = _queue.Items.Count;
+        var result = await Accept(email, password);
+        if (_queue.Items.Count > queued) await CompleteAsync(_queue.Items[^1]);
+        return result;
+    }
+
+    // Die Antwort darf nicht davon abhängen, ob die Adresse vergeben ist: Vorher wird nichts nachgeschlagen.
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task ValidRegistration_IsAcceptedAndQueued_WithoutLookingUpTheAddress(bool taken)
+    {
+        if (taken) _accounts.Add("da@example.test", "ein-langes-passwort", confirmed: true);
+
+        var result = await Accept("da@example.test");
+
+        await Assert.That(result is RegistrationAccepted).IsTrue();
+        await Assert.That(_accounts.Lookups).IsEqualTo(0);
+        await Assert.That(_queue.Items.Count).IsEqualTo(1);
+        await Assert.That(_outbox.Sent).IsEmpty();
+    }
+
+    [Test]
+    [Arguments("Dark", Theme.Dark)]
+    [Arguments("gibt-es-nicht", Theme.System)]
+    [Arguments("7", Theme.System)]
+    public async Task QueuedRegistration_CarriesCheckedValues(string theme, Theme expected)
+    {
+        await Accept("  Neu@Example.test ", theme: theme);
+
+        var queued = _queue.Items.Single();
+        EmailAddress.TryCreate("  Neu@Example.test ", out var address);
+        await Assert.That(queued.Email).IsEqualTo(address);
+        await Assert.That(queued.Language.Code).IsEqualTo("en");
+        await Assert.That(queued.Theme).IsEqualTo(expected);
+    }
 
     [Test]
     public async Task NewAddress_CreatesAccount_AndSendsConfirmation()
@@ -51,6 +96,8 @@ public class RegistrationTests
         var errors = result switch { RegistrationRejected r => r.Errors, RegistrationAccepted => [] };
         await Assert.That(errors).Contains(error);
         await Assert.That(_accounts.Count).IsEqualTo(0);
+        await Assert.That(_accounts.Lookups).IsEqualTo(0);
+        await Assert.That(_queue.Items).IsEmpty();
         await Assert.That(_outbox.Sent).IsEmpty();
     }
 

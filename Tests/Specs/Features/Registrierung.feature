@@ -31,3 +31,9 @@ Feature: Registrierung
   Scenario: E-Mail-Adresse ist ungültig
     When ein Besucher sich mit einer ungültigen Adresse registriert
     Then wird die Registrierung wegen "email.invalid" abgelehnt
+
+  Scenario: Die Antwort wartet nicht auf die Kontoanlage
+    Given Konten können gerade nicht gespeichert werden
+    When ein Besucher sich währenddessen mit gültiger Adresse und gültigem Passwort registriert
+    Then wird die Registrierung angenommen, ohne auf das Speichern zu warten
+    And die Bestätigungsnachricht kommt an, sobald wieder gespeichert werden kann

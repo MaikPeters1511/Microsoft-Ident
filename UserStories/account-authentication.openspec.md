@@ -32,13 +32,19 @@
 ### ADDED Requirements
 
 #### Requirement: Registrierung
-Das System SHALL das Anlegen eines Kontos mit E-Mail-Adresse und Passwort ermöglichen. Das Passwort MUST mindestens 12 Zeichen lang sein; Zusammensetzungsregeln gibt es nicht. Die Antwort MUST NOT verraten, ob zu einer Adresse bereits ein Konto existiert. Jede syntaktisch gültige Adresse MUST registrierbar sein, auch mit Sonderzeichen.
+Das System SHALL das Anlegen eines Kontos mit E-Mail-Adresse und Passwort ermöglichen. Das Passwort MUST mindestens 12 Zeichen lang sein; Zusammensetzungsregeln gibt es nicht. Die Antwort MUST NOT verraten, ob zu einer Adresse bereits ein Konto existiert. Jede syntaktisch gültige Adresse MUST registrierbar sein, auch mit Sonderzeichen. Eine gültige Registrierung MUST beantwortet werden, ohne auf die Prüfung, ob die Adresse vergeben ist, oder auf die Kontoanlage zu warten.
 
 ##### Scenario: Neues Konto registrieren
 - **GIVEN** zur Adresse existiert kein Konto
 - **WHEN** ein Besucher sich mit gültiger Adresse und gültigem Passwort registriert
 - **THEN** entsteht ein unbestätigtes Konto
 - **AND** eine Bestätigungsnachricht wird an die Adresse gesendet
+
+##### Scenario: Die Antwort wartet nicht auf die Kontoanlage
+- **GIVEN** Konten können gerade nicht gespeichert werden
+- **WHEN** ein Besucher sich mit gültiger Adresse und gültigem Passwort registriert
+- **THEN** wird die Registrierung sofort angenommen
+- **AND** die Bestätigungsnachricht kommt an, sobald wieder gespeichert werden kann
 
 ##### Scenario: Adresse mit Sonderzeichen
 - **WHEN** ein Besucher sich mit einer gültigen Adresse mit Apostroph oder Umlaut registriert
