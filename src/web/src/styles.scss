@@ -13,3 +13,11 @@
 main {
   overflow-wrap: break-word;
 }
+
+// Bootstrap wählt den hellen Pfeil der Auswahlfelder nur bei data-bs-theme="dark".
+// Bei "System" fehlt das Attribut; ohne diese Regel stünde ein dunkler Pfeil auf dunklem Grund.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme]) select.form-control {
+    background-image: var(--control-select-bg-dark);
+  }
+}

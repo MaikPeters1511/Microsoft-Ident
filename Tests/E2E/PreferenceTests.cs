@@ -39,4 +39,17 @@ public class PreferenceTests
 
         await Assert.That(await BackgroundAsync(page)).IsNotEqualTo(light);
     }
+
+    // Der Pfeil der Auswahlfelder ist ein Hintergrundbild; axe prüft dessen Kontrast nicht.
+    [Test]
+    public async Task SystemTheme_Dark_UsesTheLightSelectArrow()
+    {
+        await using var session = await Browsers.NewSessionAsync(ColorScheme.Dark);
+        var page = session.Page;
+        await page.GotoAsync("/login");
+
+        var arrow = await page.Field("Sprache").EvaluateAsync<string>("e => getComputedStyle(e).backgroundImage");
+
+        await Assert.That(arrow).Contains("ffffff");
+    }
 }
