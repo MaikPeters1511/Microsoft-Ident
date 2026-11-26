@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using App.Api;
 using App.Api.Endpoints;
+using App.Api.OpenApi;
 using App.Api.Security;
 using App.Application.Abstractions;
 using App.Application.Features.Administration;
@@ -16,6 +17,7 @@ using Wolverine.ErrorHandling;
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.Services.AddProblemDetails();
+builder.Services.AddApiDocumentation();
 builder.Services.AddSpaAntiforgery();
 builder.Services.AddAuthRateLimit();
 builder.AddInfrastructure();
@@ -64,6 +66,8 @@ app.MapTwoFactor();
 app.MapProfile();
 app.MapPasskeys();
 app.MapAdmin();
+// Beschreibung der API nur in der Entwicklung.
+if (app.Environment.IsDevelopment()) app.MapOpenApi().AllowAnonymous();
 
 if (!string.IsNullOrEmpty(app.Configuration.GetConnectionString("appdb")))
 {

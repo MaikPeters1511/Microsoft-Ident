@@ -17,19 +17,22 @@ public static class ProfileEndpoints
     public static void MapProfile(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/profile", async (ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            Results.Ok(await bus.InvokeAsync<Profile>(new GetProfile(user.AccountId()), ct)));
+            Results.Ok(await bus.InvokeAsync<Profile>(new GetProfile(user.AccountId()), ct)))
+            .WithSummary("Eigenes Profil lesen").Produces<Profile>(200);
 
         app.MapPut("/api/profile/display-name",
             async (DisplayNameRequest request, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
                 await bus.InvokeAsync<bool>(new UpdateDisplayName(user.AccountId(), request.DisplayName), ct)
                     ? Results.NoContent()
-                    : Errors(["displayName.invalid"]));
+                    : Errors(["displayName.invalid"]))
+            .WithSummary("Anzeigenamen ändern").Produces(204);
 
         app.MapPut("/api/profile/preferences",
             async (PreferencesRequest request, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
                 await bus.InvokeAsync<bool>(new UpdatePreferences(user.AccountId(), request.Language, request.Theme), ct)
                     ? Results.NoContent()
-                    : Errors(["preferences.invalid"]));
+                    : Errors(["preferences.invalid"]))
+            .WithSummary("Sprache und Theme speichern").Produces(204);
 
         app.MapPost("/api/auth/change-password", async (ChangePasswordRequest request, ClaimsPrincipal user,
             ISessionService session, IMessageBus bus, CancellationToken ct) =>
@@ -48,7 +51,8 @@ public static class ProfileEndpoints
                 default:
                     throw new InvalidOperationException($"Unbekannter Status {outcome.Status}.");
             }
-        }).RequireRateLimiting(AuthRateLimit.Policy);
+        }).RequireRateLimiting(AuthRateLimit.Policy)
+            .WithSummary("Eigenes Passwort ändern").Produces(204);
     }
 
     private static IResult Errors(string[] codes) =>

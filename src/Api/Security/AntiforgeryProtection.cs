@@ -35,5 +35,6 @@ public static class AntiforgeryProtection
             context.Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken!,
                 new CookieOptions { HttpOnly = false, Secure = true, SameSite = SameSiteMode.Strict, Path = "/" });
             return Results.NoContent();
-        }).AllowAnonymous().RequireRateLimiting(AuthRateLimit.TokenPolicy);
+        }).AllowAnonymous().RequireRateLimiting(AuthRateLimit.TokenPolicy)
+            .WithSummary("Antiforgery-Token als Cookie ausstellen").Produces(204);
 }

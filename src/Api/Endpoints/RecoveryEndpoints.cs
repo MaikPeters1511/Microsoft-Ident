@@ -17,7 +17,8 @@ public static class RecoveryEndpoints
         {
             await bus.PublishAsync(command);
             return Results.Accepted();
-        });
+        })
+            .WithSummary("Wiederherstellung anfordern").Produces(202);
 
         group.MapPost("/reset-password", async (ResetPassword command, IMessageBus bus, CancellationToken ct) =>
         {
@@ -31,7 +32,8 @@ public static class RecoveryEndpoints
                 PasswordResetStatus.InvalidPassword => Errors([.. outcome.Errors]),
                 _ => throw new InvalidOperationException($"Unbekannter Status {outcome.Status}."),
             };
-        });
+        })
+            .WithSummary("Passwort mit Link neu setzen").Produces(204);
     }
 
     private static IResult Errors(string[] codes) =>

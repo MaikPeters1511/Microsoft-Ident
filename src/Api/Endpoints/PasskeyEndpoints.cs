@@ -18,7 +18,8 @@ public static class PasskeyEndpoints
         var anonymous = app.MapGroup("/api/auth/passkeys").AllowAnonymous().RequireRateLimiting(AuthRateLimit.Policy);
 
         anonymous.MapPost("/request-options", async (IMessageBus bus, CancellationToken ct) =>
-            Options(await bus.InvokeAsync<string>(new CreatePasskeyRequestOptions(), ct)));
+            Options(await bus.InvokeAsync<string>(new CreatePasskeyRequestOptions(), ct)))
+            .WithSummary("WebAuthn-Optionen zur Anmeldung").Produces<System.Text.Json.JsonElement>(200);
 
         anonymous.MapPost("/sign-in", async (CredentialRequest request, ISessionService session,
             IMessageBus bus, CancellationToken ct) =>
@@ -31,10 +32,12 @@ public static class PasskeyEndpoints
             // Starke Anmeldung: Gerätebesitz und Benutzerverifikation. Kein zusätzlicher Code.
             await session.StartAsync(accountId, SignInMethod.Passkey);
             return Results.NoContent();
-        });
+        })
+            .WithSummary("Mit Passkey anmelden").Produces(204).ProducesProblem(401);
 
         app.MapGet("/api/auth/passkeys", async (ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            Results.Ok(await bus.InvokeAsync<IReadOnlyList<PasskeyInfo>>(new ListPasskeys(user.AccountId()), ct)));
+            Results.Ok(await bus.InvokeAsync<IReadOnlyList<PasskeyInfo>>(new ListPasskeys(user.AccountId()), ct)))
+            .WithSummary("Eigene Passkeys auflisten").Produces<IReadOnlyList<PasskeyInfo>>(200);
 
         app.MapPut("/api/auth/passkeys/{id}", async (string id, PasskeyNameRequest request, ClaimsPrincipal user,
             IMessageBus bus, CancellationToken ct) =>
@@ -47,7 +50,8 @@ public static class PasskeyEndpoints
                 RenameStatus.NotFound => Results.NotFound(),
                 _ => throw new InvalidOperationException($"Unbekannter Status {status}."),
             };
-        });
+        })
+            .WithSummary("Passkey umbenennen").Produces(204).ProducesProblem(404);
 
         // Neue und entfernte Zugangswege verlangen eine frische Anmeldung.
         var changes = app.MapGroup("/api/auth/passkeys").AddEndpointFilter<RecentAuthenticationFilter>()
@@ -56,7 +60,8 @@ public static class PasskeyEndpoints
         changes.MapPost("/creation-options", async (HttpContext http, IMessageBus bus, CancellationToken ct) =>
             await bus.InvokeAsync<string?>(new CreatePasskeyOptions(http.User.AccountId()), ct) is { } json
                 ? Options(json)
-                : Failure(StatusCodes.Status409Conflict, "passkey.limit"));
+                : Failure(StatusCodes.Status409Conflict, "passkey.limit"))
+            .WithSummary("WebAuthn-Optionen zur Registrierung").Produces<System.Text.Json.JsonElement>(200).ProducesProblem(403).ProducesProblem(409);
 
         changes.MapPost("/register", async (CredentialRequest request, ClaimsPrincipal user,
             IMessageBus bus, CancellationToken ct) =>
@@ -70,12 +75,14 @@ public static class PasskeyEndpoints
                 RegisterPasskeyStatus.LimitReached => Failure(StatusCodes.Status409Conflict, "passkey.limit"),
                 _ => throw new InvalidOperationException($"Unbekannter Status {status}."),
             };
-        });
+        })
+            .WithSummary("Passkey speichern").Produces(204).ProducesProblem(403).ProducesProblem(409);
 
         changes.MapDelete("/{id}", async (string id, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
             await bus.InvokeAsync<bool>(new RemovePasskey(user.AccountId(), id), ct)
                 ? Results.NoContent()
-                : Results.NotFound());
+                : Results.NotFound())
+            .WithSummary("Passkey löschen").Produces(204).ProducesProblem(403).ProducesProblem(404);
     }
 
     private static IResult Options(string json) => Results.Content(json, "application/json");

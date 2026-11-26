@@ -17,28 +17,36 @@ public static class AdminEndpoints
 
         // POST, damit Suchbegriffe (E-Mail-Teile) nicht in Request-Logs landen.
         users.MapPost("/search", async (AccountSearchRequest request, IMessageBus bus, CancellationToken ct) =>
-            Results.Ok(await bus.InvokeAsync<AccountPage>(new SearchAccounts(request.Search, request.Page), ct)));
+            Results.Ok(await bus.InvokeAsync<AccountPage>(new SearchAccounts(request.Search, request.Page), ct)))
+            .WithSummary("Konten suchen, seitenweise").Produces<AccountPage>(200);
 
         users.MapGet("/{id}", async (string id, IMessageBus bus, CancellationToken ct) =>
             await bus.InvokeAsync<AccountDetails?>(new GetAccountDetails(id), ct) is { } details
                 ? Results.Ok(details)
-                : Results.NotFound());
+                : Results.NotFound())
+            .WithSummary("Kontodetails ohne Geheimnisse").Produces<AccountDetails>(200).ProducesProblem(404);
 
         users.MapPost("/{id}/resend-confirmation",
             (string id, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-                ChangeAsync(user, id, AdminAction.ResendConfirmation, bus, ct));
+                ChangeAsync(user, id, AdminAction.ResendConfirmation, bus, ct))
+            .WithSummary("Bestätigung erneut senden").Produces(204).ProducesProblem(404).ProducesProblem(409);
 
         var sensitive = users.MapGroup("").AddEndpointFilter<RecentAuthenticationFilter>();
         sensitive.MapPut("/{id}/administrator", (string id, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            ChangeAsync(user, id, AdminAction.GrantAdministrator, bus, ct));
+            ChangeAsync(user, id, AdminAction.GrantAdministrator, bus, ct))
+            .WithSummary("Rolle Administrator vergeben").Produces(204).ProducesProblem(404).ProducesProblem(409);
         sensitive.MapDelete("/{id}/administrator", (string id, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            ChangeAsync(user, id, AdminAction.RevokeAdministrator, bus, ct));
+            ChangeAsync(user, id, AdminAction.RevokeAdministrator, bus, ct))
+            .WithSummary("Rolle Administrator entziehen").Produces(204).ProducesProblem(404).ProducesProblem(409);
         sensitive.MapPost("/{id}/block", (string id, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            ChangeAsync(user, id, AdminAction.Block, bus, ct));
+            ChangeAsync(user, id, AdminAction.Block, bus, ct))
+            .WithSummary("Konto administrativ sperren").Produces(204).ProducesProblem(404).ProducesProblem(409);
         sensitive.MapPost("/{id}/unblock", (string id, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            ChangeAsync(user, id, AdminAction.Unblock, bus, ct));
+            ChangeAsync(user, id, AdminAction.Unblock, bus, ct))
+            .WithSummary("Administrative und automatische Sperre aufheben").Produces(204).ProducesProblem(404).ProducesProblem(409);
         sensitive.MapPost("/{id}/reset-two-factor", (string id, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            ChangeAsync(user, id, AdminAction.ResetTwoFactor, bus, ct));
+            ChangeAsync(user, id, AdminAction.ResetTwoFactor, bus, ct))
+            .WithSummary("2FA eines Kontos zurücksetzen").Produces(204).ProducesProblem(404).ProducesProblem(409);
     }
 
     private static async Task<IResult> ChangeAsync(

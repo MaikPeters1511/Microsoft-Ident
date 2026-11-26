@@ -6,12 +6,15 @@ using Wolverine;
 
 namespace App.Api.Endpoints;
 
+public record RecoveryCodesResponse(IReadOnlyList<string> RecoveryCodes);
+
 public static class TwoFactorEndpoints
 {
     public static void MapTwoFactor(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/auth/two-factor", async (ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-            Results.Ok(await bus.InvokeAsync<TwoFactorStatus>(new GetTwoFactorStatus(user.AccountId()), ct)));
+            Results.Ok(await bus.InvokeAsync<TwoFactorStatus>(new GetTwoFactorStatus(user.AccountId()), ct)))
+            .WithSummary("Status der 2FA").Produces<TwoFactorStatus>(200);
 
         // Jede Änderung an 2FA verlangt eine frische Anmeldung.
         var changes = app.MapGroup("/api/auth/two-factor").AddEndpointFilter<RecentAuthenticationFilter>()
@@ -23,7 +26,8 @@ public static class TwoFactorEndpoints
             if (setup is null) return Results.Conflict();
             await session.RefreshAsync(http.User.AccountId()); // neuer Schlüssel ändert den Security Stamp
             return Secret(http, setup);
-        });
+        })
+            .WithSummary("2FA-Einrichtung beginnen").Produces<AuthenticatorSetup>(200).ProducesProblem(403).ProducesProblem(409);
 
         changes.MapPost("/enable", async (CodeRequest request, HttpContext http, ISessionService session,
             IMessageBus bus, CancellationToken ct) =>
@@ -33,22 +37,25 @@ public static class TwoFactorEndpoints
             if (codes is null)
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["errors"] = ["code.invalid"] });
             await session.RefreshAsync(http.User.AccountId());
-            return Secret(http, new { recoveryCodes = codes });
-        });
+            return Secret(http, new RecoveryCodesResponse(codes));
+        })
+            .WithSummary("2FA aktivieren").Produces<RecoveryCodesResponse>(200).ProducesProblem(403);
 
         changes.MapPost("/disable", async (HttpContext http, ISessionService session, IMessageBus bus, CancellationToken ct) =>
         {
             if (!await bus.InvokeAsync<bool>(new DisableTwoFactor(http.User.AccountId()), ct)) return Results.Conflict();
             await session.RefreshAsync(http.User.AccountId());
             return Results.NoContent();
-        });
+        })
+            .WithSummary("2FA deaktivieren").Produces(204).ProducesProblem(403).ProducesProblem(409);
 
         changes.MapPost("/recovery-codes", async (HttpContext http, IMessageBus bus, CancellationToken ct) =>
         {
             var codes = await bus.InvokeAsync<IReadOnlyList<string>?>(
                 new RegenerateRecoveryCodes(http.User.AccountId()), ct);
-            return codes is null ? Results.Conflict() : Secret(http, new { recoveryCodes = codes });
-        });
+            return codes is null ? Results.Conflict() : Secret(http, new RecoveryCodesResponse(codes));
+        })
+            .WithSummary("Neue Wiederherstellungscodes").Produces<RecoveryCodesResponse>(200).ProducesProblem(403).ProducesProblem(409);
     }
 
     // Schlüssel und Codes dürfen in keinem Cache landen.
