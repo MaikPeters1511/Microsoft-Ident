@@ -1,9 +1,9 @@
 namespace App.Application.Features.Session;
 
 /// <summary>
-/// Mindestdauer eines gezählten Fehlversuchs unter der Sperre. Gleichzeitige Versuche laufen dort nacheinander;
-/// ohne feste Dauer verrieten schon wenige Millisekunden Unterschied je Versuch, ob es ein Konto gibt.
-/// Wirkt nur, solange die Arbeit kürzer ist als das Fenster.
+/// Mindestdauer jeder Prüfung eines Passworts oder Codes unter der Sperre, gelungen oder nicht. Gleichzeitige
+/// Versuche laufen dort nacheinander; ohne feste Dauer verriete die Zeit, ob es ein Konto gibt oder ob das
+/// Passwort richtig war. Wirkt nur, solange die Arbeit kürzer ist als das Fenster.
 /// </summary>
 public sealed class AttemptSlot(TimeSpan duration, TimeProvider time)
 {

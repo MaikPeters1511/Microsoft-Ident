@@ -14,14 +14,14 @@ public static class CredentialGate
         {
             if (await credentials.IsLockedAsync(account)) return (false, true, false);
             var started = slot.Start();
-            if (!await verify())
-            {
-                var locksNow = await credentials.RegisterFailureAsync(account);
-                await slot.FillAsync(started);
-                return (false, false, locksNow);
-            }
-            if (resetFailuresOnSuccess) await credentials.ResetFailuresAsync(account);
-            return (true, false, false);
+            var verified = await verify();
+            var locksNow = false;
+            if (!verified) locksNow = await credentials.RegisterFailureAsync(account);
+            else if (resetFailuresOnSuccess) await credentials.ResetFailuresAsync(account);
+            // Gelungen oder nicht: Beide Wege belegen dasselbe Fenster. Auch eine gelungene Prüfung kann
+            // abgelehnt werden (unbestätigt, gesperrt), und dann darf die Dauer nichts verraten.
+            await slot.FillAsync(started);
+            return (verified, false, locksNow);
         });
 
         // Außerhalb der Kontosperre, damit wartende Anfragen nicht unnötig blockieren.

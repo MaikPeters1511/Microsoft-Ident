@@ -91,7 +91,7 @@ Das System SHALL die Anmeldung erst für bestätigte Konten zulassen. Die Bestä
 - **AND** nur für ein unbestätigtes Konto wird eine Nachricht gesendet
 
 #### Requirement: Anmeldung mit Passwort
-Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die Grenze MUST auch bei gleichzeitigen Anfragen gelten. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, unbestätigtem Konto, automatischer und administrativer Sperre unterscheiden. Die Meldung MUST allgemein auf eine mögliche ausstehende Bestätigung hinweisen und das erneute Senden der Bestätigungsnachricht anbieten. Fehlgeschlagene Anmeldungen für unbekannte Adressen MUST nach derselben Zähl- und Sperrregel verarbeitet werden wie für vorhandene Konten. Von unbekannten Adressen MUST NOT der Klartext gespeichert werden.
+Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die Grenze MUST auch bei gleichzeitigen Anfragen gelten. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, unbestätigtem Konto, automatischer und administrativer Sperre unterscheiden. Die Meldung MUST allgemein auf eine mögliche ausstehende Bestätigung hinweisen und das erneute Senden der Bestätigungsnachricht anbieten. Fehlgeschlagene Anmeldungen für unbekannte Adressen MUST nach derselben Zähl- und Sperrregel verarbeitet werden wie für vorhandene Konten. Von unbekannten Adressen MUST NOT der Klartext gespeichert werden. Auch die Dauer MUST NOT erkennen lassen, ob bei einer abgelehnten Anmeldung das Passwort richtig war. Jede Prüfung eines Passworts oder Codes MUST deshalb dieselbe Mindestdauer belegen, ob sie gelingt oder nicht.
 
 ##### Scenario: Erfolgreiche Anmeldung
 - **GIVEN** ein bestätigtes Konto
@@ -103,6 +103,12 @@ Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermö
 - **WHEN** jemand sich mit unbekannter Adresse oder falschem Passwort anmeldet
 - **THEN** beginnt keine Sitzung
 - **AND** die Fehlermeldung ist in beiden Fällen gleich
+
+##### Scenario: Abgelehnte Anmeldung verrät das richtige Passwort nicht
+- **GIVEN** ein unbestätigtes oder administrativ gesperrtes Konto
+- **WHEN** jemand sich einmal mit falschem und einmal mit richtigem Passwort anmeldet
+- **THEN** ist die Rückmeldung beide Male dieselbe
+- **AND** beide Prüfungen belegen mindestens dieselbe Zeitspanne
 
 ##### Scenario: Unbestätigtes Konto
 - **GIVEN** ein unbestätigtes Konto
@@ -560,6 +566,7 @@ Entfällt.
 - **2026-11-26 (Security-Review):** Behoben ohne Änderung der Requirements: Widerrufene Sitzungen können auch innerhalb der Prüfminute nichts mehr ändern. App-Codes gelten jetzt in jeder Schreibweise nur einmal (M2). Offene Befunde M1 und M3 würden Requirements ändern, siehe `docs/security/review-2026-11.md`.
 - **2026-11-26 (Security-Review M1, vom Product Owner freigegeben):** *MODIFIED* „Anmeldung mit Passwort“: Ein unbestätigtes Konto erhält dieselbe Rückmeldung wie falsche Zugangsdaten. Der bisherige eigene Hinweis verriet über Registrieren und Anmelden, ob eine Adresse vergeben war.
 - **2026-11-26 (Review M3, vom Product Owner freigegeben):** *MODIFIED* „Rollen“ (erster Administrator braucht einen zweiten Faktor und entsteht beim Start), „Administrative Aktionen“ (Rolle nur mit Faktor, Beförderung beendet Sitzungen, kein 2FA-Reset beim letzten Faktor), „Schutz der Anmeldeverfahren von Administratoren“ (letzter Faktor bleibt).
+- **2026-11-27 (Security-Review M4, vom Product Owner freigegeben):** *MODIFIED* „Anmeldung mit Passwort“: Auch gelungene Prüfungen belegen die Mindestdauer. Sonst verriet die Dauer einer Ablehnung das richtige Passwort und über Registrieren und Anmelden, ob eine Adresse vergeben war.
 
 ## 4. UI/UX Requirements
 - **Seiten:** Registrieren, Bestätigung, Anmelden, zweiter Faktor, Passwort vergessen, Passwort zurücksetzen, Profil (Bereiche *Allgemein*, *Darstellung & Sprache*, *Sicherheit* mit Passwort, 2FA und Passkeys), Administration (Kontoliste, Kontodetail)

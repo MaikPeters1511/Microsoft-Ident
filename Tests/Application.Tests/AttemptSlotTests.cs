@@ -68,9 +68,46 @@ public class AttemptSlotTests
         await Assert.That(_accounts.TimeUnderLock).IsGreaterThanOrEqualTo(AtLeast);
     }
 
+    // Eine gelungene Prüfung muss gleich lang sein: Bei einem unbestätigten oder gesperrten Konto folgt trotzdem
+    // eine Ablehnung, und eine kurze Dauer verriete dann das richtige Passwort.
     [Test]
-    public async Task SuccessfulSignIn_IsNotDelayed() =>
-        await Assert.That(await DurationOf(() => SignIn(Known, Right))).IsLessThan(Quick);
+    public async Task SuccessfulCheck_FillsTheSlotUnderTheLock()
+    {
+        await SignIn(Known, Right);
+
+        await Assert.That(_accounts.TimeUnderLock).IsGreaterThanOrEqualTo(AtLeast);
+    }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task DeniedSignIn_FillsTheSlot_WithRightAndWrongPassword(bool blocked)
+    {
+        const string other = "b@example.test";
+        _accounts.Add(other, Right, confirmed: blocked);
+        if (blocked) _accounts.SetBlocked(other);
+
+        foreach (var password in new[] { Wrong, Right })
+        {
+            var denied = false;
+            var duration = await DurationOf(async () => denied = await SignIn(other, password) is SignInDenied);
+
+            await Assert.That(denied).IsTrue();
+            await Assert.That(duration).IsGreaterThanOrEqualTo(AtLeast);
+        }
+    }
+
+    [Test]
+    public async Task CorrectSecondFactor_FillsTheSlotUnderTheLock()
+    {
+        _accounts.SetTwoFactor(Known, true);
+
+        var signedIn = await SignInWithSecondFactorHandler.Handle(new(Known, "", FakeSecondFactor.Code, false),
+            _accounts, _accounts, new FakeSecondFactor(_accounts), new RecordingOutbox(), _slot);
+
+        await Assert.That(signedIn).IsTrue();
+        await Assert.That(_accounts.TimeUnderLock).IsGreaterThanOrEqualTo(AtLeast);
+    }
 
     // Gesperrt wird nicht gezählt; diese Versuche waren schon vorher nicht unterscheidbar.
     [Test]

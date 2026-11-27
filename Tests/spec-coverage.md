@@ -32,3 +32,4 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Nordlicht endet beim Verlassen der Seite | `Tests/E2E/AuroraTests.cs` | `LeavingThePage_ReleasesTheAurora` |
 | Gerät ohne Grafikunterstützung | `Tests/E2E/AuroraTests.cs` | `WithoutWebGl_SignInStillWorks` |
 | Grafikverbindung geht verloren | `Tests/E2E/AuroraTests.cs` | `LostContext_ShowsTheUsualBackground` |
+| Abgelehnte Anmeldung verrät das richtige Passwort nicht | `Tests/Application.Tests/AttemptSlotTests.cs` | `DeniedSignIn_FillsTheSlot_WithRightAndWrongPassword` |
