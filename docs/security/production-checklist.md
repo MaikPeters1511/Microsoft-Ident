@@ -1,6 +1,6 @@
 # Vor einem Produktivbetrieb
 
-**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Etappe 2 (Härtung) ist umgesetzt, aber noch nicht abgenommen. Die Etappen 3 und 4 sind offen.
+**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Etappe 2 (Härtung) ist abgenommen (2026-11-27). Die Etappen 3 und 4 sind offen.
 
 ## Etappe 1: abgenommen ([Spec](../../UserStories/specs/production-runtime.openspec.md), [ADR 0008](../adr/0008-zielbetrieb-mit-compose.md))
 - Container mit HTTPS-Eingang; von außen ist nur er erreichbar.
@@ -17,7 +17,7 @@
 - Passkeys im Zielbetrieb mit echten Geräten prüfen.
 - Getestet ist nur arm64.
 
-## Etappe 2: umgesetzt, noch nicht abgenommen ([Spec](../../UserStories/production-hardening.openspec.md), [ADR 0009](../adr/0009-haertung-des-zielbetriebs.md))
+## Etappe 2: abgenommen ([Spec](../../UserStories/specs/production-runtime.openspec.md), [ADR 0009](../adr/0009-haertung-des-zielbetriebs.md))
 - Data-Protection-Schlüssel mit einem Zertifikat des Betriebs verschlüsselt; ohne passendes Zertifikat kein Start.
 - Content-Security-Policy ohne `unsafe-*`, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`.
 - Getrennte Datenbankkonten; die API kann das Admin-Protokoll nur ergänzen.

@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 11, ASP.NET Core Data Protection, Npgsql, PostgreSQL 18.6, nginx 1.30 (`sub_filter`, `map`), Docker Compose, TUnit, Playwright mit installiertem Google Chrome.
 
-**Spec:** `UserStories/production-hardening.openspec.md` (Annahmen mit der Zustimmung zum Plan bestätigt).
+**Spec:** `UserStories/archive/2026-11-27-production-hardening.openspec.md` (Annahmen mit der Zustimmung zum Plan bestätigt).
 
 ## Beim Planen erprobt (2026-11-27, Wegwerf-Versuche im Scratchpad)
 | Frage | Ergebnis |

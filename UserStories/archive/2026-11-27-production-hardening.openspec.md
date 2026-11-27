@@ -1,8 +1,8 @@
 # Change: Härtung des Zielbetriebs (Produktionsreife, Etappe 2)
 
-> **Status:** in-progress (umgesetzt am 2026-11-27, Abnahme offen)
-> Ablage: `UserStories/production-hardening.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-production-hardening.openspec.md`)
-> Baut auf [production-runtime](specs/production-runtime.openspec.md) auf. Offene Punkte: `docs/security/production-checklist.md`.
+> **Status:** archived (abgenommen am 2026-11-27; Requirements in [production-runtime](../specs/production-runtime.openspec.md))
+> Ablage: `UserStories/archive/2026-11-27-production-hardening.openspec.md`
+> Baut auf [production-runtime](../specs/production-runtime.openspec.md) auf. Offene Punkte: `docs/security/production-checklist.md`.
 
 ## 1. Proposal (Why & What)
 - **Why:** Der Zielbetrieb läuft, schützt sich aber nur teilweise:
@@ -173,4 +173,4 @@ Siehe `docs/superpowers/plans/2026-11-27-17-production-hardening.md`.
 - [x] `scripts/verify.sh` läuft vollständig grün.
 - [x] README, `.env.example`, ADR und Checkliste beschreiben die neuen Dateien, den Zertifikatswechsel und die Ausnahmen. Sie weisen darauf hin, dass der Verlust des Zertifikats für die Schlüssel 2FA unbrauchbar macht.
 - [x] Die lokale Entwicklung mit `aspire start` funktioniert unverändert, vorhandene lokale Daten bleiben erhalten.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.

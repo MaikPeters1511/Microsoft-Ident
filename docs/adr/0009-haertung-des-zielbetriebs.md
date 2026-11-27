@@ -3,7 +3,7 @@
 Status: angenommen (2026-11-27)
 
 ## Kontext
-Der Zielbetrieb aus [ADR 0008](0008-zielbetrieb-mit-compose.md) lief mit unverschlüsselten Data-Protection-Schlüsseln, dem Verwalterkonto der Datenbank, einer Datenbankverbindung ohne TLS, ohne Sicherheitsheader der Oberfläche und ohne Einschränkungen der Container ([Spec](../../UserStories/production-hardening.openspec.md)).
+Der Zielbetrieb aus [ADR 0008](0008-zielbetrieb-mit-compose.md) lief mit unverschlüsselten Data-Protection-Schlüsseln, dem Verwalterkonto der Datenbank, einer Datenbankverbindung ohne TLS, ohne Sicherheitsheader der Oberfläche und ohne Einschränkungen der Container ([Spec](../../UserStories/specs/production-runtime.openspec.md)).
 
 ## Entscheidung
 - **Schlüssel verschlüsselt** mit einem Zertifikat des Betriebs (eingebaute X.509-Verschlüsselung). Frühere Paare stehen zum Entschlüsseln in einer eigenen Datei und müssen **dauerhaft** bleiben.

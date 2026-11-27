@@ -78,7 +78,7 @@ Außerhalb von Development startet die API nur mit vollständigen Einstellungen,
 Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDomain`) und funktionieren nur unter `https://localhost:4200`.
 
 ## Zielbetrieb
-**Noch nicht produktionsreif:** Etappe 2 (Härtung) ist umgesetzt, aber noch nicht abgenommen; die Etappen 3 und 4 sind offen (Zuverlässigkeit, Betrieb mit Sicherung), siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
+**Noch nicht produktionsreif:** Die Etappen 3 und 4 sind offen (Zuverlässigkeit, Betrieb mit Sicherung), siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
 
 Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([Spec](UserStories/specs/production-runtime.openspec.md), [ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md); Härtung: [ADR 0009](docs/adr/0009-haertung-des-zielbetriebs.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
 
