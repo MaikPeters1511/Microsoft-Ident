@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 11, Angular 22, Docker Compose (lokal 5.7.1), nginx. **Keine neuen NuGet- oder npm-Pakete** (`KeyPerFile` gehört zum ASP.NET-Framework; Datenbankprüfung und Test-Zertifikate ohne Zusatzpaket). Keine EF-Migration.
 
-**Spec:** `UserStories/production-runtime.openspec.md` (Annahmen mit der Zustimmung zum Plan bestätigt).
+**Spec:** `UserStories/archive/2026-11-27-production-runtime.openspec.md` (Annahmen mit der Zustimmung zum Plan bestätigt).
 
 ## Downloads (mit der Freigabe der Ausführung genehmigt)
 | Image (Digest beim Planen) | Quelle | Größe komprimiert (arm64) |
@@ -580,3 +580,5 @@ In `Tests/spec-coverage.md` 18 Zeilen: die obigen 13 und aus `Tests/Api.Tests`: 
 - 13 statt 11 Betriebstests und 18 statt 16 Zeilen in `spec-coverage.md` (zwei Scenarios zur Sperrliste).
 
 **Offen:** nur arm64 getestet; echte Besucheradressen auf einem Linux-Server, Passkeys im Zielbetrieb und die Sperrliste der CA des Betriebs sind nicht geprüft. Beim `npm ci` im Image warnt npm, dass für 4 Pakete Installationsskripte noch nicht freigegeben sind; der Build gelingt. Die Etappen 2 bis 4 sind offen.
+
+Vom User abgenommen am 2026-11-27; die Spec ist archiviert.

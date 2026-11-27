@@ -1,40 +1,14 @@
-# Change: Lauffähig im Zielbetrieb (Produktionsreife, Etappe 1)
+# Capability: production-runtime
 
-> **Status:** in-progress (umgesetzt, noch nicht abgenommen)
-> Ablage: `UserStories/production-runtime.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-production-runtime.openspec.md`)
-> Baut auf `account-authentication.openspec.md` auf. Offene Punkte: `docs/security/production-checklist.md`.
+> Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
+> Quelle: [production-runtime](../archive/2026-11-27-production-runtime.openspec.md), abgenommen am 2026-11-27.
+> Das ist Etappe 1 der Produktionsreife. **Die Anwendung ist damit noch nicht produktionsreif** ([Checkliste](../../docs/security/production-checklist.md)). Entwurf: [ADR 0008](../../docs/adr/0008-zielbetrieb-mit-compose.md).
 
-## 1. Proposal (Why & What)
-- **Why:** Die Anwendung läuft nur in der lokalen Entwicklung. Es gibt keine Container, keinen Weg für Schemaänderungen im Betrieb, keine Anmeldung am Mailserver und keine Einrichtung für den Betrieb hinter einem Eingang.
-- **What Changes:**
-  - Anbieterneutraler Betrieb in Containern: Eingang mit HTTPS (liefert die Oberfläche und leitet an die API weiter), API, PostgreSQL und ein einmaliger Schritt für das Datenbankschema
-  - Prüfung der Einstellungen beim Start
-  - richtige Besucheradresse hinter dem Eingang
-  - Gesundheitsprüfungen im Betrieb, nur intern
-  - E-Mail-Versand über den eigenen Mailserver, verschlüsselt, auf Wunsch mit Anmeldung
-  - ein Skript, das alles lokal prüft
-- **Impact:** Infrastructure (Mail), Api (Start, Eingang, Gesundheit), neue Dateien für den Betrieb. Keine Änderung an Domain, Oberfläche oder Datenbankschema.
-- **Entscheidungen des Product Owners (2026-11-27):** Hosting noch offen; Betrieb nur im internen Netz; eigener Mailserver; Repository und Tests vorerst nur lokal.
+## Voraussetzungen des Betriebs
+- Interner DNS-Name (keine IP-Adresse), Zertifikat und Schlüssel dafür als Dateien; alle Geräte vertrauen der ausstellenden Stelle.
+- Der Mailserver kann TLS. Für sein Zertifikat und jedes Zwischenzertifikat nennt die Zertifizierungsstelle eine Sperrliste **per HTTP**, die aus dem API-Container erreichbar ist.
 
-**Vom Product Owner mit der Zustimmung zum Plan bestätigt (2026-11-27):**
-- Die Anwendung bekommt einen **internen DNS-Namen**. Passkeys funktionieren nicht mit einer IP-Adresse.
-- Zertifikat und Schlüssel für diesen Namen stellt der Betrieb als Dateien bereit (etwa von einer internen Zertifizierungsstelle), und alle Geräte vertrauen der ausstellenden Stelle.
-- Der Mailserver kann **TLS** (STARTTLS oder durchgehend). Unverschlüsselten Versand gibt es außerhalb der Entwicklung nicht.
-
-**Während der Umsetzung entschieden (2026-11-27):** Die Prüfung auf Widerruf bleibt eingeschaltet („Mit Sperrliste“). Die Betriebstests zeigten, dass ohne abrufbare Sperrliste keine Nachricht versendet wird. Die ausstellende Zertifizierungsstelle MUSS deshalb für das Zertifikat des Mailservers und jedes Zwischenzertifikat eine Sperrliste **per HTTP** anbieten, die aus dem API-Container erreichbar ist, und die Adresse im Zertifikat nennen (CRL Distribution Point). Ob die Zertifizierungsstelle des Betriebs das erfüllt, ist noch nicht geprüft.
-
-**Nicht enthalten (spätere Etappen):** verschlüsselte Data-Protection-Schlüssel, Content-Security-Policy und HSTS der Oberfläche, Container-Härtung, eingeschränkte Datenbankrechte, verschlüsselte Datenbankverbindung (Etappe 2); dauerhafte Zustellung von E-Mails und Alarme (Etappe 3); Sicherung und Wiederherstellung, Aufbewahrung der Logs, Betriebshandbuch, Lasttest (Etappe 4). Außerdem: CI, ein Deployment auf einen echten Server, anbieterspezifische Dienste, Kubernetes.
-
-**Nach dieser Etappe ist die Anwendung noch nicht produktionsreif.**
-
-## 2. User Stories
-- Als Betrieb möchte ich die Anwendung mit einer Konfiguration starten, damit sie auf einem Server im internen Netz läuft.
-- Als Betrieb möchte ich beim Start klar erfahren, welche Einstellung fehlt oder falsch ist.
-- Als Benutzer möchte ich Nachrichten der Anwendung auch im Betrieb erhalten.
-
-## 3. Requirements (Delta)
-
-### ADDED Requirements
+## Requirements
 
 #### Requirement: Betrieb in Containern
 Das System SHALL sich als Zusammenstellung von Containern betreiben lassen: Eingang, API, Datenbank und ein einmaliger Schritt für das Schema. Von außen MUST nur der Eingang erreichbar sein. Er MUST die Oberfläche und die API unter derselben Adresse über HTTPS mit mindestens TLS 1.2 ausliefern und Anfragen ohne Verschlüsselung auf HTTPS umleiten. Zertifikate und Geheimnisse MUST NOT in Images oder im Repository liegen; Geheimnisse MUST als Dateien bereitgestellt werden. Konten, 2FA und Passkeys MUST einen Neustart und neu erstellte Container überstehen.
@@ -149,37 +123,3 @@ Das System SHALL Nachrichten außerhalb der Entwicklung ausschließlich verschl�
 - **GIVEN** nur ein Benutzername oder nur ein Passwort ist angegeben
 - **WHEN** die API außerhalb der Entwicklung startet
 - **THEN** startet sie nicht
-
-### MODIFIED Requirements
-Keine.
-
-### REMOVED Requirements
-Keine.
-
-## 4. UI/UX Requirements
-Keine.
-
-## 5. API & Backend Requirements
-- Keine neuen fachlichen Endpoints. Die Beschreibung der API bleibt auf die Entwicklung beschränkt.
-
-## 7. Design (Technischer Ansatz)
-- **Eingang:** nginx ohne Root-Rechte. Er liefert den Angular-Build aus, beendet TLS, leitet `/api` weiter und **überschreibt** die Angaben zur Besucheradresse, statt sie anzuhängen.
-- **API:** .NET-11-Image, intern per HTTP, nur im Netz der Container. `ForwardedHeaders` mit genau dem Eingang als vertrauenswürdiger Quelle.
-- **Schema:** dasselbe API-Image mit einem eigenen Startbefehl, der nur die Migrationen anwendet und endet. Die API startet erst nach dessen Erfolg.
-- **Zusammenstellung:** eine Docker-Compose-Datei im Ordner `deploy/` mit Beispieldatei für die Einstellungen ohne echte Werte; Geheimnisse als Dateien (`/run/secrets`). Eigene Volumes für Datenbank und Data-Protection-Schlüssel, mit anderen Namen als in der Entwicklung.
-- **Interne Zertifizierungsstelle:** Ihr Zertifikat lässt sich der API mitgeben, damit sie dem Mailserver vertraut. Die Zertifikatsprüfung wird nicht abschaltbar. Sperrlisten lädt .NET unter Linux nur per HTTP von der Adresse im Zertifikat.
-- **Gesundheit:** eigener interner Zugang, den der Eingang nicht weiterleitet.
-- **Prüfung lokal:** Tests unter `Tests/` starten die Zusammenstellung mit einer Wegwerf-Zertifizierungsstelle und einem Test-Mailserver mit TLS und Anmeldung. Ein Skript führt Build, alle Tests und diese Betriebsprüfung aus.
-- **Aspire** bleibt unverändert für die lokale Entwicklung.
-- **Verworfen:** Azure-spezifische Dienste (Hosting noch offen), Oberfläche aus der API ausliefern (vermischt Aufgaben), Migration beim Start der API (Fehler träfen den laufenden Dienst, mehrere Instanzen kämen sich in die Quere).
-
-## 8. Tasks
-Siehe `docs/superpowers/plans/2026-11-27-16-production-runtime.md`.
-
-## 9. Acceptance Criteria (DoD)
-- [x] Jedes Scenario ist durch einen automatisierten Test abgedeckt und grün.
-- [ ] Keine Geheimnisse in Images, Repository oder Logs.
-- [ ] Das lokale Prüfskript läuft vollständig grün.
-- [x] README mit Anleitung zum Start im Zielbetrieb; Checkliste für den Produktivbetrieb aktualisiert.
-- [ ] Die lokale Entwicklung mit `aspire start` funktioniert unverändert, vorhandene lokale Daten bleiben erhalten.
-- [ ] Abnahme durch den User, danach Archivierung.

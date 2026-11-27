@@ -1,8 +1,8 @@
 # Vor einem Produktivbetrieb
 
-**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist umgesetzt, aber noch nicht abgenommen. Die Etappen 2 bis 4 sind offen.
+**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Die Etappen 2 bis 4 sind offen.
 
-## Etappe 1: umgesetzt ([Spec](../../UserStories/production-runtime.openspec.md), [ADR 0008](../adr/0008-zielbetrieb-mit-compose.md))
+## Etappe 1: abgenommen ([Spec](../../UserStories/specs/production-runtime.openspec.md), [ADR 0008](../adr/0008-zielbetrieb-mit-compose.md))
 - Container mit HTTPS-Eingang; von außen ist nur er erreichbar.
 - Besucheradresse nur vom konfigurierten Eingang, damit das Rate Limit je Besucher gilt.
 - Prüfung der Pflichteinstellungen beim Start (`App:PublicUrl`, `Passkeys:ServerDomain`, `AllowedHosts` und weitere).

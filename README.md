@@ -80,7 +80,7 @@ Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDoma
 ## Zielbetrieb
 **Noch nicht produktionsreif:** Die Etappen 2 bis 4 sind offen (Härtung, Zuverlässigkeit, Betrieb mit Sicherung), siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
 
-Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
+Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([Spec](UserStories/specs/production-runtime.openspec.md), [ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
 
 ### Voraussetzungen
 - Server mit Docker und Compose

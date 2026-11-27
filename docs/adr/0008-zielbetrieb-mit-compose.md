@@ -3,7 +3,7 @@
 Status: angenommen (2026-11-27)
 
 ## Kontext
-Die Anwendung lief nur in der lokalen Entwicklung. Der Anbieter für den Betrieb ist offen; geplant sind ein internes Netz und ein eigener Mailserver ([Spec](../../UserStories/production-runtime.openspec.md)).
+Die Anwendung lief nur in der lokalen Entwicklung. Der Anbieter für den Betrieb ist offen; geplant sind ein internes Netz und ein eigener Mailserver ([Spec](../../UserStories/specs/production-runtime.openspec.md)).
 
 ## Entscheidung
 - **Docker Compose** (`deploy/`) mit Eingang, API, PostgreSQL und einem Schemaschritt. Das läuft auf jedem Server mit Docker und legt keinen Anbieter fest.
