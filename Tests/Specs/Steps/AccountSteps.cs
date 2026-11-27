@@ -19,6 +19,7 @@ public sealed class AccountSteps : IDisposable
     private readonly string _address = AccountFixture.NewAddress();
     private HttpResponseMessage? _response;
     private string _key = "";
+    private long _enrolledWindow;
     private List<string> _recoveryCodes = [];
     private JsonElement _json;
 
@@ -54,7 +55,8 @@ public sealed class AccountSteps : IDisposable
     private async Task EnableAsync()
     {
         await SetupKeyAsync();
-        _response = await _api.PostAsync("/api/auth/two-factor/enable", new { code = Totp.Code(_key) });
+        _enrolledWindow = Totp.Window();
+        _response = await _api.PostAsync("/api/auth/two-factor/enable", new { code = Totp.CodeAt(_key, _enrolledWindow) });
         _recoveryCodes = Codes(await JsonAsync(_response));
     }
 
@@ -115,7 +117,11 @@ public sealed class AccountSteps : IDisposable
     [When("er sich nacheinander mit zwei App-Codes anmeldet und dann den ersten erneut eingibt")]
     public async Task WhenFirstCodeReturns()
     {
-        var (first, second) = (FreshCode(), Totp.Code(_key, -1));
+        // Zwei Codes aus den Fenstern um jetzt, aber nie der verbrauchte aus der Einrichtung. Mit festen Abständen zu
+        // "jetzt" traf "ein Fenster früher" genau ihn, sobald dazwischen ein neues Fenster begonnen hatte.
+        var now = Totp.Window();
+        var usable = new[] { now + 1, now - 1, now }.Where(w => w != _enrolledWindow).ToArray();
+        var (first, second) = (Totp.CodeAt(_key, usable[0]), Totp.CodeAt(_key, usable[1]));
         await SignInWithAppCodeAsync(first);
         (await SecondFactorAsync(second)).EnsureSuccessStatusCode();
         (await _api.PostAsync("/api/auth/logout", new { })).EnsureSuccessStatusCode();
