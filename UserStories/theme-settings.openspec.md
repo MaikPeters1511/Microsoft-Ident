@@ -1,6 +1,6 @@
 # Change: Einstellungsseite mit wählbaren Themes
 
-> **Status:** proposed
+> **Status:** in-progress (umgesetzt und getestet, Abnahme offen)
 > Ablage: `UserStories/theme-settings.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-theme-settings.openspec.md`)
 > Baut auf `account-authentication.openspec.md` auf.
 
@@ -109,8 +109,8 @@ Keine.
 Siehe `docs/superpowers/plans/2026-11-27-13-theme-settings.md`.
 
 ## 9. Acceptance Criteria (DoD)
-- [ ] Jedes Scenario ist durch einen automatisierten Test abgedeckt und grün.
-- [ ] Alle sechs Themes bestehen die Kontrastprüfung in Hell und Dunkel; Text auf Verläufen ist nachgerechnet.
-- [ ] Startbundle unter 500 kB; keine neuen Pakete.
-- [ ] OpenAPI und README aktualisiert.
+- [x] Jedes Scenario ist durch einen automatisierten Test abgedeckt und grün.
+- [x] Alle sechs Themes bestehen die Kontrastprüfung in Hell und Dunkel; Text auf Verläufen ist nachgerechnet.
+- [x] Startbundle unter 500 kB; keine neuen Pakete.
+- [x] OpenAPI und README aktualisiert.
 - [ ] Abnahme durch den User, danach Archivierung.

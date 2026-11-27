@@ -363,7 +363,7 @@ public sealed class AccountSteps : IDisposable
 
     [Given("im Konto ist Sprache {string} und Theme {string} gespeichert")]
     public async Task GivenPreferences(string language, string theme) =>
-        (await _api.PutAsync("/api/profile/preferences", new { language, theme })).EnsureSuccessStatusCode();
+        (await _api.PutAsync("/api/profile/preferences", new { language, theme, colorTheme = "aurora" })).EnsureSuccessStatusCode();
 
     [When("er sich auf einem anderen Gerät anmeldet")]
     public Task WhenOtherDevice() => SignInAsync(_other);

@@ -32,21 +32,26 @@ public class ProfileTests
     }
 
     [Test]
-    [Arguments("fr", "dark")]
-    [Arguments("de", "bunt")]
-    [Arguments("de", "7")]
-    [Arguments(null, null)]
-    public async Task UnknownPreferences_AreRejected(string? language, string? theme)
+    [Arguments("fr", "dark", "forest")]
+    [Arguments("de", "bunt", "forest")]
+    [Arguments("de", "7", "forest")]
+    [Arguments("en", "dark", "neon")]
+    [Arguments("en", "dark", "Forest")]
+    [Arguments("en", "dark", null)]
+    [Arguments(null, null, null)]
+    public async Task UnknownPreferences_AreRejected_AndChangeNothing(string? language, string? theme, string? colorTheme)
     {
-        await Assert.That(await UpdatePreferencesHandler.Handle(new(Id, language, theme), _profiles)).IsFalse();
+        await Assert.That(await UpdatePreferencesHandler.Handle(new(Id, language, theme, colorTheme), _profiles)).IsFalse();
         await Assert.That(_profiles.Preferences).IsEqualTo(("de", "System"));
+        await Assert.That(_profiles.ColorTheme).IsEqualTo("aurora");
     }
 
     [Test]
     public async Task KnownPreferences_AreStored()
     {
-        await Assert.That(await UpdatePreferencesHandler.Handle(new(Id, "en", "dark"), _profiles)).IsTrue();
+        await Assert.That(await UpdatePreferencesHandler.Handle(new(Id, "en", "dark", "forest"), _profiles)).IsTrue();
         await Assert.That(_profiles.Preferences).IsEqualTo(("en", "Dark"));
+        await Assert.That(_profiles.ColorTheme).IsEqualTo("forest");
     }
 
     [Test]

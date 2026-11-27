@@ -50,13 +50,15 @@ public partial class TranslationTests
         var expected = new[] { "roles.User", "roles.Administrator" }
             .Concat(actions.Select(a => $"admin.actions.{a}"))
             .Concat(confirmed.Select(a => $"admin.warnings.{a}"))
-            .Concat(["admin.hints.needsFactor", "admin.hints.revokeFirst"]);
+            .Concat(["admin.hints.needsFactor", "admin.hints.revokeFirst"])
+            .Concat(new[] { "aurora", "slate", "forest", "sunset", "berry", "contrast" }
+                .SelectMany(code => new[] { $"themes.{code}.name", $"themes.{code}.description" }));
         var prefixes = Sources().SelectMany(f => ComposedKey().Matches(File.ReadAllText(f)))
             .Select(m => m.Groups[1].Value).Distinct().Order();
 
         await Assert.That(string.Join(", ", expected.Except(Keys(language)))).IsEqualTo("");
         // Ein neuer zusammengesetzter Schlüssel muss oben ergänzt werden.
-        await Assert.That(string.Join(", ", prefixes)).IsEqualTo("admin.actions., admin.hints., admin.warnings., roles.");
+        await Assert.That(string.Join(", ", prefixes)).IsEqualTo("admin.actions., admin.hints., admin.warnings., roles., themes.");
     }
 
     [Test]

@@ -5,7 +5,8 @@ using App.Domain.Accounts;
 namespace App.Application.Features.Registration;
 
 /// <summary>Eine geprüfte Registrierung. Wird nur im Arbeitsspeicher gehalten.</summary>
-public record CompleteRegistration(EmailAddress Email, string Password, Language Language, Theme Theme)
+public record CompleteRegistration(
+    EmailAddress Email, string Password, Language Language, Theme Theme, ColorTheme ColorTheme)
 {
     public override string ToString() => nameof(CompleteRegistration); // keine Inhalte in Logs
 }
@@ -19,7 +20,8 @@ public static class CompleteRegistrationHandler
         if (existing is null)
         {
             var created = await accounts.TryCreateAsync(
-                new(registration.Email, registration.Password, registration.Language, registration.Theme));
+                new(registration.Email, registration.Password, registration.Language, registration.Theme,
+                    registration.ColorTheme));
             if (created is not null)
             {
                 if (quota.TryTake(AccountMailKind.Confirmation, created.Email))

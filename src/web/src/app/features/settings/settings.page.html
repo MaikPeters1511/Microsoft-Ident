@@ -1,0 +1,41 @@
+<ng-container *transloco="let t">
+  <h1>{{ t('settings.title') }}</h1>
+  <p>{{ t('settings.hint') }}</p>
+
+  <fieldset class="panel">
+    <legend>{{ t('settings.appearance') }}</legend>
+    <div class="d-flex flex-wrap gap-2">
+      @for (option of appearances; track option.value) {
+        <label class="choice">
+          <input type="radio" name="appearance" [value]="option.value"
+            [checked]="preferences.theme() === option.value" (change)="account.setTheme(option.value)" />
+          {{ t(option.key) }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="panel">
+    <legend>{{ t('settings.theme') }}</legend>
+    <div class="theme-grid">
+      @for (code of colorThemes; track code) {
+        <label class="theme-option">
+          <!-- Die Vorschau trägt dasselbe Attribut wie die Seite und zeigt so die echten Farben. -->
+          <span class="theme-preview" [attr.data-theme]="code" aria-hidden="true">
+            <span class="preview-bar"></span>
+            <span class="preview-card">
+              <span class="preview-line"></span>
+              <span class="preview-button"></span>
+            </span>
+          </span>
+          <span class="theme-name">
+            <input type="radio" name="colorTheme" [value]="code" [checked]="preferences.colorTheme() === code"
+              (change)="account.setColorTheme(code)" />
+            <strong>{{ t('themes.' + code + '.name') }}</strong>
+          </span>
+          <span class="theme-description">{{ t('themes.' + code + '.description') }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+</ng-container>

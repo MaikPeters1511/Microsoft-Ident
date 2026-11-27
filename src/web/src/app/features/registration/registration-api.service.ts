@@ -7,6 +7,7 @@ export interface Registration {
   password: string;
   language: string;
   theme: string;
+  colorTheme: string;
 }
 
 @Injectable({ providedIn: 'root' })

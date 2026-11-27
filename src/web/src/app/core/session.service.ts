@@ -9,6 +9,8 @@ export interface Session {
   displayName: string | null;
   language: AppLanguage;
   theme: AppTheme;
+  /** Wird geprüft, bevor es gilt: siehe AccountPreferences. */
+  colorTheme?: string;
   roles?: string[];
 }
 

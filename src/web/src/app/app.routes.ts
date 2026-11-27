@@ -38,6 +38,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/admin/user-detail.page').then((m) => m.UserDetailPage),
   },
   {
+    path: 'settings',
+    title: 'settings.title',
+    loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
+  },
+  {
     path: 'register',
     title: 'register.title',
     loadComponent: () => import('./features/registration/register.page').then((m) => m.RegisterPage),

@@ -11,7 +11,8 @@
     "login": "Sign in",
     "profile": "Profile",
     "logout": "Sign out",
-    "admin": "Administration"
+    "admin": "Administration",
+    "settings": "Settings"
   },
   "register": {
     "title": "Create account",
@@ -75,7 +76,7 @@
     "title": "Profile",
     "signedInAs": "Signed in as",
     "general": "General",
-    "preferencesHint": "Choose language and appearance in the header. While signed in they are saved to your account.",
+    "preferencesHint": "Choose appearance and theme under “Settings”, and the language in the header.",
     "displayName": "Display name (optional, up to 50 characters)",
     "save": "Save",
     "saved": "Saved.",
@@ -211,6 +212,38 @@
       "revoke": "The account loses access to the administration immediately.",
       "block": "Sign-in with password and passkey is blocked, active sessions end.",
       "resetTwoFactor": "2FA and recovery codes are removed, active sessions end. Verify the person's identity first."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "hint": "When signed in, your choice is saved to your account, otherwise in this browser."
+  },
+  "themes": {
+    "aurora": {
+      "name": "Aurora",
+      "description": "Glowing gradients"
+    },
+    "slate": {
+      "name": "Slate",
+      "description": "Calm and matter-of-fact"
+    },
+    "forest": {
+      "name": "Forest",
+      "description": "Muted green"
+    },
+    "sunset": {
+      "name": "Sunset",
+      "description": "Warm gradients"
+    },
+    "berry": {
+      "name": "Berry",
+      "description": "Violet with round buttons"
+    },
+    "contrast": {
+      "name": "Contrast",
+      "description": "Black and white with sharp edges"
     }
   }
 }

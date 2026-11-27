@@ -13,9 +13,10 @@ public class MotionTests
         })
         """;
 
-    private static async Task<int[]> AnimationsOnSignInAsync(ReducedMotion motion)
+    private static async Task<int[]> AnimationsOnSignInAsync(ReducedMotion motion, string theme = "aurora")
     {
         await using var session = await Browsers.NewSessionAsync();
+        await session.Context.AddInitScriptAsync($"localStorage.setItem('colorTheme', '{theme}')");
         await session.Page.EmulateMediaAsync(new() { ReducedMotion = motion });
         await session.Page.GotoAsync("/login");
         await Expect(session.Page.GetByRole(AriaRole.Heading, new() { Level = 1 })).ToBeVisibleAsync();
@@ -24,9 +25,11 @@ public class MotionTests
 
     // WCAG 2.2.2: Bewegung, die von selbst beginnt und länger als 5 Sekunden dauert, müsste anhaltbar sein.
     [Test]
-    public async Task Motion_EndsWithinFiveSeconds()
+    [Arguments("aurora")]
+    [Arguments("sunset")]
+    public async Task Motion_EndsWithinFiveSeconds(string theme)
     {
-        var durations = await AnimationsOnSignInAsync(ReducedMotion.NoPreference);
+        var durations = await AnimationsOnSignInAsync(ReducedMotion.NoPreference, theme);
 
         await Assert.That(durations).IsNotEmpty();
         await Assert.That(durations.Where(d => d is < 0 or > 5000)).IsEmpty();

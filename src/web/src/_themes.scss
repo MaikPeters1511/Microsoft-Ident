@@ -1,0 +1,143 @@
+// Die wählbaren Themes. Jeder Block setzt nur Variablen und wirkt auf dem Wurzelelement wie auf einem Teilbaum;
+// so zeigen die Vorschaukacheln der Einstellungsseite die echten Farben.
+// Weißer Text auf "brand" und "--hero-gradient" muss überall mindestens 4,5:1 erreichen (ThemeStyleTests).
+
+// Primärfarben von Bootstrap 6 aus einer seiner Farbreihen.
+@mixin primary($ramp, $base: 700, $text: 700, $emphasis: 800, $dark-text: 300) {
+  --primary-base: var(--#{$ramp}-#{$base});
+  --primary-bg: var(--#{$ramp}-#{$base});
+  --primary-fg: light-dark(var(--#{$ramp}-#{$text}), var(--#{$ramp}-#{$dark-text}));
+  --primary-fg-emphasis: light-dark(var(--#{$ramp}-#{$emphasis}), var(--#{$ramp}-200));
+  --primary-bg-subtle: light-dark(var(--#{$ramp}-100), var(--#{$ramp}-900));
+  --primary-bg-muted: light-dark(var(--#{$ramp}-200), var(--#{$ramp}-800));
+  --primary-border: light-dark(var(--#{$ramp}-300), var(--#{$ramp}-600));
+  --primary-focus-ring: light-dark(color-mix(in oklch, var(--#{$ramp}-500) 50%, var(--bg-body)), color-mix(in oklch, var(--#{$ramp}-500) 75%, var(--bg-body)));
+  --primary-contrast: var(--white);
+}
+
+// Verlauf für Symbole, Linien und Hauptknöpfe. Muss in jedem Block stehen: Variablen werden dort aufgelöst,
+// wo sie erklärt sind.
+@mixin brand($from, $to) {
+  --brand-from: #{$from};
+  --brand-to: #{$to};
+  --brand-gradient: linear-gradient(135deg, #{$from}, #{$to});
+  --button-image: linear-gradient(90deg, #{$from}, #{$to});
+}
+
+@mixin shape($panel, $large, $small, $icon, $control) {
+  --panel-radius: #{$panel};
+  --panel-radius-large: #{$large};
+  --panel-radius-small: #{$small};
+  --icon-radius: #{$icon};
+  --control-radius: #{$control};
+}
+
+@mixin shadows($color) {
+  --auth-shadow: 0 24px 48px -24px color-mix(in oklch, #{$color} 55%, transparent);
+  --hero-shadow: 0 24px 48px -28px color-mix(in oklch, #{$color} 70%, transparent);
+  --button-shadow: 0 10px 20px -10px #{$color};
+}
+
+// Drei weiche Farbflecken hinter den Anmelde- und Passwortseiten.
+@mixin glow($first, $second, $third) {
+  --page-decoration:
+    radial-gradient(42vmax 38vmax at 20% 24%, #{$first}, transparent 70%),
+    radial-gradient(38vmax 34vmax at 82% 32%, #{$second}, transparent 70%),
+    radial-gradient(46vmax 36vmax at 52% 86%, #{$third}, transparent 70%);
+}
+
+:root,
+[data-theme="aurora"] {
+  // Genau die Werte, die Bootstrap selbst verwendet; Aurora soll aussehen wie vor den Themes.
+  @include primary(blue, $base: 600, $text: 600, $dark-text: 400);
+  @include brand(#4338ca, #0e7490);
+  --hero-gradient: linear-gradient(120deg, #312e81, #1d4ed8 55%, #0f766e);
+  --hero-ink: #312e81;
+  --icon-border: transparent;
+  @include shape(1rem, 1.25rem, .75rem, .625rem, var(--radius-5));
+  @include shadows(#4338ca);
+  @include glow(
+    light-dark(rgb(99 102 241 / 30%), rgb(79 70 229 / 55%)),
+    light-dark(rgb(6 182 212 / 26%), rgb(8 145 178 / 42%)),
+    light-dark(rgb(20 184 166 / 28%), rgb(13 148 136 / 45%))
+  );
+}
+
+[data-theme="slate"] {
+  @include primary(blue);
+  @include brand(#1d4ed8, #1d4ed8);
+  --hero-gradient: linear-gradient(120deg, #1e293b, #334155);
+  --hero-ink: #1e293b;
+  --icon-border: transparent;
+  @include shape(.5rem, .625rem, .5rem, .375rem, .375rem);
+  @include shadows(#334155);
+  --page-decoration: none;
+}
+
+[data-theme="forest"] {
+  @include primary(green, $base: 800, $text: 800, $emphasis: 900);
+  @include brand(#166534, #166534);
+  --hero-gradient: linear-gradient(120deg, #14532d, #166534);
+  --hero-ink: #14532d;
+  --icon-border: transparent;
+  @include shape(.625rem, .75rem, .625rem, .5rem, .5rem);
+  @include shadows(#166534);
+  --page-decoration: none;
+}
+
+[data-theme="sunset"] {
+  @include primary(orange, $base: 800, $text: 800, $emphasis: 900);
+  @include brand(#9a3412, #9f1239);
+  --hero-gradient: linear-gradient(120deg, #7c2d12, #9a3412 55%, #9f1239);
+  --hero-ink: #7c2d12;
+  --icon-border: transparent;
+  @include shape(1rem, 1.5rem, .875rem, .75rem, .625rem);
+  @include shadows(#9a3412);
+  @include glow(
+    light-dark(rgb(251 146 60 / 32%), rgb(194 65 12 / 55%)),
+    light-dark(rgb(244 63 94 / 22%), rgb(190 18 60 / 42%)),
+    light-dark(rgb(250 204 21 / 26%), rgb(161 98 7 / 40%))
+  );
+}
+
+[data-theme="berry"] {
+  @include primary(purple);
+  @include brand(#86198f, #6b21a8);
+  --hero-gradient: linear-gradient(120deg, #701a75, #6b21a8);
+  --hero-ink: #701a75;
+  --icon-border: transparent;
+  @include shape(1.25rem, 1.75rem, 1rem, 999px, 999px);
+  @include shadows(#86198f);
+  @include glow(
+    light-dark(rgb(217 70 239 / 24%), rgb(134 25 143 / 50%)),
+    light-dark(rgb(168 85 247 / 22%), rgb(107 33 168 / 45%)),
+    light-dark(rgb(236 72 153 / 18%), rgb(157 23 77 / 38%))
+  );
+}
+
+// Schwarzweiß: im Hellen schwarz auf weiß, im Dunkeln umgekehrt. Ohne Verläufe, Rundungen und Schatten.
+[data-theme="contrast"] {
+  --primary-base: light-dark(#000000, #ffffff);
+  --primary-bg: light-dark(#111111, #f5f5f5);
+  --primary-fg: light-dark(#000000, #ffffff);
+  --primary-fg-emphasis: light-dark(#000000, #ffffff);
+  --primary-bg-subtle: light-dark(#e5e5e5, #333333);
+  --primary-bg-muted: light-dark(#d4d4d4, #444444);
+  --primary-border: light-dark(#000000, #ffffff);
+  --primary-focus-ring: light-dark(#000000, #ffffff);
+  --primary-contrast: light-dark(#ffffff, #000000);
+  @include brand(#111111, #111111);
+  --button-image: none;
+  // Die Akzentlinie trägt keinen Text und muss sich im Dunkeln vom Hintergrund abheben.
+  --brand-from: light-dark(#111111, #f5f5f5);
+  --brand-to: light-dark(#111111, #f5f5f5);
+  --hero-gradient: linear-gradient(120deg, #000000, #1f1f1f);
+  --hero-ink: #000000;
+  // Schwarze Flächen brauchen im dunklen Design eine Kante.
+  --icon-border: light-dark(transparent, #f5f5f5);
+  @include shape(0, 0, 0, 0, 0);
+  --auth-shadow: none;
+  --hero-shadow: none;
+  --button-shadow: none;
+  --page-decoration: none;
+}

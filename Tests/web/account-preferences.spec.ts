@@ -14,9 +14,10 @@ describe('Kontoeinstellungen', () => {
 
   const http = () => TestBed.inject(HttpTestingController);
 
-  function signIn(language: string, theme: string) {
+  function signIn(language: string, theme: string, colorTheme?: string) {
     TestBed.inject(SessionService).load().subscribe();
-    http().expectOne('/api/auth/me').flush({ email: 'a@example.test', displayName: null, language, theme });
+    http().expectOne('/api/auth/me')
+      .flush({ email: 'a@example.test', displayName: null, language, theme, colorTheme });
     TestBed.tick();
   }
 
@@ -40,12 +41,43 @@ describe('Kontoeinstellungen', () => {
     account.setTheme('dark');
     const request = expectPost(http(), '/api/profile/preferences');
     expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ language: 'de', theme: 'dark' });
+    expect(request.request.body).toEqual({ language: 'de', theme: 'dark', colorTheme: 'aurora' });
     request.flush(null, { status: 204, statusText: 'No Content' });
     TestBed.tick();
 
     expect(TestBed.inject(PreferencesService).theme()).toBe('dark');
     expect(TestBed.inject(SessionService).session()?.theme).toBe('dark');
+  });
+
+  it('Das Theme des Kontos hat Vorrang vor der lokalen Wahl', () => {
+    const preferences = TestBed.inject(PreferencesService);
+    preferences.setColorTheme('forest');
+    TestBed.inject(AccountPreferences);
+
+    signIn('de', 'system', 'berry');
+
+    expect(preferences.colorTheme()).toBe('berry');
+  });
+
+  it.each([undefined, 'neon'])('behält die lokale Wahl, wenn das Konto %s liefert', (fromAccount) => {
+    const preferences = TestBed.inject(PreferencesService);
+    preferences.setColorTheme('forest');
+    TestBed.inject(AccountPreferences);
+
+    signIn('de', 'system', fromAccount);
+
+    expect(preferences.colorTheme()).toBe('forest');
+  });
+
+  it('speichert ein gewähltes Theme im Konto', () => {
+    const account = TestBed.inject(AccountPreferences);
+    signIn('de', 'system', 'aurora');
+
+    account.setColorTheme('sunset');
+
+    const request = expectPost(http(), '/api/profile/preferences');
+    expect(request.request.body).toEqual({ language: 'de', theme: 'system', colorTheme: 'sunset' });
+    expect(TestBed.inject(SessionService).session()?.colorTheme).toBe('sunset');
   });
 
   it('sendet anonym nichts', () => {

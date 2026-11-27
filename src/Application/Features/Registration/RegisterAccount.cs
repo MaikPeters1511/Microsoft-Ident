@@ -3,7 +3,8 @@ using App.Domain.Accounts;
 
 namespace App.Application.Features.Registration;
 
-public record RegisterAccount(string? Email, string? Password, string? Language, string? Theme)
+public record RegisterAccount(
+    string? Email, string? Password, string? Language, string? Theme, string? ColorTheme = null)
 {
     public override string ToString() => nameof(RegisterAccount); // keine Inhalte in Logs
 }
@@ -31,7 +32,9 @@ public static class RegisterAccountHandler
         if (errors.Count > 0) return new RegistrationRejected(errors);
 
         var theme = Enum.TryParse<Theme>(command.Theme, ignoreCase: true, out var t) && Enum.IsDefined(t) ? t : Theme.System;
-        await queue.QueueAsync(new(email, password, Language.From(command.Language), theme));
+        // Wie bei der Darstellung: Unbekanntes oder Fehlendes ergibt den Standard.
+        var colorTheme = ColorThemes.TryParse(command.ColorTheme, out var chosen) ? chosen : Domain.Accounts.ColorTheme.Aurora;
+        await queue.QueueAsync(new(email, password, Language.From(command.Language), theme, colorTheme));
         return new RegistrationAccepted();
     }
 }

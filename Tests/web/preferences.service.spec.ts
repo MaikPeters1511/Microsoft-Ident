@@ -85,14 +85,37 @@ describe('PreferencesService', () => {
     expect(service.theme()).toBe('system');
   });
 
+  it.each([[null, 'aurora'], ['forest', 'forest'], ['neon', 'aurora'], ['Forest', 'aurora']])(
+    'nimmt als gespeichertes Theme %s -> %s und setzt es am Wurzelelement', (stored, expected) => {
+      if (stored) localStorage.setItem('colorTheme', stored);
+
+      const service = create();
+
+      expect(service.colorTheme()).toBe(expected);
+      expect(document.documentElement.getAttribute('data-theme')).toBe(expected);
+    });
+
+  it('wechselt das Theme sofort, merkt es sich und lässt die Darstellung unberührt', () => {
+    const service = create();
+    service.setTheme('dark');
+
+    service.setColorTheme('berry');
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('berry');
+    expect(localStorage.getItem('colorTheme')).toBe('berry');
+    expect(document.documentElement.getAttribute('data-bs-theme')).toBe('dark');
+  });
+
   it('funktioniert, wenn der Speicher gesperrt ist', () => {
     const denied = () => { throw new DOMException('denied', 'SecurityError'); };
     vi.stubGlobal('localStorage', { getItem: denied, setItem: denied });
     const service = create();
 
     service.setTheme('dark');
+    service.setColorTheme('slate');
 
     expect(service.theme()).toBe('dark');
+    expect(service.colorTheme()).toBe('slate');
   });
 });
 

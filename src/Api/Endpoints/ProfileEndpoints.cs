@@ -8,7 +8,7 @@ namespace App.Api.Endpoints;
 
 public record DisplayNameRequest(string? DisplayName);
 
-public record PreferencesRequest(string? Language, string? Theme);
+public record PreferencesRequest(string? Language, string? Theme, string? ColorTheme);
 
 public record ChangePasswordRequest(string? CurrentPassword, string? NewPassword);
 
@@ -29,7 +29,7 @@ public static class ProfileEndpoints
 
         app.MapPut("/api/profile/preferences",
             async (PreferencesRequest request, ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
-                await bus.InvokeAsync<bool>(new UpdatePreferences(user.AccountId(), request.Language, request.Theme), ct)
+                await bus.InvokeAsync<bool>(new UpdatePreferences(user.AccountId(), request.Language, request.Theme, request.ColorTheme), ct)
                     ? Results.NoContent()
                     : Errors(["preferences.invalid"]))
             .WithSummary("Sprache und Theme speichern").Produces(204);

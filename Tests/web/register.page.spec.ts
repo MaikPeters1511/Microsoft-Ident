@@ -51,11 +51,12 @@ describe('RegisterPage', () => {
   it('sendet Sprache und Theme mit und zeigt danach den Postfach-Hinweis', async () => {
     const { fixture, element, http } = await filled();
     TestBed.inject(PreferencesService).setTheme('dark');
+    TestBed.inject(PreferencesService).setColorTheme('sunset');
 
     await submit(fixture);
     const request = expectPost(http, '/api/auth/register');
     expect(request.request.body).toEqual({
-      email: 'maria@example.test', password: 'ein-langes-passwort', language: 'de', theme: 'dark',
+      email: 'maria@example.test', password: 'ein-langes-passwort', language: 'de', theme: 'dark', colorTheme: 'sunset',
     });
     request.flush(null, { status: 202, statusText: 'Accepted' });
     await fixture.whenStable();

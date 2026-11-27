@@ -11,7 +11,8 @@
     "login": "Anmelden",
     "profile": "Profil",
     "logout": "Abmelden",
-    "admin": "Administration"
+    "admin": "Administration",
+    "settings": "Einstellungen"
   },
   "register": {
     "title": "Konto erstellen",
@@ -75,7 +76,7 @@
     "title": "Profil",
     "signedInAs": "Angemeldet als",
     "general": "Allgemein",
-    "preferencesHint": "Sprache und Darstellung wählst du oben in der Kopfzeile. Angemeldet werden sie in deinem Konto gespeichert.",
+    "preferencesHint": "Darstellung und Theme wählst du unter „Einstellungen“, die Sprache oben in der Kopfzeile.",
     "displayName": "Anzeigename (optional, höchstens 50 Zeichen)",
     "save": "Speichern",
     "saved": "Gespeichert.",
@@ -211,6 +212,38 @@
       "revoke": "Das Konto verliert sofort den Zugriff auf die Administration.",
       "block": "Die Anmeldung mit Passwort und Passkey wird gesperrt, laufende Sitzungen enden.",
       "resetTwoFactor": "2FA und Wiederherstellungscodes werden entfernt, laufende Sitzungen enden. Prüfe vorher die Identität der Person."
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "appearance": "Darstellung",
+    "theme": "Theme",
+    "hint": "Angemeldet wird deine Wahl im Konto gespeichert, sonst in diesem Browser."
+  },
+  "themes": {
+    "aurora": {
+      "name": "Aurora",
+      "description": "Leuchtende Verläufe"
+    },
+    "slate": {
+      "name": "Schiefer",
+      "description": "Ruhig und sachlich"
+    },
+    "forest": {
+      "name": "Wald",
+      "description": "Gedecktes Grün"
+    },
+    "sunset": {
+      "name": "Abendrot",
+      "description": "Warme Verläufe"
+    },
+    "berry": {
+      "name": "Beere",
+      "description": "Violett mit runden Knöpfen"
+    },
+    "contrast": {
+      "name": "Kontrast",
+      "description": "Schwarzweiß mit klaren Kanten"
     }
   }
 }

@@ -82,17 +82,17 @@ describe('App', () => {
 
   it('zeigt anonym Anmelden und Registrieren, bei unbekanntem Zustand keines', async () => {
     const { before, after } = await renderWith(401, null);
-    expect(before).toEqual(['App']);
-    expect(after).toEqual(['App', 'Anmelden', 'Registrieren']);
+    expect(before).toEqual(['App', 'Einstellungen']);
+    expect(after).toEqual(['App', 'Anmelden', 'Registrieren', 'Einstellungen']);
   });
 
   it('zeigt angemeldet Profil und Abmelden', async () => {
     const { after } = await renderWith(200, { email: 'a@example.test' });
-    expect(after).toEqual(['App', 'Profil', 'Abmelden']);
+    expect(after).toEqual(['App', 'Profil', 'Einstellungen', 'Abmelden']);
   });
 
   it('zeigt den Admin-Menüpunkt nur Administratoren', async () => {
     const { after } = await renderWith(200, { email: 'a@example.test', roles: ['User', 'Administrator'] });
-    expect(after).toEqual(['App', 'Profil', 'Administration', 'Abmelden']);
+    expect(after).toEqual(['App', 'Profil', 'Administration', 'Einstellungen', 'Abmelden']);
   });
 });

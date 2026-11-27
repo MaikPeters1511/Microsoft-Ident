@@ -42,7 +42,10 @@ export class RegisterPage {
     const { email, password } = this.form.getRawValue();
     this.start();
     this.api
-      .register({ email, password, language: this.preferences.language(), theme: this.preferences.theme() })
+      .register({
+        email, password, language: this.preferences.language(), theme: this.preferences.theme(),
+        colorTheme: this.preferences.colorTheme(),
+      })
       .subscribe({
         next: () => {
           this.busy.set(false);

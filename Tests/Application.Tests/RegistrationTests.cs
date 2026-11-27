@@ -29,6 +29,19 @@ public class RegistrationTests
         return result;
     }
 
+    [Test]
+    [Arguments("sunset", ColorTheme.Sunset)]
+    [Arguments(null, ColorTheme.Aurora)]
+    [Arguments("neon", ColorTheme.Aurora)]
+    [Arguments("3", ColorTheme.Aurora)]
+    public async Task QueuedRegistration_CarriesTheChosenColorTheme(string? code, ColorTheme expected)
+    {
+        await RegisterAccountHandler.Handle(
+            new("neu@example.test", "ein-langes-passwort", "de", "system", code), _accounts, _queue);
+
+        await Assert.That(_queue.Items.Single().ColorTheme).IsEqualTo(expected);
+    }
+
     // Die Antwort darf nicht davon abhängen, ob die Adresse vergeben ist: Vorher wird nichts nachgeschlagen.
     [Test]
     [Arguments(false)]

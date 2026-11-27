@@ -6,6 +6,7 @@
     <PackageReference Include="Deque.AxeCore.Playwright" />
     <PackageReference Include="Aspire.Hosting.Testing" />
     <ProjectReference Include="../../src/AppHost/AppHost.csproj" />
+    <ProjectReference Include="../../src/Domain/Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../Specs/Support/ExclusiveAppHost.cs" Link="Shared/ExclusiveAppHost.cs" />

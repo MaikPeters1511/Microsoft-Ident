@@ -31,6 +31,7 @@ public sealed class AccountDirectory(UserManager<ApplicationUser> users) : IAcco
             Email = account.Email.Value,
             Language = account.Language.Code,
             Theme = account.Theme,
+            ColorTheme = account.ColorTheme,
         };
         try
         {

@@ -50,7 +50,7 @@ internal sealed class FakeProfiles(FakeAccounts accounts) : IProfileStore
     public (string Language, string Theme) Preferences { get; private set; } = ("de", "System");
 
     public Task<Profile> GetAsync(string accountId) =>
-        Task.FromResult(new Profile(accountId, Name, Preferences.Language, Preferences.Theme, ["User"]));
+        Task.FromResult(new Profile(accountId, Name, Preferences.Language, Preferences.Theme, ["User"], ColorTheme));
 
     public Task SetDisplayNameAsync(string accountId, App.Domain.Accounts.DisplayName name)
     {
@@ -58,8 +58,12 @@ internal sealed class FakeProfiles(FakeAccounts accounts) : IProfileStore
         return Task.CompletedTask;
     }
 
-    public Task SetPreferencesAsync(string accountId, App.Domain.Accounts.Language language, App.Domain.Accounts.Theme theme)
+    public string ColorTheme { get; private set; } = "aurora";
+
+    public Task SetPreferencesAsync(string accountId, App.Domain.Accounts.Language language, App.Domain.Accounts.Theme theme,
+        App.Domain.Accounts.ColorTheme colorTheme)
     {
+        ColorTheme = App.Domain.Accounts.ColorThemes.Code(colorTheme);
         Preferences = (language.Code, theme.ToString());
         return Task.CompletedTask;
     }

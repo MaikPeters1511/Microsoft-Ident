@@ -10,7 +10,7 @@ public sealed class ProfileStore(UserManager<ApplicationUser> users) : IProfileS
     {
         var user = await RequireAsync(accountId);
         return new(user.Email!, user.DisplayName, user.Language, user.Theme.ToString().ToLowerInvariant(),
-            AccountRoles.For(await users.IsInRoleAsync(user, AccountRoles.Administrator)));
+            AccountRoles.For(await users.IsInRoleAsync(user, AccountRoles.Administrator)), user.ColorTheme.Code());
     }
 
     public async Task SetDisplayNameAsync(string accountId, DisplayName name)
@@ -20,11 +20,12 @@ public sealed class ProfileStore(UserManager<ApplicationUser> users) : IProfileS
         await SaveAsync(user);
     }
 
-    public async Task SetPreferencesAsync(string accountId, Language language, Theme theme)
+    public async Task SetPreferencesAsync(string accountId, Language language, Theme theme, ColorTheme colorTheme)
     {
         var user = await RequireAsync(accountId);
         user.Language = language.Code;
         user.Theme = theme;
+        user.ColorTheme = colorTheme;
         await SaveAsync(user);
     }
 

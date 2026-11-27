@@ -21,6 +21,9 @@
           @if (sessions.isAdministrator()) {
             <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" routerLink="/admin/users">{{ t('shell.admin') }}</a>
           }
+        }
+        <a class="nav-link" routerLinkActive="active" ariaCurrentWhenActive="page" routerLink="/settings">{{ t('shell.settings') }}</a>
+        @if (sessions.session()) {
           <button type="button" class="btn-link" (click)="signOut()">{{ t('shell.logout') }}</button>
         }
         <div class="d-flex gap-2 ms-auto">

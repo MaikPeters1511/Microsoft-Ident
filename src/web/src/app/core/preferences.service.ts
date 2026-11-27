@@ -1,5 +1,6 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { ColorTheme, isColorTheme } from './color-themes';
 
 export type AppLanguage = 'de' | 'en';
 export type AppTheme = 'system' | 'light' | 'dark';
@@ -10,12 +11,15 @@ export class PreferencesService {
   private readonly document = inject(DOCUMENT);
   private readonly _language = signal<AppLanguage>(this.initialLanguage());
   private readonly _theme = signal<AppTheme>(this.initialTheme());
+  private readonly _colorTheme = signal<ColorTheme>(this.initialColorTheme());
+  readonly colorTheme = this._colorTheme.asReadonly();
   readonly language = this._language.asReadonly();
   readonly theme = this._theme.asReadonly();
 
   constructor() {
     this.applyLanguage(this._language());
     this.applyTheme(this._theme());
+    this.applyColorTheme(this._colorTheme());
   }
 
   setLanguage(language: AppLanguage): void {
@@ -28,6 +32,16 @@ export class PreferencesService {
     this._theme.set(theme);
     this.write('theme', theme);
     this.applyTheme(theme);
+  }
+
+  setColorTheme(theme: ColorTheme): void {
+    this._colorTheme.set(theme);
+    this.write('colorTheme', theme);
+    this.applyColorTheme(theme);
+  }
+
+  private applyColorTheme(theme: ColorTheme): void {
+    this.document.documentElement.setAttribute('data-theme', theme);
   }
 
   private applyLanguage(language: AppLanguage): void {
@@ -45,6 +59,11 @@ export class PreferencesService {
     const stored = this.read('lang');
     if (stored === 'de' || stored === 'en') return stored;
     return navigator.language.toLowerCase().startsWith('en') ? 'en' : 'de';
+  }
+
+  private initialColorTheme(): ColorTheme {
+    const stored = this.read('colorTheme');
+    return isColorTheme(stored) ? stored : 'aurora';
   }
 
   private initialTheme(): AppTheme {

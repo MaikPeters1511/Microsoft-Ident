@@ -8,8 +8,11 @@ public partial class SpecCoverageTests
     [Test]
     public async Task EveryScenario_HasATest()
     {
-        var scenarios = SpecScenario().Matches(RepositoryFiles.Read("UserStories/account-authentication.openspec.md"))
-            .Select(m => m.Groups[1].Value.Trim()).ToList();
+        // Alle offenen Change-Specs; Archiv und dauerhafte Specs liegen in Unterordnern.
+        var scenarios = Directory
+            .EnumerateFiles(Path.Combine(RepositoryFiles.Root, "UserStories"), "*.openspec.md")
+            .SelectMany(f => SpecScenario().Matches(File.ReadAllText(f)))
+            .Select(m => m.Groups[1].Value.Trim()).Distinct().ToList();
         var executable = Directory
             .EnumerateFiles(Path.Combine(RepositoryFiles.Root, "Tests/Specs/Features"), "*.feature")
             .SelectMany(f => FeatureScenario().Matches(File.ReadAllText(f)))
