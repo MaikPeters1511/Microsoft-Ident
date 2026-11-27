@@ -1,4 +1,5 @@
 using App.Infrastructure;
+using App.Infrastructure.Database;
 using App.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -9,9 +10,21 @@ namespace App.Api.Operations;
 public static class Commands
 {
     /// <summary>Wendet nur die Migrationen an. Eigener Schritt vor dem Start der API.</summary>
-    public static async Task<int> MigrateAsync(IConfiguration configuration, TextWriter? output = null)
+    public static async Task<int> MigrateAsync(IConfiguration configuration, TextWriter? output = null, bool production = false)
     {
         output ??= Console.Out;
+        if (production && DatabaseConnection.Problem(configuration.GetConnectionString("appdb")) is { } problem)
+        {
+            await output.WriteLineAsync($"Schema konnte nicht aktualisiert werden: {problem}");
+            return 1;
+        }
+        var role = configuration["Database:ApiRole"];
+        if ((production || role is not null) && !ApiRoleGrants.IsValidName(role))
+        {
+            await output.WriteLineAsync(
+                "Schema konnte nicht aktualisiert werden: Database:ApiRole fehlt oder ist kein zulässiger Name.");
+            return 1;
+        }
         try
         {
             // Über den Container statt "new": Die Identity-Schemaversion 3 kommt aus den IdentityOptions.
@@ -21,7 +34,9 @@ public static class Commands
             services.AddAccountIdentity();
             await using var provider = services.BuildServiceProvider();
             await using var scope = provider.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+            var database = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await database.Database.MigrateAsync();
+            if (role is not null) await ApiRoleGrants.ApplyAsync(database, role);
             await output.WriteLineAsync("Schema ist aktuell.");
             return 0;
         }

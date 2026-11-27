@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Hosting;
 
 namespace App.Api.Tests;
@@ -5,12 +7,26 @@ namespace App.Api.Tests;
 /// <summary>Vollständige Einstellungen für Tests, die die API wie im Betrieb starten. Alle Werte sind erfunden.</summary>
 internal static class ProductionDefaults
 {
+    public static (string Certificate, string Key) NewCertificate(string name, int fromDays = -1, int toDays = 30)
+    {
+        using var rsa = RSA.Create(2048);
+        var request = new CertificateRequest($"CN={name}", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using var certificate = request.CreateSelfSigned(
+            DateTimeOffset.UtcNow.AddDays(fromDays), DateTimeOffset.UtcNow.AddDays(toDays));
+        return (certificate.ExportCertificatePem(), rsa.ExportPkcs8PrivateKeyPem());
+    }
+
+    private static readonly (string Certificate, string Key) KeyCertificate = NewCertificate("app-tests");
+    private static readonly string KeysPath = Directory.CreateTempSubdirectory("app-tests-keys-").FullName;
+
     public static Dictionary<string, string?> Settings() => new()
     {
         ["App:PublicUrl"] = "https://app.intern.example", ["Passkeys:ServerDomain"] = "app.intern.example",
-        ["AllowedHosts"] = "app.intern.example", ["ConnectionStrings:appdb"] = "Host=db;Password=sehr-geheim",
+        ["AllowedHosts"] = "app.intern.example", ["ConnectionStrings:appdb"] = "Host=db;Password=sehr-geheim;SSL Mode=VerifyFull;Root Certificate=/run/secrets/db-ca.crt",
         ["Smtp:Endpoint"] = "tcp://mail.intern.example:587", ["Smtp:From"] = "app@intern.example",
-        ["DataProtection:KeysPath"] = Path.Combine(Path.GetTempPath(), "app-tests-keys"),
+        ["DataProtection:KeysPath"] = KeysPath,
+        ["DataProtection:Certificate"] = KeyCertificate.Certificate,
+        ["DataProtection:CertificateKey"] = KeyCertificate.Key,
         ["Proxy:Address"] = "172.30.0.10",
     };
 

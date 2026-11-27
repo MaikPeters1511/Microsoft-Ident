@@ -51,3 +51,18 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Passkey-Domain passt nicht zur Adresse | `Tests/Api.Tests/ProductionSettingsTests.cs` | `ForeignPasskeyDomain_StopsTheStart` |
 | Unvollständige Zugangsdaten zum Mailserver | `Tests/Api.Tests/ProductionSettingsTests.cs` | `IncompleteMailCredentials_StopTheStart` |
 | Begrenzung gilt je Besucher | `Tests/Api.Tests/ForwardedAddressTests.cs` | `Limit_CountsPerVisitor` |
+| Schlüssel liegen verschlüsselt vor | `Tests/Deployment/HardeningTests.cs` | `StoredKeys_AreEncrypted` |
+| Zertifikat wechseln | `Tests/Deployment/HardeningTests.cs` | `ChangedCertificate_KeepsTwoFactorUsable` |
+| Passendes Zertifikat fehlt | `Tests/Deployment/HardeningTests.cs` | `MissingCertificate_StopsTheApi_WithoutNewKeys` |
+| Antworten tragen die Schutzangaben | `Tests/Deployment/HeaderTests.cs` | `EveryResponse_CarriesTheProtectionOnce` |
+| Oberfläche funktioniert unter der Richtlinie | `Tests/Deployment/BrowserTests.cs` | `Interface_WorksUnderThePolicy` |
+| Eingeschleustes Skript | `Tests/Deployment/BrowserTests.cs` | `InjectedScript_DoesNotRun` |
+| Einbetten in eine fremde Seite | `Tests/Deployment/BrowserTests.cs` | `ForeignPage_CannotFrameTheApplication` |
+| API kann das Schema nicht ändern | `Tests/Deployment/DatabaseTests.cs` | `ApiAccount_CannotChangeTheSchema` |
+| Admin-Protokoll lässt sich nur ergänzen | `Tests/Deployment/DatabaseTests.cs` | `AdminAudit_CanOnlyBeAppended` |
+| Anwendung arbeitet mit eingeschränkten Rechten | `Tests/Deployment/DatabaseTests.cs` | `Application_WorksWithRestrictedRights` |
+| Verbindung ist verschlüsselt | `Tests/Deployment/DatabaseTests.cs` | `Connections_AreEncrypted` |
+| Unverschlüsselte Verbindung | `Tests/Deployment/DatabaseTests.cs` | `PlainConnection_IsRejected` |
+| Fremdes Zertifikat der Datenbank | `Tests/Deployment/DatabaseTests.cs` | `ForeignDatabaseCertificate_KeepsTheApiStopped` |
+| Container laufen eingeschränkt | `Tests/Deployment/HardeningTests.cs` | `Containers_RunRestricted` |
+| Datenbankverbindung ohne Prüfung | `Tests/Api.Tests/ProductionSettingsTests.cs` | `UnverifiedDatabaseConnection_StopsTheStart` |

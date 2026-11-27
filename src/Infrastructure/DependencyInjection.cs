@@ -1,6 +1,7 @@
 using App.Application.Abstractions;
 using App.Infrastructure.Identity;
 using App.Infrastructure.Mail;
+using App.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
@@ -122,6 +123,12 @@ public static class DependencyInjection
         // Lokal liegen die Schlüssel im Benutzerprofil; sonst ist ein Verzeichnis Pflicht (ProductionSettings).
         if (builder.Configuration["DataProtection:KeysPath"] is { } keys && !string.IsNullOrWhiteSpace(keys))
             dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keys));
+        if (KeyEncryption.Current(builder.Configuration) is { } certificate)
+        {
+            dataProtection.ProtectKeysWithCertificate(certificate)
+                .UnprotectKeysWithAnyCertificate([certificate, .. KeyEncryption.Previous(builder.Configuration)]);
+            builder.Services.AddHostedService<KeyRingCheck>();
+        }
         builder.Services.AddScoped<IAccountDirectory, AccountDirectory>();
         builder.Services.AddScoped<ICredentialService, CredentialService>();
         builder.Services.AddScoped<IUnknownSignInStore, UnknownSignInStore>();

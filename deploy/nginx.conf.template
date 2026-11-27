@@ -1,5 +1,21 @@
 server_tokens off;
 
+# Alle Schutzangaben stehen auf Server-Ebene: Ein add_header in einem location ersetzte sie.
+# Werte je Pfad kommen deshalb aus Tabellen. Ein leerer Wert erzeugt keinen Header.
+map $uri $app_policy {
+  default "default-src 'none'; script-src 'self'; style-src 'self' 'nonce-$request_id'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'";
+  ~^/api/ "default-src 'none'; frame-ancestors 'none'";
+}
+map $uri $app_cache {
+  default "no-cache";
+  /index.html "no-store";
+  # Ohne Hash im Namen; darf nicht dauerhaft zwischengespeichert werden.
+  /theme-init.js "no-cache";
+  ~\.(js|css)$ "public, max-age=31536000, immutable";
+  # Die API setzt ihre Angabe selbst.
+  ~^/api/ "";
+}
+
 # Fremde Hostnamen werden nicht bedient.
 server { listen 8080 default_server; return 444; }
 server { listen 8443 ssl default_server; ssl_reject_handshake on; }
@@ -23,6 +39,17 @@ server {
   resolver 127.0.0.11 valid=10s ipv6=off;
   set $api_upstream http://api:8080;
 
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header Referrer-Policy "no-referrer" always;
+  add_header Content-Security-Policy $app_policy always;
+  # Ohne "always": Fehlende Dateien dürfen nicht als unveränderlich gelten.
+  add_header Cache-Control $app_cache;
+
+  # Angular gibt eingefügten Stilen diese Nonce. Sie ändert sich mit jeder Antwort.
+  sub_filter '<app-root>' '<app-root ngCspNonce="$request_id">';
+  sub_filter_once on;
+
   location /api/ {
     proxy_pass $api_upstream;
     proxy_set_header Host $host;
@@ -31,14 +58,13 @@ server {
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header X-Forwarded-Host "";
     proxy_set_header Forwarded "";
+    # Diese Angaben setzt allein der Eingang, sonst stünden sie doppelt da.
+    proxy_hide_header Strict-Transport-Security;
+    proxy_hide_header X-Content-Type-Options;
+    proxy_hide_header Referrer-Policy;
+    proxy_hide_header Content-Security-Policy;
   }
 
-  location = /index.html { add_header Cache-Control "no-cache"; }
-  # Ohne Hash im Namen; darf nicht dauerhaft zwischengespeichert werden.
-  location = /theme-init.js { add_header Cache-Control "no-cache"; }
-  location ~* \.(js|css)$ {
-    add_header Cache-Control "public, max-age=31536000, immutable";
-    try_files $uri =404;
-  }
-  location / { add_header Cache-Control "no-cache"; try_files $uri /index.html; }
+  location ~* \.(js|css)$ { try_files $uri =404; }
+  location / { try_files $uri /index.html; }
 }

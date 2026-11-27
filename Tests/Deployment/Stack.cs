@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace App.Deployment.Tests;
@@ -32,6 +33,10 @@ public sealed class Stack
     public TestAuthority Authority { get; }
     public string MailPassword { get; }
     public string DatabasePassword { get; }
+    public string OwnerPassword { get; }
+    public string ApiPassword { get; }
+    public string WebCertificate { get; }
+    public (string Certificate, string Key) KeyCertificate { get; private set; }
 
     private Stack(string project, string subnet)
     {
@@ -39,12 +44,15 @@ public sealed class Stack
         Folder = Directory.CreateTempSubdirectory("app-deploy-").FullName;
         Authority = new TestAuthority();
         MailPassword = Random();
-        DatabasePassword = Random();
+        (DatabasePassword, OwnerPassword, ApiPassword) = (Random(), Random(), Random());
         (HttpPort, HttpsPort) = (FreePort(), FreePort());
         var (mailUi, plainUi, revokedUi) = (FreePort(), FreePort(), FreePort());
         (Mail, PlainMail, RevokedMail) = (new Mailpit(mailUi), new Mailpit(plainUi), new Mailpit(revokedUi));
 
         var web = Authority.Issue(Host);
+        WebCertificate = web.Certificate;
+        var database = Authority.Issue("db");
+        KeyCertificate = NewKeyCertificate();
         var mail = Authority.Issue("mail");
         var revoked = Authority.Issue("revokedmail", revoked: true);
         Write("mail/revoked.crt", revoked.Certificate);
@@ -52,7 +60,16 @@ public sealed class Stack
         Write("secrets/tls.crt", web.Certificate);
         Write("secrets/tls.key", web.Key);
         Write("secrets/postgres_password", DatabasePassword);
-        Write("secrets/ConnectionStrings__appdb", ConnectionString(DatabasePassword));
+        Write("secrets/db_owner_password", OwnerPassword);
+        Write("secrets/db_api_password", ApiPassword);
+        Write("secrets/ConnectionStrings__appdb", ConnectionString("app_api", ApiPassword));
+        Write("secrets/ConnectionStrings__migrate", ConnectionString("app_owner", OwnerPassword));
+        Write("secrets/db.crt", database.Certificate);
+        Write("secrets/db.key", database.Key);
+        Write("secrets/db-ca.crt", Authority.Certificate.ExportCertificatePem());
+        Write("secrets/DataProtection__Certificate", KeyCertificate.Certificate);
+        Write("secrets/DataProtection__CertificateKey", KeyCertificate.Key);
+        Write("secrets/DataProtection__PreviousCertificates", "");
         Write("secrets/Smtp__Password", MailPassword);
         Write("mail/mail.crt", mail.Certificate);
         Write("mail/mail.key", mail.Key);
@@ -70,8 +87,35 @@ public sealed class Stack
             $"EDGE_SUBNET={subnet}.0/24", $"EDGE_DYNAMIC_RANGE={subnet}.128/25", $"PROXY_ADDRESS={subnet}.10") + "\n");
     }
 
-    public static string ConnectionString(string password) =>
-        $"Host=db;Database=appdb;Username=postgres;Password={password}";
+    public static string ConnectionString(string user, string password) =>
+        $"Host=db;Database=appdb;Username={user};Password={password};SSL Mode=VerifyFull;Root Certificate=/run/secrets/db-ca.crt";
+
+    /// <summary>Selbstsigniert wie in der Anleitung für den Betrieb; verschlüsselt die Schlüssel der Anwendung.</summary>
+    public static (string Certificate, string Key) NewKeyCertificate()
+    {
+        using var rsa = RSA.Create(2048);
+        var request = new CertificateRequest("CN=app-test-keys", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        using var certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(30));
+        return (certificate.ExportCertificatePem(), rsa.ExportPkcs8PrivateKeyPem());
+    }
+
+    /// <summary>Wie im Betrieb: Das bisherige Paar bleibt unter den früheren, das neue wird das aktuelle.</summary>
+    public void ChangeKeyCertificate((string Certificate, string Key) next)
+    {
+        var previous = File.ReadAllText(Path.Combine(Secrets, "DataProtection__PreviousCertificates"));
+        Write("secrets/DataProtection__PreviousCertificates",
+            $"{previous}{KeyCertificate.Certificate}\n{KeyCertificate.Key}\n");
+        Write("secrets/DataProtection__Certificate", next.Certificate);
+        Write("secrets/DataProtection__CertificateKey", next.Key);
+        KeyCertificate = next;
+    }
+
+    public Action SnapshotKeyCertificates()
+    {
+        string[] names = ["DataProtection__Certificate", "DataProtection__CertificateKey", "DataProtection__PreviousCertificates"];
+        var saved = names.Select(name => (name, Content: File.ReadAllText(Path.Combine(Secrets, name)))).ToList();
+        return () => saved.ForEach(file => Write($"secrets/{file.name}", file.Content));
+    }
 
     private static async Task<Stack> CreateAsync(string project, string subnet)
     {

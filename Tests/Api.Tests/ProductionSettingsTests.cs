@@ -34,6 +34,10 @@ public class ProductionSettingsTests
     [Arguments("Smtp:From", "keine-adresse")]
     [Arguments("Smtp:Security", "None")]
     [Arguments("DataProtection:KeysPath", " ")]
+    [Arguments("DataProtection:Certificate", null)]
+    [Arguments("DataProtection:CertificateKey", null)]
+    [Arguments("DataProtection:Certificate", "sehr-geheim-aber-kein-zertifikat")]
+    [Arguments("DataProtection:PreviousCertificates", "sehr-geheim-aber-kein-zertifikat")]
     [Arguments("Proxy:Address", null)]
     [Arguments("Proxy:Address", "eingang")]
     public async Task MissingSettings_StopTheStart(string key, string? value)
@@ -41,6 +45,20 @@ public class ProductionSettingsTests
         var message = Failure(key, value).Message;
 
         await Assert.That(message).Contains(key);
+        await Assert.That(message).DoesNotContain("sehr-geheim");
+    }
+
+    [Test]
+    [Arguments("Host=db;Password=sehr-geheim")]
+    [Arguments("Host=db;Password=sehr-geheim;SSL Mode=Require;Root Certificate=/ca.crt")]
+    [Arguments("Host=db;Password=sehr-geheim;SSL Mode=VerifyCA;Root Certificate=/ca.crt")]
+    [Arguments("Host=db;Password=sehr-geheim;SSL Mode=VerifyFull")]
+    [Arguments("Host=db;Password=sehr-geheim;Unbekannt=1")]
+    public async Task UnverifiedDatabaseConnection_StopsTheStart(string connection)
+    {
+        var message = Failure("ConnectionStrings:appdb", connection).Message;
+
+        await Assert.That(message).Contains("ConnectionStrings:appdb");
         await Assert.That(message).DoesNotContain("sehr-geheim");
     }
 

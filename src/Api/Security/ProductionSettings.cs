@@ -1,4 +1,6 @@
 using System.Net;
+using App.Infrastructure.Database;
+using App.Infrastructure.Security;
 
 namespace App.Api.Security;
 
@@ -37,9 +39,14 @@ public static class ProductionSettings
             || (url is not null && !hosts.Contains(url.Host, StringComparer.OrdinalIgnoreCase))))
             Add("AllowedHosts muss den Hostnamen aus App:PublicUrl nennen, ohne *.");
 
-        Required("ConnectionStrings:appdb");
+        if (Required("ConnectionStrings:appdb") is { } connection && DatabaseConnection.Problem(connection) is { } unverified)
+            Add(unverified);
         // Ohne dauerhaften Speicher wären 2FA-Schlüssel und Sitzungen nach einem Neustart verloren.
         Required("DataProtection:KeysPath");
+        var hasCertificate = Required(KeyEncryption.CertificateSetting) is not null;
+        if (Required(KeyEncryption.KeySetting) is not null && hasCertificate)
+            Check(() => _ = KeyEncryption.Current(configuration));
+        Check(() => _ = KeyEncryption.Previous(configuration));
 
         if (Required("Smtp:Endpoint") is { } endpoint
             && !(Uri.TryCreate(endpoint, UriKind.Absolute, out var smtp) && smtp.Host.Length > 0 && smtp.Port > 0))
@@ -58,6 +65,13 @@ public static class ProductionSettings
             throw new InvalidOperationException("Einstellungen unvollständig oder unzulässig: " + string.Join(" ", problems));
 
         bool Add(string problem) { problems.Add(problem); return false; }
+
+        // Die Prüfung liegt in Infrastructure; ihre Meldung nennt nur die Einstellung.
+        void Check(Action read)
+        {
+            try { read(); }
+            catch (InvalidOperationException e) { Add(e.Message); }
+        }
     }
 
     // Eine übergeordnete Domain braucht mindestens zwei Teile; eine bloße Endung nimmt kein Browser an.

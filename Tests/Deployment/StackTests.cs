@@ -134,7 +134,7 @@ public class StackTests
         await Stack.GetAsync(); // die Images sind gebaut
         var stack = Stack.Separate("fail", "172.31.198");
         const string wrong = "falsches-datenbank-passwort";
-        stack.Write("secrets/ConnectionStrings__appdb", Stack.ConnectionString(wrong));
+        stack.Write("secrets/ConnectionStrings__migrate", Stack.ConnectionString("app_owner", wrong));
         try
         {
             await stack.DownAsync();
@@ -147,7 +147,8 @@ public class StackTests
             var logs = (await stack.ComposeAsync(["logs", "--no-color", "migrate"])).Output;
             await Assert.That(logs).Contains("Schema konnte nicht aktualisiert werden");
             await Assert.That(logs + up.Output).DoesNotContain(wrong);
-            await Assert.That(logs + up.Output).DoesNotContain(stack.DatabasePassword);
+            foreach (var password in new[] { stack.DatabasePassword, stack.OwnerPassword, stack.ApiPassword })
+                await Assert.That(logs + up.Output).DoesNotContain(password);
         }
         finally { await stack.DisposeAsync(); }
     }

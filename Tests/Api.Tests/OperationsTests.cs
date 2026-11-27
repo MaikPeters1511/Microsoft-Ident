@@ -11,7 +11,7 @@ namespace App.Api.Tests;
 public class OperationsTests
 {
     private const string Unreachable =
-        "Host=127.0.0.1;Port=1;Database=appdb;Username=postgres;Password=sehr-geheim;Timeout=1";
+        "Host=127.0.0.1;Port=1;Database=appdb;Username=postgres;Password=sehr-geheim;Timeout=1;SSL Mode=VerifyFull;Root Certificate=/run/secrets/db-ca.crt";
 
     private static WebApplicationFactory<Program> Factory() => new WebApplicationFactory<Program>()
         .WithWebHostBuilder(builder =>
@@ -76,6 +76,36 @@ public class OperationsTests
         await Assert.That(code).IsEqualTo(1);
         await Assert.That(output.ToString()).Contains("Schema konnte nicht aktualisiert werden");
         await Assert.That(output.ToString()).DoesNotContain("sehr-geheim");
+    }
+
+    [Test]
+    public async Task Migration_InProduction_RefusesAnUnverifiedConnection()
+    {
+        var output = new StringWriter();
+
+        var code = await Commands.MigrateAsync(Settings(
+            ("ConnectionStrings:appdb", "Host=db;Password=sehr-geheim"), ("Database:ApiRole", "app_api")),
+            output, production: true);
+
+        await Assert.That(code).IsEqualTo(1);
+        await Assert.That(output.ToString()).Contains("ConnectionStrings:appdb").And.DoesNotContain("sehr-geheim");
+    }
+
+    [Test]
+    [Arguments(null)]
+    [Arguments("App_Api")]
+    [Arguments("app_api; drop table x")]
+    [Arguments("\"app\"")]
+    public async Task Migration_InProduction_NeedsAValidApiRole(string? role)
+    {
+        var output = new StringWriter();
+        var values = new List<(string, string)> { ("ConnectionStrings:appdb", Unreachable) };
+        if (role is not null) values.Add(("Database:ApiRole", role));
+
+        var code = await Commands.MigrateAsync(Settings([.. values]), output, production: true);
+
+        await Assert.That(code).IsEqualTo(1);
+        await Assert.That(output.ToString()).Contains("Database:ApiRole");
     }
 
     [Test]

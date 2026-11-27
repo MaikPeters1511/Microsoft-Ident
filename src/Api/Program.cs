@@ -21,7 +21,8 @@ if (args is ["migrate"] or ["healthcheck"])
 {
     var settings = new ConfigurationBuilder().AddEnvironmentVariables()
         .AddKeyPerFile("/run/secrets", optional: true).Build();
-    return args[0] == "migrate" ? await Commands.MigrateAsync(settings) : await Commands.CheckAsync(settings);
+    return args[0] == "migrate" ? await Commands.MigrateAsync(settings,
+        production: Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Development") : await Commands.CheckAsync(settings);
 }
 
 var builder = WebApplication.CreateBuilder(args);
