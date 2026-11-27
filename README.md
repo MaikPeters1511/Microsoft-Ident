@@ -55,7 +55,7 @@ Danach mit dem Passwort anmelden, das fremde Verfahren entfernen und das Passwor
 Eine vorhandene lokale Datenbank kann noch Administratoren ohne zweiten Faktor aus einem früheren Stand enthalten. Sie bleiben unverändert: Faktor einrichten oder das Volume zurücksetzen.
 
 ## Einstellungen und Themes
-Unter `/settings` wählt man Darstellung (System, Hell, Dunkel) und unabhängig davon ein Theme: Aurora (Standard), Schiefer, Wald, Abendrot, Beere oder Kontrast. Die Seite gibt es nur mit Anmeldung ([Change-Spec](UserStories/settings-signed-in.openspec.md)); die Wahl liegt im Konto. Sprache und Darstellung lassen sich auch ohne Anmeldung in der Kopfzeile wählen. Nach dem Abmelden behält der Browser das zuletzt verwendete Theme, sonst gilt Aurora. Die Themes sind eigene (kein Bootswatch, das für Bootstrap 5.3 gebaut ist).
+Unter `/settings` wählt man Darstellung (System, Hell, Dunkel) und unabhängig davon ein Theme: Aurora (Standard), Schiefer, Wald, Abendrot, Beere oder Kontrast. Die Seite gibt es nur mit Anmeldung ([Spec](UserStories/specs/user-profile.openspec.md)); die Wahl liegt im Konto. Sprache und Darstellung lassen sich auch ohne Anmeldung in der Kopfzeile wählen. Nach dem Abmelden behält der Browser das zuletzt verwendete Theme, sonst gilt Aurora. Die Themes sind eigene (kein Bootswatch, das für Bootstrap 5.3 gebaut ist).
 
 Neues Theme anlegen: Wert in `src/Domain/Accounts/ColorTheme.cs`, Block in `src/web/src/_themes.scss`, Code in `core/color-themes.ts` und `public/theme-init.js`, Texte in beiden Sprachen. `ThemeStyleTests` und `Tests/E2E/ThemeTests.cs` prüfen Vollständigkeit und Lesbarkeit.
 

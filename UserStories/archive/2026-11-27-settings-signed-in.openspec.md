@@ -1,7 +1,7 @@
 # Change: Einstellungsseite nur nach der Anmeldung
 
-> **Status:** in-progress
-> Ablage: `UserStories/settings-signed-in.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-settings-signed-in.openspec.md`)
+> **Status:** archived (abgenommen am 2026-11-27; Requirements in [user-profile](../specs/user-profile.openspec.md))
+> Ablage: `UserStories/archive/2026-11-27-settings-signed-in.openspec.md`
 > Ändert `specs/user-profile.openspec.md`.
 
 ## 1. Proposal (Why & What)
@@ -50,4 +50,4 @@ Die Route `settings` bekommt den vorhandenen `authGuard` (nur Bedienung; das Spe
 ## 9. Acceptance Criteria (DoD)
 - [x] Jedes Scenario ist durch einen automatisierten Test abgedeckt und grün.
 - [x] README aktualisiert.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.

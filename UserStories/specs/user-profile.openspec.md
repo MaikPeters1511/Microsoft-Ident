@@ -1,7 +1,7 @@
 # Capability: user-profile
 
 > Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
-> Quelle: [theme-settings](../archive/2026-11-27-theme-settings.openspec.md), abgenommen am 2026-11-27.
+> Quellen: [theme-settings](../archive/2026-11-27-theme-settings.openspec.md) und [settings-signed-in](../archive/2026-11-27-settings-signed-in.openspec.md), beide abgenommen am 2026-11-27.
 > Profilseite und Darstellung (Hell, Dunkel, System) stehen bis zu ihrer Abnahme in [account-authentication](../account-authentication.openspec.md).
 
 **Begriffe:** *Darstellung* (System, Hell, Dunkel; im Code `Theme`), *Theme* (Farben und Formen; im Code `ColorTheme`). Beide sind unabhängig voneinander.
@@ -9,12 +9,13 @@
 ## Requirements
 
 #### Requirement: Einstellungsseite
-Das System SHALL eine Seite anbieten, auf der Darstellung und Theme gewählt werden. Sie MUST ohne Anmeldung erreichbar sein, über die Navigation verlinkt sein und die aktive Wahl kennzeichnen. Alle Wahlmöglichkeiten MUST per Tastatur bedienbar sein und einen verständlichen Namen haben.
+Das System SHALL angemeldeten Inhabern eine Seite anbieten, auf der Darstellung und Theme gewählt werden. Sie MUST über die Navigation verlinkt sein und die aktive Wahl kennzeichnen. Alle Wahlmöglichkeiten MUST per Tastatur bedienbar sein und einen verständlichen Namen haben. Ohne Anmeldung MUST NOT der Menüpunkt erscheinen; wer die Seite direkt öffnet, MUST zur Anmeldung geführt werden und danach auf die Einstellungsseite gelangen.
 
-##### Scenario: Einstellungsseite ohne Anmeldung
+##### Scenario: Einstellungsseite nur mit Anmeldung
 - **GIVEN** keine Sitzung
 - **WHEN** ein Besucher die Einstellungsseite öffnet
-- **THEN** sieht er die sechs Themes und die drei Darstellungen, die aktive Wahl ist gekennzeichnet
+- **THEN** sieht er die Anmeldung statt der Einstellungen
+- **AND** nach dem Anmelden sieht er die Einstellungsseite
 
 ##### Scenario: Theme per Tastatur wählen
 - **WHEN** eine Person nur mit der Tastatur ein anderes Theme auswählt
@@ -59,7 +60,7 @@ Das System SHALL die Themes Aurora, Schiefer, Wald, Abendrot, Beere und Kontrast
 ## UI/UX
 
 - **Seite** `/settings`: zwei Gruppen (`fieldset` mit `legend`) aus Optionsfeldern, „Darstellung“ und „Theme“. Jedes Theme ist eine Kachel mit Name, Kurzbeschreibung und Vorschau; die Vorschau ist Schmuck (`aria-hidden`) und nutzt die echten Farben des Themes.
-- **Navigation:** Eintrag „Einstellungen“ für alle, auch ohne Anmeldung. Der Umschalter für die Darstellung in der Kopfzeile bleibt.
+- **Navigation:** Eintrag „Einstellungen“ nur für Angemeldete. Die Umschalter für Sprache und Darstellung in der Kopfzeile bleiben für alle.
 - **Themes:**
 
 | Code | DE | EN | Charakter |
