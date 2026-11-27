@@ -9,10 +9,14 @@ public partial class SpecCoverageTests
     public async Task EveryScenario_HasATest()
     {
         // Offene Change-Specs und die dauerhaften Capability-Specs; archivierte Changes zählen nicht mehr.
-        var scenarios = new[] { "UserStories", "UserStories/specs" }
+        var specs = new[] { "UserStories", "UserStories/specs" }
             .SelectMany(d => Directory.EnumerateFiles(Path.Combine(RepositoryFiles.Root, d), "*.openspec.md"))
-            .SelectMany(f => SpecScenario().Matches(File.ReadAllText(f)))
-            .Select(m => m.Groups[1].Value.Trim()).Distinct().ToList();
+            .Select(File.ReadAllText).ToList();
+        // Ein offener Change kann ein Scenario ersetzen, das bis zur Archivierung noch in der Capability-Spec steht.
+        var replaced = specs.SelectMany(s => ReplacedScenario().Matches(s))
+            .Select(m => m.Groups[1].Value.Trim()).ToHashSet();
+        var scenarios = specs.SelectMany(s => SpecScenario().Matches(s))
+            .Select(m => m.Groups[1].Value.Trim()).Where(s => !replaced.Contains(s)).Distinct().ToList();
         var executable = Directory
             .EnumerateFiles(Path.Combine(RepositoryFiles.Root, "Tests/Specs/Features"), "*.feature")
             .SelectMany(f => FeatureScenario().Matches(File.ReadAllText(f)))
@@ -34,6 +38,9 @@ public partial class SpecCoverageTests
 
     [GeneratedRegex(@"^##### Scenario: (.+)$", RegexOptions.Multiline)]
     private static partial Regex SpecScenario();
+
+    [GeneratedRegex(@"^Ersetztes Scenario: (.+)$", RegexOptions.Multiline)]
+    private static partial Regex ReplacedScenario();
 
     [GeneratedRegex(@"^\s*Scenario(?: Outline)?: (.+)$", RegexOptions.Multiline)]
     private static partial Regex FeatureScenario();

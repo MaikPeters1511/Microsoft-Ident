@@ -218,7 +218,7 @@
     "title": "Settings",
     "appearance": "Appearance",
     "theme": "Theme",
-    "hint": "When signed in, your choice is saved to your account, otherwise in this browser."
+    "hint": "Your choice is saved to your account."
   },
   "themes": {
     "aurora": {

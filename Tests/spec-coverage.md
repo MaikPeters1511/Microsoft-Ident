@@ -19,7 +19,7 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Aktive Seite in der Navigation | `Tests/web/app.spec.ts` | `Aktive Seite in der Navigation` |
 | Bewegung endet von selbst | `Tests/E2E/MotionTests.cs` | `Motion_EndsWithinFiveSeconds` |
 | Bewegung reduzieren | `Tests/E2E/MotionTests.cs` | `ReducedMotion_ShowsNoAnimation` |
-| Einstellungsseite ohne Anmeldung | `Tests/web/settings.page.spec.ts` | `Einstellungsseite ohne Anmeldung` |
+| Einstellungsseite nur mit Anmeldung | `Tests/E2E/ThemeTests.cs` | `Settings_RequireSignIn` |
 | Theme per Tastatur wählen | `Tests/E2E/ThemeTests.cs` | `Theme_CanBeChosen_ByKeyboardOnly` |
 | Theme wählen | `Tests/E2E/ThemeTests.cs` | `ChosenTheme_AppliesAtOnce_AndSurvivesReload` |
 | Theme und Darstellung sind unabhängig | `Tests/E2E/ThemeTests.cs` | `ThemeAndAppearance_AreIndependent` |

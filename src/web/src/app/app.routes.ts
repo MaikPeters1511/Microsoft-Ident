@@ -41,6 +41,7 @@ export const routes: Routes = [
   {
     path: 'settings',
     title: 'settings.title',
+    canActivate: [authGuard],
     loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
   },
   {

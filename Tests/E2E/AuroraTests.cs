@@ -157,7 +157,7 @@ public class AuroraTests
         var page = session.Page;
         await ExpectStateAsync(page, "moving", 2000);
 
-        await page.GetByRole(AriaRole.Link, new() { Name = "Einstellungen" }).ClickAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Passwort vergessen?" }).ClickAsync();
 
         await Expect(Aurora(page)).ToHaveCountAsync(0);
         await AssertNothingIsDrawnAsync(page);

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { routes } from '../../src/web/src/app/app.routes';
+import { authGuard } from '../../src/web/src/app/core/auth.guard';
 import { PreferencesService } from '../../src/web/src/app/core/preferences.service';
 import { SessionService } from '../../src/web/src/app/core/session.service';
 import { SettingsPage } from '../../src/web/src/app/features/settings/settings.page';
@@ -20,14 +21,14 @@ describe('Einstellungsseite', () => {
   const checked = (element: HTMLElement, name: string) => radios(element, name).find((r) => r.checked)?.value;
   const nameOf = (input: HTMLInputElement) => input.closest('label')!.textContent!;
 
-  it('ist ohne Anmeldung erreichbar und hat einen Titel', () => {
+  it('ist nur mit Anmeldung erreichbar und hat einen Titel', () => {
     const route = routes.find((r) => r.path === 'settings');
 
-    expect(route?.canActivate).toBeUndefined();
+    expect(route?.canActivate).toEqual([authGuard]);
     expect(route?.title).toBe('settings.title');
   });
 
-  it('Einstellungsseite ohne Anmeldung', async () => {
+  it('zeigt Themes und Darstellungen und kennzeichnet die aktive Wahl', async () => {
     const { element, http } = await render(SettingsPage);
 
     expect(element.querySelectorAll('h1').length).toBe(1);

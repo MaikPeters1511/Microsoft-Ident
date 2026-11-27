@@ -218,7 +218,7 @@
     "title": "Einstellungen",
     "appearance": "Darstellung",
     "theme": "Theme",
-    "hint": "Angemeldet wird deine Wahl im Konto gespeichert, sonst in diesem Browser."
+    "hint": "Deine Wahl wird in deinem Konto gespeichert."
   },
   "themes": {
     "aurora": {

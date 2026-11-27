@@ -12,12 +12,16 @@ public class ThemeTests
     private static Task<string> RootAsync(IPage page, string attribute) =>
         page.EvaluateAsync<string>($"() => document.documentElement.getAttribute('{attribute}') ?? ''");
 
-    private static Task<string> ButtonLookAsync(IPage page) => page.Button("Anmelden")
+    private static Task<string> ButtonLookAsync(IPage page) => page.Button("Speichern")
         .EvaluateAsync<string>("e => getComputedStyle(e).backgroundImage + ' ' + getComputedStyle(e).borderRadius");
 
+    // Jeder Test mit eigenem Konto: Die Wahl wird dort gespeichert.
     private static async Task<UiSession> SettingsAsync()
     {
+        var address = await Ui.NewConfirmedAccountAsync();
         var session = await Browsers.NewSessionAsync();
+        await session.DisableConditionalUiAsync();
+        await session.Page.SignInAsync(address);
         await session.Page.GotoAsync("/settings");
         await Expect(Theme(session.Page, "aurora")).ToBeCheckedAsync();
         return session;
@@ -28,21 +32,45 @@ public class ThemeTests
     {
         await using var session = await SettingsAsync();
         var page = session.Page;
-        await page.GotoAsync("/login");
+        await page.GotoAsync("/profile");
+        await Expect(page.Button("Speichern")).ToBeVisibleAsync();
         var before = await ButtonLookAsync(page);
         await page.GetByRole(AriaRole.Link, new() { Name = "Einstellungen" }).ClickAsync();
 
-        await Theme(page, "forest").CheckAsync();
+        // Erst nach der Antwort neu laden, sonst gilt noch die alte Wahl aus dem Konto.
+        await page.RunAndWaitForResponseAsync(
+            () => Theme(page, "forest").CheckAsync(), r => r.Url.EndsWith("/api/profile/preferences"));
 
         await Assert.That(await RootAsync(page, "data-theme")).IsEqualTo("forest");
-        await page.GetByRole(AriaRole.Link, new() { Name = "Anmelden", Exact = true }).ClickAsync();
-        await Expect(page.Button("Anmelden")).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Link, new() { Name = "Profil" }).ClickAsync();
+        await Expect(page.Button("Speichern")).ToBeVisibleAsync();
         var chosen = await ButtonLookAsync(page);
         await Assert.That(chosen).IsNotEqualTo(before);
         await page.ReloadAsync();
-        await Expect(page.Button("Anmelden")).ToBeVisibleAsync();
+        await Expect(page.Button("Speichern")).ToBeVisibleAsync();
         await Assert.That(await RootAsync(page, "data-theme")).IsEqualTo("forest");
         await Assert.That(await ButtonLookAsync(page)).IsEqualTo(chosen);
+    }
+
+    [Test]
+    public async Task Settings_RequireSignIn()
+    {
+        var address = await Ui.NewConfirmedAccountAsync();
+        await using var session = await Browsers.NewSessionAsync();
+        await session.DisableConditionalUiAsync();
+        var page = session.Page;
+        var link = page.GetByRole(AriaRole.Link, new() { Name = "Einstellungen" });
+
+        await page.GotoAsync("/settings");
+
+        await page.ExpectPathAsync("/login");
+        await Expect(page.Button("Anmelden")).ToBeVisibleAsync();
+        await Expect(page.Locator("input[name=colorTheme]")).ToHaveCountAsync(0);
+        await Expect(link).ToHaveCountAsync(0);
+        await page.FillSignInAsync(address);
+        await page.ExpectPathAsync("/settings");
+        await Expect(Theme(page, "aurora")).ToBeCheckedAsync();
+        await Expect(link).ToBeVisibleAsync();
     }
 
     [Test]

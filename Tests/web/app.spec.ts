@@ -82,8 +82,8 @@ describe('App', () => {
 
   it('zeigt anonym Anmelden und Registrieren, bei unbekanntem Zustand keines', async () => {
     const { before, after } = await renderWith(401, null);
-    expect(before).toEqual(['App', 'Einstellungen']);
-    expect(after).toEqual(['App', 'Anmelden', 'Registrieren', 'Einstellungen']);
+    expect(before).toEqual(['App']);
+    expect(after).toEqual(['App', 'Anmelden', 'Registrieren']);
   });
 
   it('zeigt angemeldet Profil und Abmelden', async () => {
