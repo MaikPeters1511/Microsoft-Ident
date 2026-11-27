@@ -8,7 +8,7 @@
 
 **Tech Stack:** Angular 22, WebGL 1 ohne Bibliothek. **Keine neuen Pakete, keine Downloads, keine Migration.**
 
-**Spec:** `UserStories/sign-in-aurora-effect.openspec.md`.
+**Spec:** `UserStories/sign-in-aurora-effect.openspec.md` (nach der Abnahme am 2026-11-27: `UserStories/archive/2026-11-27-sign-in-aurora-effect.openspec.md`, Requirements in `UserStories/specs/sign-in-appearance.openspec.md`).
 
 ## Global Constraints
 - Branch `feature/account-authentication`; nicht pushen, nicht mergen. Conventional Commits mit `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Commit nur nach grünem Lauf (`&&`).
@@ -917,7 +917,7 @@ public class AuroraTests
 
 ## Ergebnisse (2026-11-27)
 
-Das Nordlicht ist umgesetzt. Die Abnahme der Spec ist offen.
+Das Nordlicht ist umgesetzt. Der Product Owner hat es am 2026-11-27 abgenommen; die Spec ist archiviert. Die manuellen Prüfungen N1 bis N4 sind nicht als erledigt vermerkt.
 
 **Prüfungen:** dreimal 486 von 486 .NET-Tests grün (davon 36 Browsertests), 176 von 176 Angular-Tests, `dotnet build` ohne Warnungen. Startbundle 454,85 kB, die Komponente wird als eigener Teil nachgeladen (7,43 kB). Keine neuen Pakete, keine Adressen fremder Server im Code. Unit- und Style-Tests vorher rot. Nachweise für die Browsertests: ohne das Element in `app.html` alle 12 Nordlicht-Tests rot; mit 20 s Bewegung nur `Aurora_ComesToRest` rot; beide Dateien danach bytegleich wiederhergestellt. Bilder von Aurora, Abendrot und Beere (Hell, Dunkel, 320 px, ohne seitliches Scrollen) angesehen.
 

@@ -60,7 +60,7 @@ Unter `/settings` wählt man Darstellung (System, Hell, Dunkel) und unabhängig 
 Neues Theme anlegen: Wert in `src/Domain/Accounts/ColorTheme.cs`, Block in `src/web/src/_themes.scss`, Code in `core/color-themes.ts` und `public/theme-init.js`, Texte in beiden Sprachen. `ThemeStyleTests` und `Tests/E2E/ThemeTests.cs` prüfen Vollständigkeit und Lesbarkeit.
 
 ## Nordlicht beim Anmelden und Registrieren
-In den Themes Aurora, Abendrot und Beere weht hinter der Karte ein Nordlicht: ein eigener WebGL-Shader ohne Bibliothek (Vorbild: Effekte von shaders.com, ohne deren Code). Nach 4,5 Sekunden steht es still und wird nicht weiter gezeichnet; bei „Bewegung reduzieren“ erscheint nur das Standbild. Kann der Browser es nicht darstellen, bleibt der CSS-Hintergrund. Spec: [sign-in-aurora-effect](UserStories/sign-in-aurora-effect.openspec.md).
+In den Themes Aurora, Abendrot und Beere weht hinter der Karte ein Nordlicht: ein eigener WebGL-Shader ohne Bibliothek (Vorbild: Effekte von shaders.com, ohne deren Code). Nach 4,5 Sekunden steht es still und wird nicht weiter gezeichnet; bei „Bewegung reduzieren“ erscheint nur das Standbild. Kann der Browser es nicht darstellen, bleibt der CSS-Hintergrund. Spec: [sign-in-appearance](UserStories/specs/sign-in-appearance.openspec.md).
 
 Code in `src/web/src/app/shared/aurora/` (Zeitsteuerung, WebGL, Komponente), Farben je Theme als `lights(…)` in `_themes.scss`. Welche Routen den Effekt zeigen, bestimmt `data: { aurora: true }`.
 

@@ -1,7 +1,7 @@
 # Change: Nordlicht-Effekt auf den Seiten zum Anmelden und Registrieren
 
-> **Status:** in-progress (umgesetzt und getestet, Abnahme offen)
-> Ablage: `UserStories/sign-in-aurora-effect.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-sign-in-aurora-effect.openspec.md`)
+> **Status:** archived (abgenommen am 2026-11-27; Requirements in [sign-in-appearance](../specs/sign-in-appearance.openspec.md))
+> Ablage: `UserStories/archive/2026-11-27-sign-in-aurora-effect.openspec.md`
 > Baut auf `account-authentication.openspec.md` und `specs/user-profile.openspec.md` auf.
 
 ## 1. Proposal (Why & What)
@@ -111,4 +111,4 @@ Siehe `docs/superpowers/plans/2026-11-27-14-sign-in-aurora.md`.
 - [x] Anmelde- und Registrierungsseite bestehen die automatische Barrierefreiheitsprüfung in allen sechs Themes, Hell und Dunkel.
 - [x] Bilder des Standbilds in Aurora, Abendrot und Beere (Hell, Dunkel, 320 px) angesehen.
 - [x] README aktualisiert.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.
