@@ -40,5 +40,16 @@ Vorlage: [AppHost Template](./resources/AppHost.template.cs).
 
 Referenz: [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/)
 
+## Zielbetrieb in diesem Projekt (ADR 0008)
+- `deploy/compose.yaml`: Eingang (nginx), API, PostgreSQL, `migrate`. Aspire bleibt nur für die Entwicklung.
+- `scripts/verify.sh` führt alles aus; `Tests/Deployment` steht nicht in `App.slnx`. Betriebstests nur im Compose-Projekt `app-prod-test`; nie `docker volume prune` (das Entwicklungsvolume enthält lokale Konten).
+
+### Erfahrungen
+- **nginx merkt sich Adressen:** Mit festem `proxy_pass` blieb nach dem Neuerstellen der API die alte Adresse. `resolver` plus Variable verwenden.
+- **Feste Adresse reservieren:** Die automatische Vergabe (`ip_range`) muss die Adresse des Eingangs aussparen.
+- **Interne CA unter Linux:** `SSL_CERT_FILE` wirkt. Zusätzlich verlangt MailKit eine per HTTP abrufbare Sperrliste, sonst `unable to get certificate CRL`.
+- **Fehlertext genau prüfen:** `AuthenticationException` stand auch im Zertifikatsfehler, der Test war zu Unrecht grün. Typnamen mit Namensraum prüfen.
+- **Migration außerhalb des Hosts:** `DbContext` über DI mit denselben Identity-Optionen bauen, sonst gilt ein anderes Modell.
+
 ## OpenSpec
 Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → apply → archive, siehe `po-agent`). Berücksichtige Infrastruktur-Anforderungen aus Change-Specs (Aspire-Ressourcen, Konfiguration); CI/CD soll Tests aller Scenarios ausführen und Specs nur bei grüner Pipeline als `archived` freigeben.

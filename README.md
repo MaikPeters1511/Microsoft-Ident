@@ -73,11 +73,60 @@ Code in `src/web/src/app/shared/aurora/` (Zeitsteuerung, WebGL, Komponente), Far
 
 2FA-Schlüssel und Wiederherstellungscodes sind mit den Data-Protection-Schlüsseln verschlüsselt. Lokal liegen diese im Benutzerprofil. Gehen sie verloren, ist 2FA bestehender Konten nicht mehr nutzbar (dann Datenbank-Volume zurücksetzen). Produktiv ist eine gesicherte, gemeinsame Schlüsselablage Pflicht.
 
-Außerhalb von Development startet die API nur mit `AllowedHosts` (ohne `*`) und `DataProtection:KeysPath`.
+Außerhalb von Development startet die API nur mit vollständigen Einstellungen, siehe [Zielbetrieb](#zielbetrieb). Eine fehlende oder unzulässige Einstellung nennt sie beim Namen.
 
 Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDomain`) und funktionieren nur unter `https://localhost:4200`.
 
+## Zielbetrieb
+**Noch nicht produktionsreif:** Die Etappen 2 bis 4 sind offen (Härtung, Zuverlässigkeit, Betrieb mit Sicherung), siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
+
+Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
+
+### Voraussetzungen
+- Server mit Docker und Compose
+- **interner DNS-Name** (keine IP-Adresse). Eine spätere Änderung macht vorhandene Passkeys unbrauchbar.
+- Zertifikat und Schlüssel für diesen Namen als PEM-Dateien; alle Geräte vertrauen der ausstellenden Stelle
+- Mailserver mit STARTTLS oder TLS
+- **Sperrliste per HTTP:** Das Zertifikat des Mailservers (und jedes Zwischenzertifikat) muss die Adresse einer Sperrliste mit `http://` nennen, die aus dem API-Container erreichbar ist. `ldap://` genügt nicht. Ohne abrufbare Liste wird **nichts versendet**. Der Start gelingt trotzdem; der Fehler steht nur im Log der API (`unable to get certificate CRL`).
+
+Die Adresse der Sperrliste zeigt zum Beispiel:
+```bash
+openssl x509 -in mail.crt -noout -ext crlDistributionPoints
+```
+
+### Einrichten
+1. `deploy/.env.example` nach `deploy/.env` kopieren und anpassen.
+2. Den Ordner aus `SECRETS_DIR` mit den fünf dort beschriebenen Dateien anlegen und vor anderen Benutzern des Servers schützen. Beide sind von Git ignoriert.
+3. Bei einer internen Zertifizierungsstelle deren `ca.crt` in einen eigenen Ordner legen und `CA_DIR` darauf setzen.
+
+Das Datenbankpasswort wird beim ersten Start festgelegt. Eine spätere Änderung der Datei ändert es in der Datenbank nicht.
+
+### Starten und aktualisieren
+Derselbe Befehl startet und aktualisiert; vor der API läuft der Schemaschritt. Scheitert er, startet die API nicht. Eine Aktualisierung ohne Unterbrechung ist nicht zugesichert und nicht getestet.
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build --wait
+```
+Logs der API:
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env logs api
+```
+Die Daten liegen in den Volumes `app-prod_db` und `app-prod_keys`. **Beide gehören zusammen**; `down -v` löscht sie.
+
+### Erster Administrator
+Es gilt der Ablauf aus [Ersten Administrator einrichten](#ersten-administrator-einrichten) einschließlich der Prüfung der Faktoren. Die Adresse steht in `ADMIN_INITIAL_EMAIL`. Nach dem Eintragen den Startbefehl ausführen. Für den Neustart in Schritt 4:
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env restart api
+```
+Danach `ADMIN_INITIAL_EMAIL` wieder leeren und den Startbefehl erneut ausführen.
+
 ## Tests
+Alles auf einmal (Build, alle Tests, Frontend und die Betriebstests; braucht Docker):
+```bash
+scripts/verify.sh
+```
+Die Betriebstests in `Tests/Deployment` stehen nicht in `App.slnx`. Sie starten die Zusammenstellung im eigenen Compose-Projekt `app-prod-test` mit Wegwerfwerten und räumen sie danach ab.
+
+Einzeln:
 ```bash
 dotnet test --solution App.slnx
 ```
@@ -105,5 +154,7 @@ In der Entwicklung liefert die API ihr OpenAPI-Dokument unter `/openapi/v1.json`
 | `src/Api`, `src/Application`, `src/Domain`, `src/Infrastructure` | Backend-Schichten |
 | `src/ServiceDefaults` | Telemetrie, Health Checks, Resilienz |
 | `src/web` | Angular (npm-Workspace im Repository-Root) |
+| `deploy` | Zielbetrieb mit Docker Compose |
+| `scripts` | Entwicklungszertifikat, Prüfskript |
 | `Tests` | Alle Tests |
 | `docs/adr` | Architekturentscheidungen |
