@@ -38,6 +38,7 @@ describe('Anmeldung mit Passkey', () => {
     await advance(fixture);
 
     expect(button(element)).toBeNull();
+    expect(element.querySelector('.or-divider')).toBeNull();
     http.expectNone('/api/auth/antiforgery');
 
     await type(fixture, '#email', 'a@example.test');
@@ -51,6 +52,8 @@ describe('Anmeldung mit Passkey', () => {
     await advance(fixture);
 
     expect(button(element)?.textContent?.trim()).toBe('Mit Passkey anmelden');
+    // Trennt die beiden Wege sichtbar voneinander.
+    expect(element.querySelector('app-passkey-sign-in .or-divider')?.textContent?.trim()).toBe('oder');
     expect(element.querySelector('#email')?.getAttribute('autocomplete')).toBe('username webauthn');
   });
 

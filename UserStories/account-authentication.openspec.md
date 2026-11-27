@@ -500,6 +500,35 @@ Besitzt ein Administratorkonto einen Passkey oder 2FA, MUST das Hinzufügen und 
 - **WHEN** er diesen entfernen will
 - **THEN** wird dies mit Begründung abgelehnt
 
+#### Requirement: Startseite und Navigation
+Die Startseite SHALL ohne eigenen Inhalt zur passenden Seite führen. Die Navigation MUST die aktuelle Seite sichtbar und für Hilfstechnik kennzeichnen.
+
+##### Scenario: Startseite ohne Anmeldung
+- **GIVEN** keine Sitzung
+- **WHEN** ein Besucher die Startseite öffnet
+- **THEN** sieht er die Anmeldeseite
+
+##### Scenario: Startseite mit Anmeldung
+- **GIVEN** eine gültige Sitzung
+- **WHEN** der Benutzer die Startseite öffnet
+- **THEN** sieht er sein Profil
+
+##### Scenario: Aktive Seite in der Navigation
+- **WHEN** eine Seite aus der Navigation geöffnet ist
+- **THEN** ist genau ihr Eintrag als aktuelle Seite gekennzeichnet
+
+#### Requirement: Bewegung in der Oberfläche
+Automatische Bewegung SHALL schmückend und kurz sein: Sie MUST nach höchstens 5 Sekunden enden und MUST bei der Systemeinstellung "Bewegung reduzieren" entfallen.
+
+##### Scenario: Bewegung endet von selbst
+- **WHEN** die Anmeldeseite geöffnet wird
+- **THEN** endet jede Bewegung spätestens nach 5 Sekunden
+
+##### Scenario: Bewegung reduzieren
+- **GIVEN** im Betriebssystem ist "Bewegung reduzieren" eingestellt
+- **WHEN** die Anmeldeseite geöffnet wird
+- **THEN** bewegt sich nichts
+
 #### Requirement: Barrierefreie Oberfläche
 Die Oberfläche MUST WCAG 2.2 AA anstreben und vollständig per Tastatur bedienbar sein.
 

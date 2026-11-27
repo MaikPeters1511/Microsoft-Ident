@@ -48,6 +48,27 @@ describe('App', () => {
     document.body.replaceChildren();
   });
 
+  it('Aktive Seite in der Navigation', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule.forRoot({
+        langs: { de, en },
+        translocoConfig: { availableLangs: ['de', 'en'], defaultLang: 'de' },
+        preloadLangs: true,
+      })],
+      providers: [provideRouter([{ path: 'login', children: [] }, { path: 'register', children: [] }]),
+        provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    TestBed.inject(HttpTestingController).expectOne('/api/auth/me').flush(null, { status: 401, statusText: 'x' });
+    await TestBed.inject(Router).navigateByUrl('/register');
+    await fixture.whenStable();
+
+    const current = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav [aria-current="page"]')];
+    expect(current.map((link) => link.textContent!.trim())).toEqual(['Registrieren']);
+  });
+
   async function renderWith(status: number, body: unknown) {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

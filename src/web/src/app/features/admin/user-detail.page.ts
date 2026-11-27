@@ -8,6 +8,9 @@ import { AdminFailure, adminFailure } from './admin-errors';
 import { AdminNotices } from './admin-notices.component';
 import { AccountDetails, AdminActionName, AdminService } from './admin.service';
 
+/** Nimmt jemandem Rechte, Zugang oder einen Anmeldeschutz. */
+const dangerous: readonly AdminActionName[] = ['revoke', 'block', 'resetTwoFactor'];
+
 const needsConfirmation: readonly AdminActionName[] = ['grant', 'revoke', 'block', 'resetTwoFactor'];
 
 @Component({
@@ -69,6 +72,10 @@ export class UserDetailPage {
 
   constructor() {
     this.load();
+  }
+
+  protected isDangerous(action: AdminActionName): boolean {
+    return dangerous.includes(action);
   }
 
   protected date(value: string): string {

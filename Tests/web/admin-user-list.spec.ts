@@ -41,6 +41,19 @@ describe('Kontoliste', () => {
     expect(element.querySelector('[role="status"]')?.textContent).toContain('21');
   });
 
+  // Auf schmalen Anzeigen stehen die Zellen untereinander. Dabei ginge die Tabellenbedeutung verloren,
+  // deshalb sind die Rollen ausdrücklich gesetzt, und jede Zelle trägt ihre Spaltenbezeichnung.
+  it('bleibt auch gestapelt eine Tabelle und benennt jede Zelle', async () => {
+    const { element } = await open();
+
+    expect(element.querySelector('table')?.getAttribute('role')).toBe('table');
+    expect(element.querySelectorAll('tr[role="row"]').length).toBe(2);
+    expect(element.querySelectorAll('th[role="columnheader"]').length).toBe(4);
+    expect(element.querySelector('tbody th')?.getAttribute('role')).toBe('rowheader');
+    expect([...element.querySelectorAll('tbody td[role="cell"]')].map((cell) => cell.getAttribute('data-label')))
+      .toEqual(['Anzeigename', 'Rollen', 'Status']);
+  });
+
   it('sucht per POST, sodass der Suchbegriff nicht in der URL steht', async () => {
     const { fixture, http } = await open();
 

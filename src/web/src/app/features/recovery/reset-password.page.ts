@@ -14,6 +14,7 @@ import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
   selector: 'app-reset-password-page',
   imports: [FocusInvalidDirective, ReactiveFormsModule, RouterLink, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'panel auth-page' },
   templateUrl: './reset-password.page.html',
 })
 export class ResetPasswordPage implements OnInit {

@@ -105,6 +105,21 @@ public class AccessibilityTests
         await page.Button("Konto sperren").ClickAsync();
         await CheckAsync(page, $"{scheme} Admin-Dialog", findings);
 
+        // Die Kennzeichen "Gesperrt" und "Unbestätigt" haben eigene Farben.
+        await page.GetByRole(AriaRole.Dialog).GetByRole(AriaRole.Button, new() { Name = "Konto sperren" }).ClickAsync();
+        await Expect(page.Button("Konto entsperren")).ToBeVisibleAsync();
+        await CheckAsync(page, $"{scheme} gesperrtes Konto", findings);
+        var unconfirmed = AccountFixture.NewAddress();
+        using (var api = new ApiClient()) await AccountFixture.CreateUnconfirmedAsync(api, unconfirmed);
+        foreach (var (account, badge) in new[] { (address, "Gesperrt"), (unconfirmed, "Unbestätigt") })
+        {
+            await OpenAsync(page, "/admin/users");
+            await page.Field("Suche nach E-Mail oder Anzeigename").FillAsync(account);
+            await page.Button("Suchen").ClickAsync();
+            await Expect(page.Locator("tbody .badge").GetByText(badge, new() { Exact = true }).First).ToBeVisibleAsync();
+            await CheckAsync(page, $"{scheme} Liste: {badge}", findings);
+        }
+
         await Assert.That(string.Join("\n", findings)).IsEqualTo("");
     }
 }

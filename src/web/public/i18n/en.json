@@ -65,6 +65,7 @@
     }
   },
   "login": {
+    "or": "or",
     "title": "Sign in",
     "submit": "Sign in",
     "forgot": "Forgot your password?",

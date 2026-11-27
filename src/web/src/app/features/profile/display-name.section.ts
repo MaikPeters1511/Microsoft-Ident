@@ -12,7 +12,7 @@ import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
   imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="mb-5" aria-labelledby="general-heading" *transloco="let t">
+    <section class="panel" aria-labelledby="general-heading" *transloco="let t">
       <h2 id="general-heading">{{ t('profile.general') }}</h2>
       <p>{{ t('profile.preferencesHint') }}</p>
       @if (errors().length) {

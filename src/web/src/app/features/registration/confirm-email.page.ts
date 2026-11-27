@@ -13,6 +13,7 @@ import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
   selector: 'app-confirm-email-page',
   imports: [FocusInvalidDirective, ReactiveFormsModule, RouterLink, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'panel auth-page' },
   templateUrl: './confirm-email.page.html',
 })
 export class ConfirmEmailPage implements OnInit {

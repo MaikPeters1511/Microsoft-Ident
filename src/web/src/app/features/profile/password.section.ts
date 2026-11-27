@@ -11,7 +11,7 @@ import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
   imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="mb-5" aria-labelledby="password-heading" *transloco="let t">
+    <section class="panel" aria-labelledby="password-heading" *transloco="let t">
       <h2 id="password-heading">{{ t('profile.passwordTitle') }}</h2>
       @if (errors().length) {
         <div class="alert theme-danger" role="alert">

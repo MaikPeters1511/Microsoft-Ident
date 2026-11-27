@@ -6,7 +6,7 @@
   <p #status role="status" tabindex="-1">{{ done() ? t('admin.done') : '' }}</p>
 
   @if (account(); as current) {
-    <dl>
+    <dl class="panel details">
       <dt>{{ t('admin.email') }}</dt>
       <dd>{{ current.email }}</dd>
       <dt>{{ t('admin.displayName') }}</dt>
@@ -14,7 +14,8 @@
       <dt>{{ t('admin.roles') }}</dt>
       <dd>
         @for (role of current.roles; track role) {
-          <span>{{ t('roles.' + role) }}{{ $last ? '' : ', ' }}</span>
+          <span class="badge badge-subtle me-badge"
+            [class]="role === 'Administrator' ? 'theme-primary' : 'theme-secondary'">{{ t('roles.' + role) }}</span>
         }
       </dd>
       <dt>{{ t('admin.confirmation') }}</dt>
@@ -32,8 +33,8 @@
     <h2>{{ t('admin.actionsTitle') }}</h2>
     <div class="d-flex flex-wrap gap-2" data-test="actions">
       @for (action of actions(); track action) {
-        <button type="button" class="btn-outline theme-primary" [attr.data-test]="action" [disabled]="busy()"
-          (click)="choose(action)">{{ t('admin.actions.' + action) }}</button>
+        <button type="button" class="btn-outline" [class]="isDangerous(action) ? 'theme-danger' : 'theme-primary'"
+          [attr.data-test]="action" [disabled]="busy()" (click)="choose(action)">{{ t('admin.actions.' + action) }}</button>
       }
     </div>
     @for (hint of hints(); track hint) {

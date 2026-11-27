@@ -12,6 +12,7 @@
 @use "bootstrap/scss/forms/_form-text.scss" as form-text;
 @use "bootstrap/scss/buttons/_button.scss" as button;
 @use "bootstrap/scss/_alert.scss" as alert;
+@use "bootstrap/scss/_badge.scss" as badge;
 @use "bootstrap/scss/_dialog.scss" as dialog;
 @use "bootstrap/scss/_list-group.scss" as list-group;
 @use "bootstrap/scss/_nav.scss" as nav;
@@ -49,3 +50,418 @@ main {
     background-image: var(--control-select-bg-dark);
   }
 }
+
+// ---- Gestaltung der Anwendung. Farben und Abstände kommen aus den Bootstrap-Variablen; so folgen sie dem Theme.
+
+// Der Seitengrund tritt zurück, Inhalte stehen auf Karten.
+body {
+  min-height: 100vh;
+  background-color: var(--bg-1);
+}
+
+main {
+  padding-block: 2rem 4rem;
+}
+
+// Der Hauptbereich erhält nur nach Seitenwechseln den Fokus; ein Rahmen um die ganze Seite hilft dabei nicht.
+main:focus {
+  outline: none;
+}
+
+h1 {
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin-bottom: .75rem;
+  font-size: 1.25rem;
+}
+
+.app-header {
+  background-color: var(--bg-body);
+  border-bottom: 1px solid var(--border-color);
+
+  .navbar-brand {
+    display: inline-flex;
+    gap: .5rem;
+    align-items: center;
+    font-weight: 600;
+  }
+
+  .brand-mark {
+    color: var(--primary-base);
+  }
+
+  .nav-link {
+    padding: .375rem .75rem;
+  }
+
+  .nav-link.active {
+    color: var(--primary-fg-emphasis);
+    background-color: var(--primary-bg-subtle);
+    font-weight: 600;
+  }
+
+  select.form-control {
+    width: auto;
+  }
+}
+
+.panel {
+  display: block;
+  margin-bottom: 1.25rem;
+  padding: 1.5rem;
+  background-color: var(--bg-body);
+  border: 1px solid var(--border-color);
+  border-radius: .75rem;
+
+  // Der letzte Inhalt soll keinen zusätzlichen Abstand zum Kartenrand erzeugen.
+  > :last-child,
+  > ng-container + :last-child {
+    margin-bottom: 0;
+  }
+
+  .alert {
+    margin-bottom: 1rem;
+  }
+
+  p[role="status"]:empty {
+    display: none;
+  }
+}
+
+.page-narrow {
+  display: block;
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.auth-page {
+  max-width: 26rem;
+  margin: 1rem auto;
+  padding: 2rem;
+  box-shadow: 0 1px 3px color-mix(in oklch, #000 8%, transparent);
+
+  h1 {
+    text-align: center;
+  }
+
+  form .btn-solid,
+  [data-test="resend"],
+  [data-test="passkey"] {
+    width: 100%;
+    justify-content: center;
+  }
+
+  > p:last-child {
+    text-align: center;
+  }
+}
+
+.or-divider {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  margin-block: 1rem;
+  color: var(--fg-2);
+
+  &::before,
+  &::after {
+    flex: 1;
+    content: "";
+    border-top: 1px solid var(--border-color);
+  }
+}
+
+// WCAG 1.4.3: Die Standardfarbe der zurückhaltenden Kennzeichen erreicht im hellen Design nur 3,65 bis 4,27:1.
+.badge.badge-subtle {
+  color: var(--theme-fg-emphasis);
+}
+
+.me-badge {
+  margin-right: .375rem;
+}
+
+// Kontodetails: Bezeichnung und Wert nebeneinander.
+.details {
+  display: grid;
+  grid-template-columns: minmax(10rem, max-content) minmax(0, 1fr);
+  gap: .625rem 1.5rem;
+
+  dt,
+  dd {
+    margin: 0;
+    // "break-word" allein verkleinert die Mindestbreite einer Spalte nicht; lange Adressen sprengten sie.
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 575.98px) {
+  main {
+    padding-block-start: 1.25rem;
+  }
+
+  .panel {
+    padding: 1.25rem 1rem;
+  }
+
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+
+    dd {
+      margin-bottom: .75rem;
+    }
+  }
+
+  // Jede Zeile wird zu einem Block. Die Tabellenbedeutung bleibt durch die ausdrücklichen Rollen erhalten;
+  // die Kopfzeile wird nur optisch ausgeblendet.
+  .table.stacked {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    tr {
+      padding-block: .75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    th,
+    td {
+      padding: .125rem 0;
+      border: 0;
+    }
+
+    td:empty {
+      display: none;
+    }
+
+    td::before {
+      content: attr(data-label) ": ";
+      color: var(--fg-2);
+    }
+  }
+}
+
+// Die Kontoliste steht auf einer Karte.
+.table-responsive {
+  padding-inline: 1rem;
+  background-color: var(--bg-body);
+  border: 1px solid var(--border-color);
+  border-radius: .75rem;
+  margin-bottom: 1rem;
+}
+
+// ---- Aurora: leuchtende Verläufe in Indigo, Blau und Türkis.
+// Text auf einem Verlauf ist immer weiß; alle Verlaufsfarben erreichen damit mindestens 4,5:1.
+
+:root {
+  --aurora-from: #4338ca;
+  --aurora-to: #0e7490;
+  --aurora-gradient: linear-gradient(135deg, var(--aurora-from), var(--aurora-to));
+  --hero-gradient: linear-gradient(120deg, #312e81, #1d4ed8 55%, #0f766e);
+}
+
+// Schmuck hinter den Anmelde- und Passwortseiten. Er liegt hinter allen Inhalten und nimmt keine Klicks an.
+body:has(.auth-page)::before {
+  position: fixed;
+  inset: -10vmax;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(42vmax 38vmax at 20% 24%, light-dark(rgb(99 102 241 / 30%), rgb(79 70 229 / 55%)), transparent 70%),
+    radial-gradient(38vmax 34vmax at 82% 32%, light-dark(rgb(6 182 212 / 26%), rgb(8 145 178 / 42%)), transparent 70%),
+    radial-gradient(46vmax 36vmax at 52% 86%, light-dark(rgb(20 184 166 / 28%), rgb(13 148 136 / 45%)), transparent 70%);
+}
+
+.app-header {
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--aurora-from), var(--aurora-to)) 1;
+}
+
+.panel {
+  border-radius: 1rem;
+}
+
+// Die Karte selbst bleibt deckend: So sind Texte unabhängig vom Hintergrund lesbar.
+.auth-page {
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 48px -24px color-mix(in oklch, var(--aurora-from) 55%, transparent);
+
+  &::before {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: 0 auto 1rem;
+    content: "";
+    border-radius: 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.500 7-10V6z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"), var(--aurora-gradient);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 60%, cover;
+  }
+}
+
+.btn-solid.theme-primary {
+  background-image: linear-gradient(90deg, var(--aurora-from), var(--aurora-to));
+  border-color: transparent;
+
+  // Abdunkeln statt Aufhellen, damit der Kontrast beim Darüberfahren nicht sinkt.
+  &:hover:not(:disabled) {
+    filter: brightness(.9);
+  }
+}
+
+.profile-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding: 1.5rem;
+  color: #fff;
+  background-image: var(--hero-gradient);
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 48px -28px color-mix(in oklch, var(--aurora-from) 70%, transparent);
+
+  h1 {
+    margin: 0 0 .25rem;
+  }
+
+  p {
+    margin: 0 0 .25rem;
+  }
+
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: #312e81;
+    background-color: #fff;
+    border-radius: 50%;
+  }
+
+  .badge {
+    color: #312e81;
+    background-color: #fff;
+  }
+}
+
+// Ohne Mindestbreite dürfen lange Adressen umbrechen.
+.profile-hero-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#general-heading,
+#password-heading,
+#passkeys-heading,
+#two-factor-heading {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+
+  &::before {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    content: "";
+    border-radius: .625rem;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 62%, cover;
+  }
+}
+
+#general-heading::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1-4 4.5-6 8-6s7 2 8 6'/%3E%3C/svg%3E"), var(--aurora-gradient);
+}
+
+#password-heading::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E"), var(--aurora-gradient);
+}
+
+#passkeys-heading::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='15' r='4'/%3E%3Cpath d='m11 12 9-9m-4 4 3 3m-6 0 2 2'/%3E%3C/svg%3E"), var(--aurora-gradient);
+}
+
+#two-factor-heading::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2'/%3E%3Cpath d='M11 18h2m-3-9 1.5 1.5L14.5 8'/%3E%3C/svg%3E"), var(--aurora-gradient);
+}
+
+.table.stacked tbody tr:hover > * {
+  background-color: var(--bg-1);
+}
+
+// ---- Bewegung: kurz, einmalig und nur, wenn im Betriebssystem keine Verringerung eingestellt ist (WCAG 2.2.2).
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.auth-page)::before {
+    animation: aurora-settle 4.5s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+
+  // "backwards": Nach dem Ende bleibt keine Verschiebung zurück.
+  .panel,
+  .profile-hero {
+    animation: rise-in .4s ease-out backwards;
+  }
+
+  app-password-section .panel {
+    animation-delay: .06s;
+  }
+
+  app-passkeys-section .panel {
+    animation-delay: .12s;
+  }
+
+  app-two-factor-section .panel {
+    animation-delay: .18s;
+  }
+
+  .btn-solid.theme-primary {
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px -10px var(--aurora-from);
+    }
+  }
+}
+
+@keyframes aurora-settle {
+  from {
+    opacity: .2;
+    transform: translate3d(-5%, 4%, 0) scale(1.14) rotate(-6deg);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+

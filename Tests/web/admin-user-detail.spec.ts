@@ -96,6 +96,14 @@ describe('Kontodetail', () => {
     expect(element.querySelector('[role="alert"]')?.textContent).toContain(message);
   });
 
+  it('hebt Aktionen, die jemandem Zugriff nehmen, als kritisch hervor', async () => {
+    const { element } = await open({ ...details, roles: ['User', 'Administrator'] });
+
+    const dangerous = [...element.querySelectorAll('[data-test="actions"] button.theme-danger')]
+      .map((button) => button.getAttribute('data-test'));
+    expect(dangerous).toEqual(['revoke', 'block', 'resetTwoFactor']);
+  });
+
   it('sperrt erst nach Bestätigung und lädt danach neu', async () => {
     const { fixture, element, http } = await open();
 

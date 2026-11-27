@@ -21,30 +21,36 @@
   @if (result(); as current) {
     @if (current.items.length) {
       <div class="table-responsive" tabindex="0" role="region" [attr.aria-label]="t('admin.caption')">
-        <table class="table">
+        <table class="table stacked" role="table">
           <caption class="visually-hidden">{{ t('admin.caption') }}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ t('admin.email') }}</th>
-              <th scope="col">{{ t('admin.displayName') }}</th>
-              <th scope="col">{{ t('admin.roles') }}</th>
-              <th scope="col">{{ t('admin.state') }}</th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">{{ t('admin.email') }}</th>
+              <th scope="col" role="columnheader">{{ t('admin.displayName') }}</th>
+              <th scope="col" role="columnheader">{{ t('admin.roles') }}</th>
+              <th scope="col" role="columnheader">{{ t('admin.state') }}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             @for (account of current.items; track account.id) {
-              <tr>
-                <th scope="row"><a [routerLink]="['/admin/users', account.id]">{{ account.email }}</a></th>
-                <td>{{ account.displayName }}</td>
-                <td>
+              <tr role="row">
+                <th scope="row" role="rowheader">
+                  <a [routerLink]="['/admin/users', account.id]">{{ account.email }}</a>
+                </th>
+                <td role="cell" [attr.data-label]="t('admin.displayName')">{{ account.displayName }}</td>
+                <td role="cell" [attr.data-label]="t('admin.roles')">
                   @for (role of account.roles; track role) {
-                    <span>{{ t('roles.' + role) }}{{ $last ? '' : ', ' }}</span>
+                    <span class="badge badge-subtle me-badge"
+                      [class]="role === 'Administrator' ? 'theme-primary' : 'theme-secondary'">{{ t('roles.' + role) }}</span>
                   }
                 </td>
-                <td>
-                  {{ account.blocked ? t('admin.blocked') : account.confirmed ? t('admin.active') : t('admin.unconfirmed') }}
+                <td role="cell" [attr.data-label]="t('admin.state')">
+                  <span class="badge badge-subtle me-badge"
+                    [class]="account.blocked ? 'theme-danger' : account.confirmed ? 'theme-success' : 'theme-warning'">
+                    {{ account.blocked ? t('admin.blocked') : account.confirmed ? t('admin.active') : t('admin.unconfirmed') }}
+                  </span>
                   @if (account.twoFactorEnabled) {
-                    · {{ t('admin.twoFactor') }}
+                    <span class="badge badge-subtle me-badge theme-primary">{{ t('admin.twoFactor') }}</span>
                   }
                 </td>
               </tr>

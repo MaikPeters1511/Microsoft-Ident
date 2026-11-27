@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth.guard';
+import { startGuard } from './core/start.guard';
 
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', canActivate: [startGuard], children: [] },
   {
     path: 'forgot-password',
     title: 'forgot.title',

@@ -13,6 +13,7 @@ import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
   selector: 'app-register-page',
   imports: [FocusInvalidDirective, ReactiveFormsModule, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'panel auth-page' },
   templateUrl: './register.page.html',
 })
 export class RegisterPage {

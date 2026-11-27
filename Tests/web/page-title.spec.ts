@@ -23,8 +23,11 @@ describe('Seitentitel', () => {
   });
 
   it('hat für jede Route einen eigenen Titel', () => {
-    const titles = routes.map((route) => route.title);
+    // Reine Weiterleitungen zeigen nie eine Seite.
+    const pages = routes.filter((route) => route.loadComponent);
+    const titles = pages.map((route) => route.title);
+    expect(pages.length).toBe(routes.length - 1);
     expect(titles.every((title) => typeof title === 'string')).toBe(true);
-    expect(new Set(titles).size).toBe(routes.length);
+    expect(new Set(titles).size).toBe(pages.length);
   });
 });

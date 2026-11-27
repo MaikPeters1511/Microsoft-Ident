@@ -47,8 +47,25 @@ describe('Profilseite', () => {
     expect(element.querySelectorAll('h1').length).toBe(1);
     expect(element.querySelectorAll('h2').length).toBe(4);
     expect(element.textContent).toContain('a@example.test');
-    expect(element.querySelector('[data-test="roles"]')?.textContent).toContain('Benutzer, Administrator');
+    expect([...element.querySelectorAll('[data-test="roles"] .badge')].map((badge) => badge.textContent!.trim()))
+      .toEqual(['Benutzer', 'Administrator']);
     expect(element.querySelector<HTMLInputElement>('#displayName')!.value).toBe('Alt');
+  });
+
+  // Reiner Schmuck: Name und Adresse stehen als Text daneben.
+  it.each([
+    ['Anna Beispiel', 'anna@example.test', 'AB'],
+    ['  jürgen   von der  weide ', 'j@example.test', 'JW'],
+    ['Zoë', 'z@example.test', 'Z'],
+    [null, 'maria@example.test', 'M'],
+  ])('zeigt Initialen zu %s im Profilkopf', async (displayName, email, initials) => {
+    TestBed.inject(SessionService).load().subscribe();
+    TestBed.inject(HttpTestingController).expectOne('/api/auth/me').flush({ ...me, displayName, email });
+    const { element } = await render(ProfilePage);
+
+    const avatar = element.querySelector('.profile-hero .avatar')!;
+    expect(avatar.textContent!.trim()).toBe(initials);
+    expect(avatar.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('speichert den Anzeigenamen und verwendet ihn in der Sitzung', async () => {

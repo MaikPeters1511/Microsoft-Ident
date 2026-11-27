@@ -14,3 +14,8 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Konfiguration nach der Ersteinrichtung | `Tests/Application.Tests/AdministrationTests.cs` | `WithExistingAdministrator_ConfigurationHasNoEffect` |
 | Registrierung und Anmeldung per Tastatur | `Tests/E2E/KeyboardTests.cs` | `RegisterAndSignIn_ByKeyboardOnly` |
 | Erster Administrator ohne zweiten Faktor | `Tests/Application.Tests/AdministrationTests.cs` | `InitialAdministrator_NeedsASecondFactor` |
+| Startseite ohne Anmeldung | `Tests/web/start-page.spec.ts` | `Startseite ohne Anmeldung` |
+| Startseite mit Anmeldung | `Tests/web/start-page.spec.ts` | `Startseite mit Anmeldung` |
+| Aktive Seite in der Navigation | `Tests/web/app.spec.ts` | `Aktive Seite in der Navigation` |
+| Bewegung endet von selbst | `Tests/E2E/MotionTests.cs` | `Motion_EndsWithinFiveSeconds` |
+| Bewegung reduzieren | `Tests/E2E/MotionTests.cs` | `ReducedMotion_ShowsNoAnimation` |

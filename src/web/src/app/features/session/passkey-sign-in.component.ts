@@ -16,7 +16,8 @@ import { PasskeyService, passkeyErrorKeys } from '../../core/passkey.service';
         </div>
       }
       @if (supported) {
-        <p class="mt-3">
+        <p class="or-divider">{{ t('login.or') }}</p>
+        <p class="mb-0">
           <button type="button" class="btn-outline theme-primary" data-test="passkey" [disabled]="busy()"
             (click)="signInWithButton()">
             {{ t('passkeys.signIn') }}

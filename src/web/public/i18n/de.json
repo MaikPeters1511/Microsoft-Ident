@@ -65,6 +65,7 @@
     }
   },
   "login": {
+    "or": "oder",
     "title": "Anmelden",
     "submit": "Anmelden",
     "forgot": "Passwort vergessen?",

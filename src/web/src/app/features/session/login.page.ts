@@ -15,6 +15,7 @@ import { FocusInvalidDirective } from '../../core/focus-invalid.directive';
   selector: 'app-login-page',
   imports: [FocusInvalidDirective, ReactiveFormsModule, RouterLink, TranslocoDirective, SecondFactorComponent, PasskeySignInComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'panel auth-page' },
   templateUrl: './login.page.html',
 })
 export class LoginPage {

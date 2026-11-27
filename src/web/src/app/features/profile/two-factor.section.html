@@ -1,4 +1,4 @@
-<section class="mb-5" aria-labelledby="two-factor-heading" *transloco="let t">
+<section class="panel" aria-labelledby="two-factor-heading" *transloco="let t">
   <h2 id="two-factor-heading">{{ t('twoFactor.title') }}</h2>
 
   @if (reauthentication()) {
@@ -42,7 +42,8 @@
     </form>
   } @else if (status(); as current) {
     @if (current.enabled) {
-      <p>{{ t('twoFactor.enabled') }} {{ t('twoFactor.codesLeft') }} {{ current.recoveryCodesLeft }}</p>
+      <p><span class="badge badge-subtle theme-success">{{ t('twoFactor.enabled') }}</span></p>
+      <p>{{ t('twoFactor.codesLeft') }} {{ current.recoveryCodesLeft }}</p>
       <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn-outline theme-primary" data-test="regenerate" [disabled]="busy()"
           (click)="regenerate()">{{ t('twoFactor.regenerate') }}</button>
@@ -50,7 +51,7 @@
           (click)="askToDisable()">{{ t('twoFactor.disable') }}</button>
       </div>
     } @else {
-      <p>{{ t('twoFactor.disabled') }}</p>
+      <p><span class="badge badge-subtle theme-warning">{{ t('twoFactor.disabled') }}</span></p>
       <button type="button" class="btn-solid theme-primary" data-test="setup" [disabled]="busy()" (click)="beginSetup()">
         {{ t('twoFactor.setUp') }}
       </button>
