@@ -83,6 +83,7 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **Zeitunterschied durch Verlegen statt Nachahmen:** Hängt die Arbeit vom Kontobestand ab und braucht die Antwort ihr Ergebnis nicht, erst antworten, dann verarbeiten (Registrierung: messbar unterscheidbar -> nicht mehr). Auch die Anfrage direkt danach messen; vorher verriet sie ebenfalls etwas. Preis benennen: Fehler sieht die Person nicht mehr.
 - **Serialisierte Abschnitte verstärken kleine Unterschiede:** 1 ms je Versuch wurde bei fünf nacheinander messbar. Ein festes Zeitfenster **unter** der Sperre half mehr als nachgeahmte Befehle.
 - **Ursache vor dem Fix per Vorhersage prüfen:** Die plausible Vermutung (Sperr-Mail) war falsch; erst der Gegentest mit Zusatzbefehl belegte die Ursache.
+- **Zeitangleichung für alle Ausgänge mit gleicher Antwort (M4, gemessen):** Das Fenster nur bei Fehlversuchen machte die gelungene, danach abgelehnte Prüfung 60 ms schneller; die geschlossene Enumeration „registrieren, dann anmelden“ war wieder offen. Nach jeder Änderung am Zeitverhalten alle früheren Enumeration-Abfolgen erneut **auf die Dauer** messen, nicht nur Statuscodes prüfen. Ein Test, der kurze Erfolge verlangt, schrieb die Lücke fest.
 - **Messkriterium zusammengefasst auswerten:** "5 bis 15 von 20 je Lauf" ließ 70 % durchgehen. Über alle Runden bewerten.
 
 ### Tests

@@ -23,3 +23,9 @@ Unbekannte Adressen durchlaufen dieselbe Folge: sperren, „gesperrt?“, Hash u
 - **Entscheidung:** Jeder gezählte Fehlversuch hält die Sperre mindestens 100 ms (`AttemptSlot`), für Konten und unbekannte Adressen, auch bei zweitem Faktor, Passwortänderung und Bestätigung. Nicht konfigurierbar; ein API-Test prüft den Wert.
 - **Verworfen:** Befehle nachahmen (bricht unbemerkt bei Identity-Updates) und Identity beim Zählen ersetzen.
 - **Folgen:** langsamere Fehlversuche, längere Sperrdauer in der Datenbank. Erfolgreiche Anmeldungen warten nicht. Wirkt nur, solange die Arbeit unter 100 ms bleibt. Bei gleichzeitigen Versuchen bleibt ein kleinerer Rest (Review, L2).
+
+## Ergänzung (2026-11-27, Stufe 15): Fenster auch bei Erfolg
+- **Anlass:** Befund M4. Kurze gelungene Prüfungen verrieten bei abgelehnten Konten das richtige Passwort und über Registrieren und Anmelden, ob eine Adresse vergeben war.
+- **Entscheidung:** `AttemptSlot` wird nach jeder Prüfung gefüllt, gelungen oder nicht. Das ersetzt die Folge „erfolgreiche Anmeldungen warten nicht“ aus Stufe 12.
+- **Verworfen:** nur abgelehnte Antworten auf eine Gesamtdauer auffüllen (zweite Stelle mit Zeitlogik; gleichzeitige Anfragen blieben unterschiedlich).
+- **Folgen:** erfolgreiche Anmeldungen dauern lokal etwa 70 ms länger; gleichzeitige Anmeldungen desselben Kontos laufen nacheinander. Messung im Review-Bericht (M4).
