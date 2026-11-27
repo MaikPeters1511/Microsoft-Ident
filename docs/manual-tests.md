@@ -36,3 +36,14 @@ Je Seite: Wird der Seitentitel angesagt? Haben alle Felder und Knöpfe verständ
 | V4 | Profil: Name, Passwort, Passkeys (umbenennen, löschen mit Dialog), 2FA (QR-Code, Wiederherstellungscodes) | |
 | V5 | Sprache und Darstellung umschalten, auf „Einstellungen“ ein Theme wählen | |
 | V6 | Benutzerverwaltung: suchen, blättern, Konto öffnen, Aktion mit Dialog, Hinweise und Fehlermeldungen | |
+
+## Nordlicht (Anmelden und Registrieren)
+Auf einem echten Handy sowie in Safari und Firefox am Rechner, je in Hell und Dunkel.
+
+| Nr. | Ablauf | Ergebnis |
+|---|---|---|
+| N1 | Anmeldeseite öffnen: sieht das Nordlicht gut aus, bewegt es sich flüssig, kommt es nach etwa 5 Sekunden zur Ruhe, keine Klötzchen oder Farbstufen? | |
+| N2 | „Bewegung reduzieren“ einschalten: nur ein Standbild | |
+| N3 | Während und nach der Bewegung tippen und anmelden: nichts ruckelt, Gerät wird nicht warm | |
+| N4 | Handy drehen und Bildschirmtastatur öffnen: Bild passt sich an, ohne neu zu starten | |
+

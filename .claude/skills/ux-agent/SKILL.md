@@ -37,3 +37,7 @@ Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → a
 - Themes (`src/web/src/_themes.scss`): Ein Theme setzt nur CSS-Variablen. `--brand-gradient` muss in jedem Block neu erklärt werden, weil Variablen dort aufgelöst werden, wo sie stehen. Weißer Text auf Verläufen wird in `ThemeStyleTests` nachgerechnet; axe bewertet Verläufe nicht sicher.
 - Schmucklinien ohne Text (`--brand-from`/`--brand-to`) auch in Dunkel ansehen: Im Kontrast-Theme verschwand die Linie Schwarz auf Schwarz, ohne dass axe etwas meldete. Bilder je Theme in Hell und Dunkel ansehen.
 - Ändert ein Umbau an den Styles nichts am Aussehen, mit Bildvergleich belegen: Ein 1px-`border` verschiebt das Layout, `outline` mit `outline-offset: -1px` nicht.
+- Vollflächiger Effekt mit `position: fixed` gehört in die App-Hülle: Ein Vorfahr mit `transform` (auch während einer Einblend-Animation) fängt `fixed` ein.
+- Bewegung auf einem `canvas` sieht `document.getAnimations()` nicht. Zustand am Element anzeigen und im Browsertest die Zeichenbefehle zählen (`Tests/E2E/AuroraTests.cs`).
+- Grüne Tests sagen nichts über das Aussehen: Der erste Shader bestand alle Prüfungen und sah wie drei verschwommene Streifen aus. Bilder ansehen und nachjustieren.
+- WebGL-Rauschfunktionen brauchen `highp`, wo verfügbar.
