@@ -49,9 +49,13 @@ public class OpenApiTests
     ];
 
     private static WebApplicationFactory<Program> Factory(string environment) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseEnvironment(environment)
-            .UseSetting("App:PublicUrl", "https://app.test").UseSetting("Passkeys:ServerDomain", "app.test")
-            .UseSetting("DataProtection:KeysPath", Path.Combine(Path.GetTempPath(), "app-tests-keys")));
+        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            if (environment == "Production") builder.UseProductionSettings();
+            else builder.UseEnvironment(environment)
+                .UseSetting("App:PublicUrl", "https://app.test").UseSetting("Passkeys:ServerDomain", "app.test")
+                .UseSetting("DataProtection:KeysPath", Path.Combine(Path.GetTempPath(), "app-tests-keys"));
+        });
 
     private static async Task<List<(string Method, string Path, JsonElement Operation)>> OperationsAsync()
     {

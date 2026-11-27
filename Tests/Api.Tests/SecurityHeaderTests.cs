@@ -35,10 +35,7 @@ public class SecurityHeaderTests
         // Grundkonfiguration mitgeben: appsettings.Development.json gilt hier nicht, und ohne sie
         // scheiterte der Start schon aus anderem Grund.
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
-            .UseEnvironment("Production")
-            .UseSetting("App:PublicUrl", "https://app.test").UseSetting("Passkeys:ServerDomain", "app.test")
-            .UseSetting("DataProtection:KeysPath", Path.Combine(Path.GetTempPath(), "app-tests-keys"))
-            .UseSetting("RateLimit:PermitLimit", "21"));
+            .UseProductionSettings().UseSetting("RateLimit:PermitLimit", "21"));
 
         var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient(Https));
 

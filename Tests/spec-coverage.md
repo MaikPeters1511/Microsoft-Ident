@@ -33,3 +33,21 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Gerät ohne Grafikunterstützung | `Tests/E2E/AuroraTests.cs` | `WithoutWebGl_SignInStillWorks` |
 | Grafikverbindung geht verloren | `Tests/E2E/AuroraTests.cs` | `LostContext_ShowsTheUsualBackground` |
 | Abgelehnte Anmeldung verrät das richtige Passwort nicht | `Tests/Application.Tests/AttemptSlotTests.cs` | `DeniedSignIn_FillsTheSlot_WithRightAndWrongPassword` |
+| Anwendung im Zielbetrieb starten | `Tests/Deployment/StackTests.cs` | `Start_AccountCanBeCreatedConfirmedAndSignedIn` |
+| Von außen ist nur der Eingang erreichbar | `Tests/Deployment/StackTests.cs` | `OnlyTheEntryIsReachable` |
+| Anfrage ohne Verschlüsselung | `Tests/Deployment/StackTests.cs` | `PlainRequest_IsRedirected` |
+| Daten überstehen neu erstellte Container | `Tests/Deployment/StackTests.cs` | `AccountWithTwoFactor_SurvivesNewContainers` |
+| Schema vor dem ersten Start anlegen | `Tests/Deployment/StackTests.cs` | `SchemaIsApplied_BeforeTheApiStarts` |
+| Aktualisierung des Schemas scheitert | `Tests/Deployment/StackTests.cs` | `FailedSchemaStep_KeepsTheApiStopped` |
+| Selbst angegebene Besucheradresse | `Tests/Deployment/StackTests.cs` | `SpoofedVisitorAddress_DoesNotLiftTheLimit` |
+| Datenbank ist nicht erreichbar | `Tests/Deployment/StackTests.cs` | `StoppedDatabase_MakesTheApiNotReady` |
+| Versand mit Anmeldung am Mailserver | `Tests/Deployment/MailTests.cs` | `Mail_IsDelivered_WithEncryptionAndSignIn` |
+| Mailserver ohne Verschlüsselung | `Tests/Deployment/MailTests.cs` | `ServerWithoutEncryption_GetsNothing` |
+| Widerrufenes Zertifikat des Mailservers | `Tests/Deployment/MailTests.cs` | `RevokedCertificate_GetsNothing` |
+| Sperrliste ist nicht abrufbar | `Tests/Deployment/MailTests.cs` | `MissingRevocationList_GetsNothing` |
+| Falsche Zugangsdaten zum Mailserver | `Tests/Deployment/MailTests.cs` | `WrongCredentials_AreLoggedWithoutPassword` |
+| Pflichteinstellung fehlt | `Tests/Api.Tests/ProductionSettingsTests.cs` | `MissingSettings_StopTheStart` |
+| IP-Adresse als öffentliche Adresse | `Tests/Api.Tests/ProductionSettingsTests.cs` | `IpAddress_StopsTheStart` |
+| Passkey-Domain passt nicht zur Adresse | `Tests/Api.Tests/ProductionSettingsTests.cs` | `ForeignPasskeyDomain_StopsTheStart` |
+| Unvollständige Zugangsdaten zum Mailserver | `Tests/Api.Tests/ProductionSettingsTests.cs` | `IncompleteMailCredentials_StopTheStart` |
+| Begrenzung gilt je Besucher | `Tests/Api.Tests/ForwardedAddressTests.cs` | `Limit_CountsPerVisitor` |

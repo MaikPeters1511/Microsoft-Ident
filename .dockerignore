@@ -1,0 +1,20 @@
+# Nichts davon gehört in den Build-Kontext: Ballast und vor allem Geheimnisse.
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.angular
+.git
+.certs
+.aspire
+.claude
+Tests
+TestResults
+deploy/secrets
+deploy/ca
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.pfx
+**/appsettings.*.local.json

@@ -1,0 +1,160 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace App.Deployment.Tests;
+
+/// <summary>
+/// Die Zusammenstellung wie im Betrieb, in einem eigenen Compose-Projekt mit Wegwerfwerten. Abgeräumt werden nur
+/// Projekte, deren Name mit "app-prod-test" beginnt; die Entwicklungsdaten gehören zu keinem Compose-Projekt.
+/// </summary>
+public sealed class Stack
+{
+    private const string TestPrefix = "app-prod-test";
+    public const string Host = "app.test";
+    public const string MailUser = "app-test";
+
+    private static readonly Lazy<Task<Stack>> Shared = new(() => CreateAsync(TestPrefix, "172.31.199"));
+
+    public static Task<Stack> GetAsync() => Shared.Value;
+
+    private readonly string _project;
+
+    public string Folder { get; }
+    public string Secrets => Path.Combine(Folder, "secrets");
+    public int HttpPort { get; }
+    public int HttpsPort { get; }
+    public string PublicUrl => $"https://{Host}:{HttpsPort}";
+    public Mailpit Mail { get; }
+    public Mailpit PlainMail { get; }
+    public Mailpit RevokedMail { get; }
+    public TestAuthority Authority { get; }
+    public string MailPassword { get; }
+    public string DatabasePassword { get; }
+
+    private Stack(string project, string subnet)
+    {
+        _project = project;
+        Folder = Directory.CreateTempSubdirectory("app-deploy-").FullName;
+        Authority = new TestAuthority();
+        MailPassword = Random();
+        DatabasePassword = Random();
+        (HttpPort, HttpsPort) = (FreePort(), FreePort());
+        var (mailUi, plainUi, revokedUi) = (FreePort(), FreePort(), FreePort());
+        (Mail, PlainMail, RevokedMail) = (new Mailpit(mailUi), new Mailpit(plainUi), new Mailpit(revokedUi));
+
+        var web = Authority.Issue(Host);
+        var mail = Authority.Issue("mail");
+        var revoked = Authority.Issue("revokedmail", revoked: true);
+        Write("mail/revoked.crt", revoked.Certificate);
+        Write("mail/revoked.key", revoked.Key);
+        Write("secrets/tls.crt", web.Certificate);
+        Write("secrets/tls.key", web.Key);
+        Write("secrets/postgres_password", DatabasePassword);
+        Write("secrets/ConnectionStrings__appdb", ConnectionString(DatabasePassword));
+        Write("secrets/Smtp__Password", MailPassword);
+        Write("mail/mail.crt", mail.Certificate);
+        Write("mail/mail.key", mail.Key);
+        Write("mail/auth", $"{MailUser}:{MailPassword}\n");
+        Write("ca/ca.crt", Authority.Certificate.ExportCertificatePem());
+        Write("crl/ca.crl", Authority.RevocationList());
+        Write(".env", string.Join('\n',
+            $"PUBLIC_HOST={Host}", $"PUBLIC_URL={PublicUrl}", $"PASSKEY_DOMAIN={Host}",
+            "SMTP_ENDPOINT=tcp://mail:1025", "SMTP_FROM=app@app.test", $"SMTP_USER={MailUser}",
+            $"SECRETS_DIR={Secrets}", $"CA_DIR={Path.Combine(Folder, "ca")}", $"MAIL_DIR={Path.Combine(Folder, "mail")}",
+            $"CRL_DIR={Path.Combine(Folder, "crl")}",
+            $"MAIL_UI_PORT={mailUi}", $"PLAIN_UI_PORT={plainUi}",
+            $"REVOKED_UI_PORT={revokedUi}",
+            $"HTTP_PORT=127.0.0.1:{HttpPort}", $"HTTPS_PORT=127.0.0.1:{HttpsPort}",
+            $"EDGE_SUBNET={subnet}.0/24", $"EDGE_DYNAMIC_RANGE={subnet}.128/25", $"PROXY_ADDRESS={subnet}.10") + "\n");
+    }
+
+    public static string ConnectionString(string password) =>
+        $"Host=db;Database=appdb;Username=postgres;Password={password}";
+
+    private static async Task<Stack> CreateAsync(string project, string subnet)
+    {
+        var stack = new Stack(project, subnet);
+        await stack.DownAsync(); // Reste eines abgebrochenen Laufs
+        await stack.UpAsync();
+        return stack;
+    }
+
+    /// <summary>Ein zweites, eigenes Projekt für Versuche, die den gemeinsamen Betrieb stören würden.</summary>
+    public static Stack Separate(string suffix, string subnet) => new($"{TestPrefix}-{suffix}", subnet);
+
+    public void Write(string name, string content) => Write(name, Encoding.UTF8.GetBytes(content));
+
+    private void Write(string name, byte[] content)
+    {
+        var path = Path.Combine(Folder, name);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllBytes(path, content);
+        // Die Prozesse in den Containern laufen als eigene Benutzer. Die Werte sind Wegwerfwerte.
+        if (!OperatingSystem.IsWindows())
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite
+                | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+    }
+
+    public Task<CommandResult> ComposeAsync(IEnumerable<string> arguments, IReadOnlyDictionary<string, string>? environment = null) =>
+        Docker.RunAsync(
+        [
+            "compose", "-p", _project, "-f", "deploy/compose.yaml", "-f", "Tests/Deployment/compose.test.yaml",
+            "--env-file", Path.Combine(Folder, ".env"), .. arguments,
+        ], environment);
+
+    public async Task<string> RequireAsync(params string[] arguments)
+    {
+        var result = await ComposeAsync(arguments);
+        return result.Code == 0 ? result.Output
+            : throw new InvalidOperationException($"compose {string.Join(' ', arguments)}: {result.Output}");
+    }
+
+    public async Task UpAsync(params string[] more)
+    {
+        var result = await ComposeAsync(["up", "-d", "--build", "--wait", .. more]);
+        if (result.Code == 0) return;
+        var logs = await ComposeAsync(["logs", "--no-color", "--tail", "60", "migrate", "api", "web"]);
+        throw new InvalidOperationException($"Start fehlgeschlagen:\n{result.Output}\n{logs.Output}");
+    }
+
+    /// <summary>API mit abweichenden Einstellungen neu erstellen; ohne Angaben gilt wieder der Normalzustand.</summary>
+    public async Task RecreateApiAsync(IReadOnlyDictionary<string, string>? environment = null)
+    {
+        var result = await ComposeAsync(["up", "-d", "--wait", "--force-recreate", "--no-deps", "api"], environment);
+        if (result.Code != 0) throw new InvalidOperationException($"API-Neustart fehlgeschlagen:\n{result.Output}");
+    }
+
+    public async Task<string> ContainerAsync(string service) =>
+        (await RequireAsync("ps", "-a", "-q", service)).Trim();
+
+    public async Task DownAsync()
+    {
+        if (!_project.StartsWith(TestPrefix, StringComparison.Ordinal))
+            throw new InvalidOperationException($"Nur Testprojekte werden abgeräumt, nicht \"{_project}\".");
+        await ComposeAsync(["down", "-v", "--remove-orphans"]);
+    }
+
+    public async Task DisposeAsync()
+    {
+        await DownAsync();
+        Authority.Dispose();
+        Directory.Delete(Folder, recursive: true);
+    }
+
+    [After(TestSession)]
+    public static async Task CleanUpAsync()
+    {
+        if (Shared.IsValueCreated && Shared.Value.IsCompletedSuccessfully) await (await Shared.Value).DisposeAsync();
+    }
+
+    private static string Random() => Convert.ToHexString(RandomNumberGenerator.GetBytes(18));
+
+    private static int FreePort()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        return ((IPEndPoint)listener.LocalEndpoint).Port;
+    }
+}

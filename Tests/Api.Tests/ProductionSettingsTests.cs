@@ -8,36 +8,85 @@ namespace App.Api.Tests;
 
 public class ProductionSettingsTests
 {
-    private static IConfiguration Settings(string? hosts, string? keys) =>
-        new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["AllowedHosts"] = hosts, ["DataProtection:KeysPath"] = keys,
-        }).Build();
+    private static Dictionary<string, string?> Complete() => ProductionDefaults.Settings();
 
-    [Test]
-    [Arguments(null, "/schluessel", "AllowedHosts")]
-    [Arguments(" ", "/schluessel", "AllowedHosts")]
-    [Arguments("*", "/schluessel", "AllowedHosts")]
-    [Arguments("app.test;*", "/schluessel", "AllowedHosts")]
-    [Arguments("app.test", null, "DataProtection:KeysPath")]
-    [Arguments("app.test", " ", "DataProtection:KeysPath")]
-    public async Task MissingSettings_StopTheStart(string? hosts, string? keys, string named)
+    private static InvalidOperationException Failure(string key, string? value)
     {
-        var error = Assert.Throws<InvalidOperationException>(() => ProductionSettings.Ensure(Settings(hosts, keys)));
-
-        await Assert.That(error.Message).Contains(named);
+        var settings = Complete();
+        settings[key] = value;
+        return Assert.Throws<InvalidOperationException>(() => ProductionSettings.Ensure(
+            new ConfigurationBuilder().AddInMemoryCollection(settings).Build()));
     }
 
     [Test]
-    public void CompleteSettings_AreAccepted() => ProductionSettings.Ensure(Settings("app.test", "/schluessel"));
+    [Arguments("App:PublicUrl", null)]
+    [Arguments("App:PublicUrl", "http://app.intern.example")]
+    [Arguments("App:PublicUrl", "kein-url")]
+    [Arguments("Passkeys:ServerDomain", null)]
+    [Arguments("AllowedHosts", null)]
+    [Arguments("AllowedHosts", "*")]
+    [Arguments("AllowedHosts", "app.intern.example;*")]
+    [Arguments("AllowedHosts", "anderer.intern.example")]
+    [Arguments("ConnectionStrings:appdb", " ")]
+    [Arguments("Smtp:Endpoint", null)]
+    [Arguments("Smtp:Endpoint", "mail ohne schema")]
+    [Arguments("Smtp:From", null)]
+    [Arguments("Smtp:From", "keine-adresse")]
+    [Arguments("Smtp:Security", "None")]
+    [Arguments("DataProtection:KeysPath", " ")]
+    [Arguments("Proxy:Address", null)]
+    [Arguments("Proxy:Address", "eingang")]
+    public async Task MissingSettings_StopTheStart(string key, string? value)
+    {
+        var message = Failure(key, value).Message;
+
+        await Assert.That(message).Contains(key);
+        await Assert.That(message).DoesNotContain("sehr-geheim");
+    }
+
+    [Test]
+    [Arguments("https://192.168.1.20")]
+    [Arguments("https://[fd00::1]")]
+    public async Task IpAddress_StopsTheStart(string url) =>
+        await Assert.That(Failure("App:PublicUrl", url).Message).Contains("IP-Adresse");
+
+    [Test]
+    [Arguments("andere.example")]
+    [Arguments("example")]
+    [Arguments("www.app.intern.example")]
+    [Arguments("pp.intern.example")]
+    public async Task ForeignPasskeyDomain_StopsTheStart(string domain) =>
+        await Assert.That(Failure("Passkeys:ServerDomain", domain).Message).Contains("Passkeys:ServerDomain");
+
+    [Test]
+    [Arguments("Smtp:User", "app")]
+    [Arguments("Smtp:Password", "sehr-geheim")]
+    public async Task IncompleteMailCredentials_StopTheStart(string key, string value)
+    {
+        var message = Failure(key, value).Message;
+
+        await Assert.That(message).Contains("Smtp:User").And.Contains("Smtp:Password");
+        await Assert.That(message).DoesNotContain("sehr-geheim");
+    }
+
+    [Test]
+    [Arguments("Passkeys:ServerDomain", "intern.example")]
+    [Arguments("App:PublicUrl", "https://app.intern.example:8443")]
+    [Arguments("Smtp:Security", "Tls")]
+    [Arguments("Smtp:Security", "")]
+    [Arguments("Smtp:User", "")]
+    public void AllowedVariants_AreAccepted(string key, string value)
+    {
+        var settings = Complete();
+        settings[key] = value;
+        ProductionSettings.Ensure(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
+    }
 
     [Test]
     public async Task OutsideDevelopment_TheApplicationChecksThem()
     {
-        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
-            .UseEnvironment("Production")
-            .UseSetting("App:PublicUrl", "https://app.test").UseSetting("Passkeys:ServerDomain", "app.test")
-            .UseSetting("AllowedHosts", "localhost"));
+        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.UseProductionSettings(without: "DataProtection:KeysPath"));
 
         var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
 

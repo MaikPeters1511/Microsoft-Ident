@@ -28,3 +28,7 @@ appsettings.*.local.json
 # Lokales HTTPS-Zertifikat
 .certs/
 .aspire/
+
+# Geheimnisse des Zielbetriebs
+deploy/secrets/
+deploy/ca/

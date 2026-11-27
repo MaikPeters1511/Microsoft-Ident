@@ -1,0 +1,60 @@
+using App.Infrastructure;
+using App.Infrastructure.Identity;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+namespace App.Api.Operations;
+
+/// <summary>Befehle, die dasselbe Image statt der API ausführt.</summary>
+public static class Commands
+{
+    /// <summary>Wendet nur die Migrationen an. Eigener Schritt vor dem Start der API.</summary>
+    public static async Task<int> MigrateAsync(IConfiguration configuration, TextWriter? output = null)
+    {
+        output ??= Console.Out;
+        try
+        {
+            // Über den Container statt "new": Die Identity-Schemaversion 3 kommt aus den IdentityOptions.
+            // Ohne sie entstünde ein anderes Modell als das der Migrationen.
+            var services = new ServiceCollection().AddLogging();
+            services.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("appdb")));
+            services.AddAccountIdentity();
+            await using var provider = services.BuildServiceProvider();
+            await using var scope = provider.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+            await output.WriteLineAsync("Schema ist aktuell.");
+            return 0;
+        }
+        catch (Exception e)
+        {
+            await output.WriteLineAsync($"Schema konnte nicht aktualisiert werden: {Describe(e)}");
+            return 1;
+        }
+    }
+
+    // Meldungen von Treibern können Verbindungsdaten enthalten; nur die Antwort des Datenbankservers ist unbedenklich.
+    private static string Describe(Exception e) => e switch
+    {
+        PostgresException server => $"{server.SqlState}: {server.MessageText}",
+        _ => $"{e.GetType().Name} (Verbindung und Datenbank prüfen)",
+    };
+
+    /// <summary>Für die Prüfung des Containers; das Image enthält kein weiteres Werkzeug dafür.</summary>
+    public static async Task<int> CheckAsync(IConfiguration configuration)
+    {
+        var port = configuration.GetValue<int?>("Health:Port") ?? 8081;
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"http://127.0.0.1:{port}/health");
+        // Die Hostprüfung der API lässt nur ihre eigenen Namen zu.
+        if (Uri.TryCreate(configuration["App:PublicUrl"], UriKind.Absolute, out var url)) request.Headers.Host = url.Host;
+        try
+        {
+            using var response = await http.SendAsync(request);
+            return response.IsSuccessStatusCode ? 0 : 1;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            return 1;
+        }
+    }
+}

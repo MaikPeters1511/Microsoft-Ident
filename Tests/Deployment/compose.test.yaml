@@ -1,0 +1,37 @@
+# Nur für die Betriebstests: ein Mailserver, der Verschlüsselung und Anmeldung verlangt, einer mit widerrufenem
+# Zertifikat, einer ohne beides und die Sperrliste der Wegwerf-Zertifizierungsstelle.
+services:
+  crl:
+    image: nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    volumes: ["${CRL_DIR:?}:/usr/share/nginx/html:ro"]
+    networks: [edge]
+
+  mail:
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    environment:
+      MP_SMTP_TLS_CERT: /certs/mail.crt
+      MP_SMTP_TLS_KEY: /certs/mail.key
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+      MP_SMTP_AUTH_FILE: /certs/auth
+    volumes: ["${MAIL_DIR:?}:/certs:ro"]
+    networks: [edge]
+    ports: ["127.0.0.1:${MAIL_UI_PORT:?}:8025"]
+
+  revokedmail:
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    environment:
+      MP_SMTP_TLS_CERT: /certs/revoked.crt
+      MP_SMTP_TLS_KEY: /certs/revoked.key
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+      MP_SMTP_AUTH_FILE: /certs/auth
+    volumes: ["${MAIL_DIR:?}:/certs:ro"]
+    networks: [edge]
+    ports: ["127.0.0.1:${REVOKED_UI_PORT:?}:8025"]
+
+  plainmail:
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    networks: [edge]
+    ports: ["127.0.0.1:${PLAIN_UI_PORT:?}:8025"]

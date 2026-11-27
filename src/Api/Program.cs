@@ -1,6 +1,7 @@
 using App.Api;
 using App.Api.Endpoints;
 using App.Api.OpenApi;
+using App.Api.Operations;
 using App.Api.Security;
 using App.Application.Abstractions;
 using App.Application.Features.Administration;
@@ -15,12 +16,27 @@ using Microsoft.EntityFrameworkCore;
 using Wolverine;
 using Wolverine.ErrorHandling;
 
+// Dasselbe Image führt auch den Schema-Schritt und die Prüfung des Containers aus.
+if (args is ["migrate"] or ["healthcheck"])
+{
+    var settings = new ConfigurationBuilder().AddEnvironmentVariables()
+        .AddKeyPerFile("/run/secrets", optional: true).Build();
+    return args[0] == "migrate" ? await Commands.MigrateAsync(settings) : await Commands.CheckAsync(settings);
+}
+
 var builder = WebApplication.CreateBuilder(args);
+// Geheimnisse als Dateien, etwa "ConnectionStrings__appdb". Lokal gibt es den Ordner nicht.
+builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
+// Vor allem anderen, damit die Meldung alle fehlenden Einstellungen nennt.
+if (!builder.Environment.IsDevelopment()) ProductionSettings.Ensure(builder.Configuration);
 builder.AddServiceDefaults();
 builder.Services.AddProblemDetails();
 builder.Services.AddApiDocumentation();
 builder.Services.AddSpaAntiforgery();
 builder.Services.AddAuthRateLimit();
+builder.Services.AddTrustedProxy(builder.Configuration);
+if (!string.IsNullOrEmpty(builder.Configuration.GetConnectionString("appdb")))
+    builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 builder.AddInfrastructure();
 builder.Services.AddScoped<IMailOutbox, WolverineMailOutbox>();
 builder.Services.AddScoped<IRegistrationQueue, WolverineRegistrationQueue>();
@@ -51,10 +67,12 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddAdminAccess();
 
 var app = builder.Build();
+// Zuerst: Alles Weitere soll die Adresse und das Protokoll der Besucher sehen.
+app.UseForwardedHeaders();
+app.UseHealthPort(app.Configuration);
 app.UseSecurityHeaders();
 if (!app.Environment.IsDevelopment())
 {
-    ProductionSettings.Ensure(app.Configuration);
     AuthRateLimit.EnsureNotRaised(app.Configuration);
     app.UseHsts();
 }
@@ -97,5 +115,6 @@ if (hasDatabase)
         services.GetRequiredService<IPasskeyService>(), services.GetRequiredService<IMailOutbox>());
 }
 await app.WaitForShutdownAsync();
+return 0;
 
 public partial class Program;
