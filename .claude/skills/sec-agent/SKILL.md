@@ -81,6 +81,9 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **Zeitverhalten messen statt aus dem Code schließen:** "Passwort vergessen" tut für Konten mehr und war nicht messbar; die Registrierung dagegen schon.
 - **Zeilensperre deterministisch testen:** 15 gleichzeitige Anfragen ließen die fehlende Sperre nur in 3 von 5 Läufen auffallen; erst die extern gehaltene Zeile machte es verlässlich.
 - **Zeitunterschied durch Verlegen statt Nachahmen:** Hängt die Arbeit vom Kontobestand ab und braucht die Antwort ihr Ergebnis nicht, erst antworten, dann verarbeiten (Registrierung: messbar unterscheidbar -> nicht mehr). Auch die Anfrage direkt danach messen; vorher verriet sie ebenfalls etwas. Preis benennen: Fehler sieht die Person nicht mehr.
+- **Serialisierte Abschnitte verstärken kleine Unterschiede:** 1 ms je Versuch wurde bei fünf nacheinander messbar. Ein festes Zeitfenster **unter** der Sperre half mehr als nachgeahmte Befehle.
+- **Ursache vor dem Fix per Vorhersage prüfen:** Die plausible Vermutung (Sperr-Mail) war falsch; erst der Gegentest mit Zusatzbefehl belegte die Ursache.
+- **Messkriterium zusammengefasst auswerten:** "5 bis 15 von 20 je Lauf" ließ 70 % durchgehen. Über alle Runden bewerten.
 
 ### Tests
 Erfolgs- und Fehlerfälle als Scenarios: abgebrochene Zeremonie, abgelaufener State, fremder Origin, fremder Benutzer, fehlendes Antiforgery-Token. E2E mit virtuellem Authenticator (siehe `qa-agent`).

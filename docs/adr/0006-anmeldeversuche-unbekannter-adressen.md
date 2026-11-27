@@ -17,3 +17,9 @@ Unbekannte Adressen durchlaufen dieselbe Folge: sperren, „gesperrt?“, Hash u
 - Wachstum: je Adresse eine Zeile, je Quelle durch das Rate Limit höchstens 28 800 neue Zeilen in 24 Stunden. Bei vielen Quellen entsprechend mehr.
 - **Rest:** Bei vielen gleichzeitigen Versuchen auf ein entsperrtes Konto bleibt ein kleiner messbarer Unterschied (Review, L2).
 - **Rest:** Fehlversuche bei Konten verfallen nicht, die für unbekannte Adressen nach 24 Stunden. Wer vier Versuche macht, länger wartet und dann misst, kann den Unterschied wieder sehen. Das wurde nicht gemessen, sondern folgt aus dem Entwurf.
+
+## Ergänzung (2026-11-26, Stufe 12): festes Zeitfenster
+- **Ursache des Rests:** überwiegend ein zusätzlicher Datenbankbefehl je gezähltem Fehlversuch bei Konten (Identity prüft beim Speichern die Eindeutigkeit). Die zuerst vermutete Sperr-Nachricht war es nicht.
+- **Entscheidung:** Jeder gezählte Fehlversuch hält die Sperre mindestens 100 ms (`AttemptSlot`), für Konten und unbekannte Adressen, auch bei zweitem Faktor, Passwortänderung und Bestätigung. Nicht konfigurierbar; ein API-Test prüft den Wert.
+- **Verworfen:** Befehle nachahmen (bricht unbemerkt bei Identity-Updates) und Identity beim Zählen ersetzen.
+- **Folgen:** langsamere Fehlversuche, längere Sperrdauer in der Datenbank. Erfolgreiche Anmeldungen warten nicht. Wirkt nur, solange die Arbeit unter 100 ms bleibt. Bei gleichzeitigen Versuchen bleibt ein kleinerer Rest (Review, L2).

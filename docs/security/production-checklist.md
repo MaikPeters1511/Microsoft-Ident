@@ -14,7 +14,7 @@ Ein Produktions-Deployment ist nicht Teil der Spec. Ohne diese Punkte ist die An
 - **`AllowedHosts`** auf die echten Hostnamen setzen. Ohne Wert oder mit `*` startet die Anwendung außerhalb von Development nicht; die Vorgabe `localhost` lehnt alle anderen Namen ab.
 - **Mail:** Endgültig gescheiterte Zustellungen alarmieren (Log „moved to the error queue“). Offene Nachrichten überstehen keinen Neustart.
 - **Grenzen je Instanz:** Mailgrenze und Rate Limit zählen je API-Instanz.
-- **Zeitunterschiede (Review L2, L6):** Bei gleichzeitigen Anmeldeversuchen bleibt ein kleiner Rest. Auf der Zielumgebung neu messen.
+- **Zeitunterschiede (Review L2, L6):** Bei gleichzeitigen Anmeldeversuchen bleibt ein kleiner Rest. Auf der Zielumgebung neu messen, **auch unter Last**: Das Zeitfenster von 100 ms wirkt nur, solange ein Fehlversuch dort kürzer arbeitet (lokal bis 40 ms).
 - **Gescheiterte Registrierungen alarmieren:** Sie werden erst nach der Antwort verarbeitet; ein Fehler steht nur im Log („moved to the error queue“, ADR 0007).
 - **Datenschutz:** Für Adressen ohne Konto werden 24 Stunden lang pseudonyme Zählstände gespeichert (`UnknownSignIns`, ADR 0006).
 - **Manuelle Prüfungen** aus [manual-tests.md](../manual-tests.md) durchführen.
