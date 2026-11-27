@@ -78,15 +78,17 @@ Außerhalb von Development startet die API nur mit vollständigen Einstellungen,
 Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDomain`) und funktionieren nur unter `https://localhost:4200`.
 
 ## Zielbetrieb
-**Noch nicht produktionsreif:** Die Etappen 2 bis 4 sind offen (Härtung, Zuverlässigkeit, Betrieb mit Sicherung), siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
+**Noch nicht produktionsreif:** Etappe 2 (Härtung) ist umgesetzt, aber noch nicht abgenommen; die Etappen 3 und 4 sind offen (Zuverlässigkeit, Betrieb mit Sicherung), siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
 
-Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([Spec](UserStories/specs/production-runtime.openspec.md), [ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
+Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([Spec](UserStories/specs/production-runtime.openspec.md), [ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md); Härtung: [ADR 0009](docs/adr/0009-haertung-des-zielbetriebs.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
 
 ### Voraussetzungen
 - Server mit Docker und Compose
 - **interner DNS-Name** (keine IP-Adresse). Eine spätere Änderung macht vorhandene Passkeys unbrauchbar.
 - Zertifikat und Schlüssel für diesen Namen als PEM-Dateien; alle Geräte vertrauen der ausstellenden Stelle
 - Mailserver mit STARTTLS oder TLS
+- **Zertifikat für die Datenbank** mit dem Namen `db`, mit privatem Schlüssel, und das Zertifikat der ausstellenden Stelle
+- **Zertifikat für die Schlüssel der Anwendung** (RSA, PEM, Schlüssel ohne Passwort; selbstsigniert genügt)
 - **Sperrliste per HTTP:** Das Zertifikat des Mailservers (und jedes Zwischenzertifikat) muss die Adresse einer Sperrliste mit `http://` nennen, die aus dem API-Container erreichbar ist. `ldap://` genügt nicht. Ohne abrufbare Liste wird **nichts versendet**. Der Start gelingt trotzdem; der Fehler steht nur im Log der API (`unable to get certificate CRL`).
 
 Die Adresse der Sperrliste zeigt zum Beispiel:
@@ -94,12 +96,36 @@ Die Adresse der Sperrliste zeigt zum Beispiel:
 openssl x509 -in mail.crt -noout -ext crlDistributionPoints
 ```
 
+Das Zertifikat für die Schlüssel lässt sich so erzeugen. **Nur im Ordner für die Geheimnisse ausführen** (`deploy/secrets` oder außerhalb des Repositorys): Die Dateien haben keine Endung, anderswo im Repository würde Git den privaten Schlüssel nicht ignorieren.
+```bash
+openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=app-data-protection" -keyout DataProtection__CertificateKey -out DataProtection__Certificate
+```
+> **Sichern Sie dieses Paar getrennt vom Server.** Geht es verloren, ist die 2FA aller Konten unbrauchbar.
+
 ### Einrichten
 1. `deploy/.env.example` nach `deploy/.env` kopieren und anpassen.
-2. Den Ordner aus `SECRETS_DIR` mit den fünf dort beschriebenen Dateien anlegen und vor anderen Benutzern des Servers schützen. Beide sind von Git ignoriert.
+2. Den Ordner aus `SECRETS_DIR` mit den 14 dort beschriebenen Dateien anlegen (`DataProtection__PreviousCertificates` bleibt anfangs leer) und vor anderen Benutzern des Servers schützen. Beide sind von Git ignoriert.
 3. Bei einer internen Zertifizierungsstelle deren `ca.crt` in einen eigenen Ordner legen und `CA_DIR` darauf setzen.
 
-Das Datenbankpasswort wird beim ersten Start festgelegt. Eine spätere Änderung der Datei ändert es in der Datenbank nicht.
+Die drei Datenbankkonten und ihre Passwörter werden beim ersten Start der leeren Datenbank angelegt. Eine spätere Änderung der Dateien ändert sie in der Datenbank nicht. Eine mit Etappe 1 angelegte Datenbank hat die Konten nicht; ein Umzug ist nicht vorgesehen.
+
+| Konto | benutzt von | darf |
+|---|---|---|
+| `postgres` | nur Einrichtung und Notfall | alles |
+| `app_owner` | Schemaschritt | das Schema ändern |
+| `app_api` | laufende API | Daten lesen und ändern; das Admin-Protokoll nur lesen und ergänzen |
+
+### Zertifikat für die Schlüssel wechseln
+1. Das **bisherige** Zertifikat und seinen Schlüssel hintereinander an `DataProtection__PreviousCertificates` anhängen (zwischen den Blöcken muss ein Zeilenumbruch bleiben).
+2. Das neue Paar in `DataProtection__Certificate` und `DataProtection__CertificateKey` schreiben.
+3. Den Startbefehl mit `--force-recreate` ausführen.
+
+**Frühere Paare dauerhaft behalten.** Vorhandene Daten bleiben mit den alten Schlüsseln geschützt. Passt kein Zertifikat zu den vorhandenen Schlüsseln, startet die API nicht und nennt `DataProtection:Certificate`. Der Ablauf der Gültigkeit allein stört nicht: Mit einem abgelaufenen Zertifikat bleiben die Daten lesbar.
+
+### HSTS und Ressourcengrenzen
+Der Eingang sendet HSTS für ein Jahr (ohne Subdomains und Preload). Browser verweigern in dieser Zeit für den Namen jede Verbindung ohne gültiges Zertifikat.
+
+Alle Dienste laufen ohne Root-Rechte, ohne Linux Capabilities und mit nur lesbarem Dateisystem. Die Grenzen für Arbeitsspeicher und Prozesse stehen in `deploy/.env.example` und lassen sich anpassen. Sie sind nicht unter Last erprobt.
 
 ### Starten und aktualisieren
 Derselbe Befehl startet und aktualisiert; vor der API läuft der Schemaschritt. Scheitert er, startet die API nicht. Eine Aktualisierung ohne Unterbrechung ist nicht zugesichert und nicht getestet.
@@ -110,7 +136,7 @@ Logs der API:
 ```bash
 docker compose -f deploy/compose.yaml --env-file deploy/.env logs api
 ```
-Die Daten liegen in den Volumes `app-prod_db` und `app-prod_keys`. **Beide gehören zusammen**; `down -v` löscht sie.
+Die Daten liegen in den Volumes `app-prod_db` und `app-prod_keys`. **Beide gehören zusammen,** ebenso die Zertifikate für die Schlüssel; `down -v` löscht die Volumes.
 
 ### Erster Administrator
 Es gilt der Ablauf aus [Ersten Administrator einrichten](#ersten-administrator-einrichten) einschließlich der Prüfung der Faktoren. Die Adresse steht in `ADMIN_INITIAL_EMAIL`. Nach dem Eintragen den Startbefehl ausführen. Für den Neustart in Schritt 4:
@@ -118,6 +144,11 @@ Es gilt der Ablauf aus [Ersten Administrator einrichten](#ersten-administrator-e
 docker compose -f deploy/compose.yaml --env-file deploy/.env restart api
 ```
 Danach `ADMIN_INITIAL_EMAIL` wieder leeren und den Startbefehl erneut ausführen.
+
+**Notfall im Zielbetrieb:** Das SQL aus dem Notfallweg läuft mit dem Verwalterkonto im Container der Datenbank:
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env exec db psql -U postgres -d appdb
+```
 
 ## Tests
 Alles auf einmal (Build, alle Tests, Frontend und die Betriebstests; braucht Docker):

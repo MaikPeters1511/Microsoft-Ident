@@ -1,6 +1,6 @@
 # Vor einem Produktivbetrieb
 
-**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Die Etappen 2 bis 4 sind offen.
+**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Etappe 2 (Härtung) ist umgesetzt, aber noch nicht abgenommen. Die Etappen 3 und 4 sind offen.
 
 ## Etappe 1: abgenommen ([Spec](../../UserStories/specs/production-runtime.openspec.md), [ADR 0008](../adr/0008-zielbetrieb-mit-compose.md))
 - Container mit HTTPS-Eingang; von außen ist nur er erreichbar.
@@ -17,11 +17,21 @@
 - Passkeys im Zielbetrieb mit echten Geräten prüfen.
 - Getestet ist nur arm64.
 
-## Etappe 2: Härtung
-- **Data-Protection-Schlüssel** liegen unverschlüsselt im Volume `keys`: per Zertifikat oder Schlüsselspeicher verschlüsseln und zugriffsschützen.
-- **Oberfläche:** Content-Security-Policy, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`.
-- Container härten (Rechte, Dateisystem, Ressourcengrenzen).
-- Datenbank: eingeschränkter Benutzer für die API, verschlüsselte Verbindung. Das Admin-Protokoll gegen Änderungen durch Datenbankzugriff absichern.
+## Etappe 2: umgesetzt, noch nicht abgenommen ([Spec](../../UserStories/production-hardening.openspec.md), [ADR 0009](../adr/0009-haertung-des-zielbetriebs.md))
+- Data-Protection-Schlüssel mit einem Zertifikat des Betriebs verschlüsselt; ohne passendes Zertifikat kein Start.
+- Content-Security-Policy ohne `unsafe-*`, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`.
+- Getrennte Datenbankkonten; die API kann das Admin-Protokoll nur ergänzen.
+- Datenbankverbindung nur mit TLS und vollständiger Prüfung.
+- Container ohne Root und Capabilities, nur lesbar, mit Grenzen.
+
+**Vom Betrieb zu erfüllen:** Datenbank- und Schlüsselzertifikat bereitstellen, Ablauf des Datenbankzertifikats überwachen, Schlüsselzertifikate (auch frühere) getrennt sichern.
+
+**Verbleibende Reste:**
+- Verwalterkonto, `app_owner` und Zugriff auf den Server können das Admin-Protokoll ändern.
+- Die Verbindung zwischen Eingang und API ist im Netz der Container unverschlüsselt.
+- Die Geheimnisdateien müssen für die Benutzer der Container lesbar sein; den Ordner selbst schützen.
+- Volumes sind nicht verschlüsselt.
+- Ressourcengrenzen sind nur unter den Betriebstests gemessen, nicht unter Last.
 
 ## Etappe 3: Zuverlässigkeit
 - **Mail:** dauerhafte Zustellung. Offene Nachrichten überstehen keinen Neustart. Eine Outbox wurde früher abgelehnt und ist neu zu entscheiden; Passwörter dürfen nie im Klartext gespeichert werden.

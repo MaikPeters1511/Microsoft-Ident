@@ -50,6 +50,13 @@ Referenz: [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/)
 - **Interne CA unter Linux:** `SSL_CERT_FILE` wirkt. Zusätzlich verlangt MailKit eine per HTTP abrufbare Sperrliste, sonst `unable to get certificate CRL`.
 - **Fehlertext genau prüfen:** `AuthenticationException` stand auch im Zertifikatsfehler, der Test war zu Unrecht grün. Typnamen mit Namensraum prüfen.
 - **Migration außerhalb des Hosts:** `DbContext` über DI mit denselben Identity-Optionen bauen, sonst gilt ein anderes Modell.
+- **PostgreSQL-Schlüssel:** Eine eingebundene Datei mit 0644 wird abgelehnt; mit 0600 nach `/tmp` kopieren.
+- **Data Protection:** Bei unpassendem Zertifikat beim Start alle Schlüssel lesen (`KeyRingCheck`), sonst läuft die App still weiter.
+- **nginx-Header:** `add_header` in einem `location` ersetzt alle Vorgaben des Servers; Werte je Pfad über `map`.
+- **`compose run`** mischt Statusmeldungen in die Ausgabe; Werte mit einer Markierung ausgeben.
+- **Gegenproben:** Dateien nicht mit `cp -p` wiederherstellen. Der alte Zeitstempel verhindert das Neuübersetzen, der nächste Lauf nutzt die Mutation.
+- **Tests mit Zugangsdaten:** die Daten aus dem laufenden Container lesen. Mit fest eingetragenem Konto blieb der Test grün, obwohl die API das Verwalterkonto nutzte.
+- **Local Network Access:** In Chrome darf eine von Playwright nachgestellte Seite lokale Adressen nicht laden; Rahmentests brauchen eine echt ausgelieferte Seite.
 
 ## OpenSpec
 Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → apply → archive, siehe `po-agent`). Berücksichtige Infrastruktur-Anforderungen aus Change-Specs (Aspire-Ressourcen, Konfiguration); CI/CD soll Tests aller Scenarios ausführen und Specs nur bei grüner Pipeline als `archived` freigeben.
