@@ -282,6 +282,16 @@ body:has(.auth-page)::before {
   background: var(--page-decoration);
 }
 
+// Zeichnet das Nordlicht, tritt der CSS-Schmuck zurück. Sonst bleibt er als Rückfall.
+body:has(app-aurora-background:is([data-state="moving"], [data-state="still"]))::before {
+  background: none;
+}
+
+// Nach Verlust der Grafikverbindung keine neue Bewegung beginnen. !important: sticht die Regeln je Theme.
+body:has(app-aurora-background[data-lost])::before {
+  animation: none !important;
+}
+
 .app-header {
   border-bottom: 2px solid transparent;
   border-image: linear-gradient(90deg, var(--brand-from), var(--brand-to)) 1;

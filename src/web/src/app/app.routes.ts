@@ -17,6 +17,7 @@ export const routes: Routes = [
   {
     path: 'login',
     title: 'login.title',
+    data: { aurora: true },
     loadComponent: () => import('./features/session/login.page').then((m) => m.LoginPage),
   },
   {
@@ -45,6 +46,7 @@ export const routes: Routes = [
   {
     path: 'register',
     title: 'register.title',
+    data: { aurora: true },
     loadComponent: () => import('./features/registration/register.page').then((m) => m.RegisterPage),
   },
   {

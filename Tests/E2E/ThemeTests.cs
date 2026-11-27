@@ -124,6 +124,9 @@ public class ThemeTests
             await page.EmulateMediaAsync(new() { ColorScheme = scheme, ReducedMotion = ReducedMotion.Reduce });
             await session.DisableConditionalUiAsync();
             await session.AddAuthenticatorAsync();
+            await page.GotoAsync("/register");
+            await Expect(page.Button("Registrieren")).ToBeVisibleAsync();
+            await CheckAllThemesAsync(page, scheme, "Registrierung", findings);
             await page.GotoAsync("/login");
             await page.Field("E-Mail-Adresse").FillAsync(address);
             await page.Field("Passwort").FillAsync("falsches-passwort");

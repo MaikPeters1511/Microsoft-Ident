@@ -80,6 +80,21 @@ public partial class ThemeStyleTests
     }
 
     [Test]
+    public async Task NorthernLights_ExistExactlyForTheLivelyThemes()
+    {
+        string[] lively = ["aurora", "sunset", "berry"];
+        var findings = Codes().Where(code =>
+        {
+            var block = Block(code);
+            var expected = lively.Contains(code);
+            return block.Contains("@include lights(", StringComparison.Ordinal) != expected
+                || block.Contains("@include no-lights;", StringComparison.Ordinal) == expected;
+        }).ToList();
+
+        await Assert.That(string.Join(" | ", findings)).IsEqualTo("");
+    }
+
+    [Test]
     public async Task Styles_LoadNothingFromOtherServers()
     {
         var sources = new[] { "src/web/src/_themes.scss", "src/web/src/styles.scss" }.Select(RepositoryFiles.Read);

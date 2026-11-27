@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, Injector, afterNextRender, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { filter, skip } from 'rxjs';
+import { filter, map, skip } from 'rxjs';
 import { AccountPreferences } from './core/account-preferences';
 import { SessionService } from './core/session.service';
 import { LanguageSwitcherComponent } from './shell/language-switcher.component';
+import { AuroraBackgroundComponent } from './shared/aurora/aurora-background.component';
 import { ThemeSwitcherComponent } from './shell/theme-switcher.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, LanguageSwitcherComponent, ThemeSwitcherComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoDirective, LanguageSwitcherComponent, ThemeSwitcherComponent,
+    AuroraBackgroundComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -18,6 +20,14 @@ import { ThemeSwitcherComponent } from './shell/theme-switcher.component';
 export class App {
   protected readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
+  /** Nur Routen mit data.aurora zeigen den Effekt; zwischen ihnen bleibt er bestehen. */
+  protected readonly aurora = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.router.routerState.snapshot.root.firstChild?.data['aurora'] === true),
+    ),
+    { initialValue: false },
+  );
 
   constructor() {
     inject(AccountPreferences); // wendet Sprache und Theme an, mit Vorrang für das Konto

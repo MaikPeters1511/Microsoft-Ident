@@ -34,6 +34,11 @@
     </nav>
   </header>
 </ng-container>
+@if (aurora()) {
+  @defer (on immediate) {
+    <app-aurora-background />
+  }
+}
 <main #main class="container" id="main" tabindex="-1">
   <router-outlet />
 </main>
