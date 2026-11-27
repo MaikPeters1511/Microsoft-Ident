@@ -1,7 +1,7 @@
 # App
 
 Anwendung mit .NET 11, Aspire 17, PostgreSQL und Angular 22 (Bootstrap 6 Alpha).
-Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort oder Passkey, Passwort-Wiederherstellung, Profilseite, 2FA per Authenticator-App, Passkey-Verwaltung und Benutzerverwaltung für Administratoren, siehe [Spec](UserStories/account-authentication.openspec.md).
+Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort oder Passkey, Passwort-Wiederherstellung, Profilseite, 2FA per Authenticator-App, Passkey-Verwaltung, Benutzerverwaltung für Administratoren und eine Einstellungsseite mit sechs Themes, siehe [Spec](UserStories/account-authentication.openspec.md) und [Themes-Spec](UserStories/theme-settings.openspec.md).
 
 ## Voraussetzungen
 - .NET 11 SDK
@@ -53,6 +53,11 @@ DELETE FROM "AspNetUserRoles" WHERE "UserId" = (SELECT "Id" FROM "AspNetUsers" W
 Danach mit dem Passwort anmelden, das fremde Verfahren entfernen und das Passwort ändern.
 
 Eine vorhandene lokale Datenbank kann noch Administratoren ohne zweiten Faktor aus einem früheren Stand enthalten. Sie bleiben unverändert: Faktor einrichten oder das Volume zurücksetzen.
+
+## Einstellungen und Themes
+Unter `/settings` wählt man Darstellung (System, Hell, Dunkel) und unabhängig davon ein Theme: Aurora (Standard), Schiefer, Wald, Abendrot, Beere oder Kontrast. Angemeldet liegt die Wahl im Konto, sonst im Browser. Die Themes sind eigene (kein Bootswatch, das für Bootstrap 5.3 gebaut ist).
+
+Neues Theme anlegen: Wert in `src/Domain/Accounts/ColorTheme.cs`, Block in `src/web/src/_themes.scss`, Code in `core/color-themes.ts` und `public/theme-init.js`, Texte in beiden Sprachen. `ThemeStyleTests` und `Tests/E2E/ThemeTests.cs` prüfen Vollständigkeit und Lesbarkeit.
 
 ## Lokale Daten und Nachrichten
 - Nachrichten werden nicht versendet, sondern von Mailpit abgefangen. Die Adresse der Oberfläche steht im Dashboard bei `mailpit` (Endpoint `ui`).

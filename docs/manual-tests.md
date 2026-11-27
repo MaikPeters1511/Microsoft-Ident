@@ -34,5 +34,5 @@ Je Seite: Wird der Seitentitel angesagt? Haben alle Felder und Knöpfe verständ
 | V2 | Anmelden mit Passwort, zweitem Faktor und Passkey; falsches Passwort | |
 | V3 | Passwort vergessen und zurücksetzen | |
 | V4 | Profil: Name, Passwort, Passkeys (umbenennen, löschen mit Dialog), 2FA (QR-Code, Wiederherstellungscodes) | |
-| V5 | Sprache und Darstellung umschalten | |
+| V5 | Sprache und Darstellung umschalten, auf „Einstellungen“ ein Theme wählen | |
 | V6 | Benutzerverwaltung: suchen, blättern, Konto öffnen, Aktion mit Dialog, Hinweise und Fehlermeldungen | |

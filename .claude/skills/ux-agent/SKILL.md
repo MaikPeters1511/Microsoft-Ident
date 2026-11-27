@@ -34,3 +34,6 @@ Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → a
 - Bootstrap 6.0.0-alpha.2: Weiß auf der Stufe 500 von `primary` erreicht 3,56:1. `--primary-base`, `--primary-bg`, `--danger-base` und `--danger-bg` stehen in `styles.scss` auf Stufe 600.
 - Lange E-Mail-Adressen erzwingen bei 320 px seitliches Scrollen; `overflow-wrap: break-word` auf `main`.
 - Fehlerfokus über die Direktive `form[appFocusInvalid]`. Verschwindet der benutzte Knopf, den Fokus gezielt setzen. Seitlich scrollbare Bereiche brauchen `tabindex="0"`, `role="region"` und einen Namen.
+- Themes (`src/web/src/_themes.scss`): Ein Theme setzt nur CSS-Variablen. `--brand-gradient` muss in jedem Block neu erklärt werden, weil Variablen dort aufgelöst werden, wo sie stehen. Weißer Text auf Verläufen wird in `ThemeStyleTests` nachgerechnet; axe bewertet Verläufe nicht sicher.
+- Schmucklinien ohne Text (`--brand-from`/`--brand-to`) auch in Dunkel ansehen: Im Kontrast-Theme verschwand die Linie Schwarz auf Schwarz, ohne dass axe etwas meldete. Bilder je Theme in Hell und Dunkel ansehen.
+- Ändert ein Umbau an den Styles nichts am Aussehen, mit Bildvergleich belegen: Ein 1px-`border` verschiebt das Layout, `outline` mit `outline-offset: -1px` nicht.
