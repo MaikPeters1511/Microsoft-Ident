@@ -1,7 +1,7 @@
 # Change: Einstellungsseite mit wählbaren Themes
 
-> **Status:** in-progress (umgesetzt und getestet, Abnahme offen)
-> Ablage: `UserStories/theme-settings.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-theme-settings.openspec.md`)
+> **Status:** archived (abgenommen am 2026-11-27; Requirements in [user-profile](../specs/user-profile.openspec.md))
+> Ablage: `UserStories/archive/2026-11-27-theme-settings.openspec.md`
 > Baut auf `account-authentication.openspec.md` auf.
 
 ## 1. Proposal (Why & What)
@@ -113,4 +113,4 @@ Siehe `docs/superpowers/plans/2026-11-27-13-theme-settings.md`.
 - [x] Alle sechs Themes bestehen die Kontrastprüfung in Hell und Dunkel; Text auf Verläufen ist nachgerechnet.
 - [x] Startbundle unter 500 kB; keine neuen Pakete.
 - [x] OpenAPI und README aktualisiert.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.

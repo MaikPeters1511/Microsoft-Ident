@@ -1,0 +1,75 @@
+# Capability: user-profile
+
+> Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
+> Quelle: [theme-settings](../archive/2026-11-27-theme-settings.openspec.md), abgenommen am 2026-11-27.
+> Profilseite und Darstellung (Hell, Dunkel, System) stehen bis zu ihrer Abnahme in [account-authentication](../account-authentication.openspec.md).
+
+**Begriffe:** *Darstellung* (System, Hell, Dunkel; im Code `Theme`), *Theme* (Farben und Formen; im Code `ColorTheme`). Beide sind unabhängig voneinander.
+
+## Requirements
+
+#### Requirement: Einstellungsseite
+Das System SHALL eine Seite anbieten, auf der Darstellung und Theme gewählt werden. Sie MUST ohne Anmeldung erreichbar sein, über die Navigation verlinkt sein und die aktive Wahl kennzeichnen. Alle Wahlmöglichkeiten MUST per Tastatur bedienbar sein und einen verständlichen Namen haben.
+
+##### Scenario: Einstellungsseite ohne Anmeldung
+- **GIVEN** keine Sitzung
+- **WHEN** ein Besucher die Einstellungsseite öffnet
+- **THEN** sieht er die sechs Themes und die drei Darstellungen, die aktive Wahl ist gekennzeichnet
+
+##### Scenario: Theme per Tastatur wählen
+- **WHEN** eine Person nur mit der Tastatur ein anderes Theme auswählt
+- **THEN** wird es angewendet
+
+#### Requirement: Wählbare Themes
+Das System SHALL die Themes Aurora, Schiefer, Wald, Abendrot, Beere und Kontrast anbieten; Standard ist Aurora. Eine Wahl MUST ohne Neuladen wirken. Es gilt in dieser Reihenfolge: Einstellung im Konto, lokale Wahl, Aurora. Ein neues Konto übernimmt das bei der Registrierung aktive Theme. Das Theme MUST die Darstellung nicht verändern. Unbekannte Werte MUST NOT gespeichert werden. Themes MUST NOT die Bedeutung der Farben für Erfolg, Warnung und Gefahr ändern und MUST NOT Schriften oder Dateien von fremden Servern laden. Jedes Theme MUST in Hell und Dunkel die Kontrastanforderungen nach WCAG 2.2 AA erfüllen.
+
+##### Scenario: Theme wählen
+- **WHEN** eine Person das Theme Wald wählt
+- **THEN** wird die Oberfläche sofort im Theme Wald dargestellt
+- **AND** die Wahl bleibt nach dem Neuladen erhalten
+
+##### Scenario: Gewähltes Theme folgt dem Konto
+- **GIVEN** im Konto ist das Theme Beere gespeichert
+- **WHEN** der Inhaber sich auf einem anderen Gerät anmeldet
+- **THEN** wird die Oberfläche im Theme Beere dargestellt
+
+##### Scenario: Neues Konto übernimmt das aktive Theme
+- **WHEN** ein Besucher sich registriert, während das Theme Abendrot aktiv ist
+- **THEN** ist im neuen Konto das Theme Abendrot gespeichert
+
+##### Scenario: Konto ohne eigene Theme-Wahl
+- **GIVEN** ein Konto, für das nie ein Theme gewählt wurde
+- **WHEN** der Inhaber seine Einstellungen abruft
+- **THEN** ist das Theme Aurora
+
+##### Scenario: Unbekanntes Theme
+- **WHEN** für ein Konto ein unbekanntes Theme gespeichert werden soll
+- **THEN** wird dies abgelehnt
+- **AND** das bisherige Theme bleibt erhalten
+
+##### Scenario: Theme und Darstellung sind unabhängig
+- **GIVEN** die Darstellung Dunkel
+- **WHEN** eine Person das Theme wechselt
+- **THEN** bleibt die Darstellung dunkel
+
+##### Scenario: Jedes Theme ist lesbar
+- **WHEN** die Seiten in einem der Themes in Hell oder Dunkel dargestellt werden
+- **THEN** meldet die automatische Prüfung keine Verstöße gegen den Mindestkontrast
+
+## UI/UX
+
+- **Seite** `/settings`: zwei Gruppen (`fieldset` mit `legend`) aus Optionsfeldern, „Darstellung“ und „Theme“. Jedes Theme ist eine Kachel mit Name, Kurzbeschreibung und Vorschau; die Vorschau ist Schmuck (`aria-hidden`) und nutzt die echten Farben des Themes.
+- **Navigation:** Eintrag „Einstellungen“ für alle, auch ohne Anmeldung. Der Umschalter für die Darstellung in der Kopfzeile bleibt.
+- **Themes:**
+
+| Code | DE | EN | Charakter |
+|---|---|---|---|
+| `aurora` | Aurora | Aurora | Verläufe Indigo bis Türkis, bewegter Hintergrund (heutiger Stil) |
+| `slate` | Schiefer | Slate | ruhiges Blau, einfarbig |
+| `forest` | Wald | Forest | gedecktes Grün, einfarbig |
+| `sunset` | Abendrot | Sunset | warme Verläufe, große Rundungen |
+| `berry` | Beere | Berry | Violett, Knöpfe in Pillenform |
+| `contrast` | Kontrast | Contrast | Schwarzweiß, eckig, ohne Schmuck |
+
+- **Bewegung:** Die Regel „Bewegung in der Oberfläche“ aus `account-authentication` gilt für alle Themes.
+- **i18n / a11y:** alle Texte DE und EN; Statusfarben bleiben.

@@ -367,7 +367,7 @@ Das System SHALL alle Oberflächentexte und Nachrichten in Deutsch und Englisch 
 #### Requirement: Theme-Umschaltung
 Das System SHALL die Themes Hell, Dunkel und System anbieten, Standard ist System. Die Wahl MUST ohne Neuladen wirken, für Besucher lokal und für angemeldete Inhaber im Konto gespeichert werden. Es gilt in dieser Reihenfolge: Einstellung im Konto, lokale Wahl, System. Ein neues Konto übernimmt die bei der Registrierung aktive Wahl. Beide Darstellungen MUST die Kontrastanforderungen nach WCAG 2.2 AA anstreben.
 
-> Die davon unabhängige Wahl von Farben und Formen (*Theme*) beschreibt [theme-settings](theme-settings.openspec.md). Hier ist mit „Theme“ die Darstellung gemeint.
+> Die davon unabhängige Wahl von Farben und Formen (*Theme*) beschreibt [user-profile](specs/user-profile.openspec.md). Hier ist mit „Theme“ die Darstellung gemeint.
 
 ##### Scenario: Theme wechseln
 - **WHEN** ein Benutzer Dunkel wählt

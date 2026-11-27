@@ -8,9 +8,9 @@ public partial class SpecCoverageTests
     [Test]
     public async Task EveryScenario_HasATest()
     {
-        // Alle offenen Change-Specs; Archiv und dauerhafte Specs liegen in Unterordnern.
-        var scenarios = Directory
-            .EnumerateFiles(Path.Combine(RepositoryFiles.Root, "UserStories"), "*.openspec.md")
+        // Offene Change-Specs und die dauerhaften Capability-Specs; archivierte Changes zählen nicht mehr.
+        var scenarios = new[] { "UserStories", "UserStories/specs" }
+            .SelectMany(d => Directory.EnumerateFiles(Path.Combine(RepositoryFiles.Root, d), "*.openspec.md"))
             .SelectMany(f => SpecScenario().Matches(File.ReadAllText(f)))
             .Select(m => m.Groups[1].Value.Trim()).Distinct().ToList();
         var executable = Directory

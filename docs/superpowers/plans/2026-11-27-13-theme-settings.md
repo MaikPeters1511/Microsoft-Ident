@@ -8,7 +8,7 @@
 
 **Tech Stack:** unverändert; **keine neuen Pakete, keine Downloads, keine Webschriften.** Eine neue EF-Migration.
 
-**Spec:** `UserStories/theme-settings.openspec.md`.
+**Spec:** `UserStories/theme-settings.openspec.md` (nach der Abnahme am 2026-11-27: `UserStories/archive/2026-11-27-theme-settings.openspec.md`, Requirements in `UserStories/specs/user-profile.openspec.md`).
 
 ## Global Constraints
 - Branch `feature/account-authentication`; nicht pushen, nicht mergen. Conventional Commits mit `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Commit nur nach grünem Lauf (`&&`).
@@ -156,7 +156,7 @@ Primärreihen über ein SCSS-Mixin aus den Bootstrap-Farbreihen (hell Stufe 600/
 
 ## Ergebnisse (2026-11-27)
 
-Die Einstellungsseite und die sechs Themes sind umgesetzt (Commit `1d3de70`). Die Abnahme der Spec ist offen.
+Die Einstellungsseite und die sechs Themes sind umgesetzt (Commit `1d3de70`). Der Product Owner hat die Themes am 2026-11-27 abgenommen; die Spec ist archiviert.
 
 **Prüfungen:** dreimal 473 von 473 .NET-Tests grün, 161 von 161 Angular-Tests, Build ohne Warnungen, Startbundle 446 kB, keine neuen Pakete. Aurora in 8 Ansichten (hell und dunkel) pixelgleich mit dem Stand davor. Gegenproben: eine zu helle Verlaufsfarbe → `ThemeStyleTests` rot; eine blasse Primärfarbe in Wald → Browser-Matrix rot, nur für Wald. Mit der vorhandenen lokalen Datenbank lief die Migration `AddColorTheme`; `admin@example.test` ist unverändert (bestätigt, 1 Passkey, Administrator, nicht gesperrt) und hat Aurora.
 
