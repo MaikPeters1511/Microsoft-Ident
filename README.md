@@ -1,7 +1,7 @@
 # App
 
 Anwendung mit .NET 11, Aspire 17, PostgreSQL und Angular 22 (Bootstrap 6 Alpha).
-Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort oder Passkey, Passwort-Wiederherstellung, Profilseite, 2FA per Authenticator-App, Passkey-Verwaltung, Benutzerverwaltung für Administratoren und eine Einstellungsseite mit sechs Themes, siehe [Spec](UserStories/account-authentication.openspec.md) und [Themes-Spec](UserStories/specs/user-profile.openspec.md).
+Stand: Sprach- und Theme-Umschaltung, Registrierung, E-Mail-Bestätigung, Anmeldung mit Passwort oder Passkey, Passwort-Wiederherstellung, Profilseite, 2FA per Authenticator-App, Passkey-Verwaltung, Benutzerverwaltung für Administratoren und eine Einstellungsseite mit sechs Themes, siehe die Specs zu [Anmeldung](UserStories/specs/account-authentication.openspec.md), [Profil und Themes](UserStories/specs/user-profile.openspec.md) und [Verwaltung](UserStories/specs/user-administration.openspec.md).
 
 ## Voraussetzungen
 - .NET 11 SDK

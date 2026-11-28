@@ -1,0 +1,370 @@
+# Capability: account-authentication
+
+> Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
+> Quelle: [account-authentication](../archive/2026-11-28-account-authentication.openspec.md), abgenommen am 2026-11-28. Von den [manuellen Prüfungen](../../docs/manual-tests.md) war dabei nur P1 bestanden; die übrigen sind offen.
+> Profil und Darstellung stehen in [user-profile](user-profile.openspec.md), die Verwaltung in [user-administration](user-administration.openspec.md), der Zielbetrieb in [production-runtime](production-runtime.openspec.md).
+
+**Begriffe (Ubiquitous Language):** *Konto*, *bestätigtes Konto*, *Sitzung*, *starke Anmeldung* (Passkey oder Passwort mit zweitem Faktor), *Passkey*, *zweiter Faktor*, *Wiederherstellungscode*, *Wiederherstellung*, *Rolle*, *automatische Sperre* (nach Fehlversuchen), *administrative Sperre*.
+
+## Grenzen
+- **Registrierungen liegen nur im Arbeitsspeicher,** weil sie das Passwort enthalten. Wartet das Speichern nur, wird das Konto danach angelegt. **Scheitert es mit einem Fehler oder startet die API vorher neu, ist die Registrierung verloren:** Es kommt keine Nachricht, und die Person muss sich neu registrieren. Von einer gescheiterten Registrierung erfährt der Betrieb über den Prüfbefehl der Zustellung ([production-runtime](production-runtime.openspec.md)); die Person erfährt nichts davon.
+- Offene Befunde und Restrisiken: [Security-Review](../../docs/security/review-2026-11.md).
+
+## Requirements
+
+#### Requirement: Registrierung
+Das System SHALL das Anlegen eines Kontos mit E-Mail-Adresse und Passwort ermöglichen. Das Passwort MUST mindestens 12 Zeichen lang sein; Zusammensetzungsregeln gibt es nicht. Die Antwort MUST NOT verraten, ob zu einer Adresse bereits ein Konto existiert. Jede syntaktisch gültige Adresse MUST registrierbar sein, auch mit Sonderzeichen. Eine gültige Registrierung MUST beantwortet werden, ohne auf die Prüfung, ob die Adresse vergeben ist, oder auf die Kontoanlage zu warten.
+
+##### Scenario: Neues Konto registrieren
+- **GIVEN** zur Adresse existiert kein Konto
+- **WHEN** ein Besucher sich mit gültiger Adresse und gültigem Passwort registriert
+- **THEN** entsteht ein unbestätigtes Konto
+- **AND** eine Bestätigungsnachricht wird an die Adresse gesendet
+
+##### Scenario: Die Antwort wartet nicht auf die Kontoanlage
+- **GIVEN** das Speichern von Konten ist verzögert
+- **WHEN** ein Besucher sich mit gültiger Adresse und gültigem Passwort registriert
+- **THEN** wird die Registrierung sofort angenommen
+- **AND** die Bestätigungsnachricht kommt an, sobald das Speichern weitergeht
+
+##### Scenario: Adresse mit Sonderzeichen
+- **WHEN** ein Besucher sich mit einer gültigen Adresse mit Apostroph oder Umlaut registriert
+- **THEN** wird die Registrierung angenommen und eine Bestätigungsnachricht gesendet
+
+##### Scenario: Adresse ist bereits registriert
+- **GIVEN** zur Adresse existiert ein Konto
+- **WHEN** ein Besucher sich erneut mit dieser Adresse registriert
+- **THEN** erhält er dieselbe Rückmeldung wie bei einer neuen Adresse
+- **AND** das bestehende Konto bleibt unverändert
+- **AND** der Inhaber wird per Nachricht über den Versuch informiert
+
+##### Scenario: Passwort ist zu kurz
+- **WHEN** ein Besucher sich mit einem Passwort unter 12 Zeichen registriert
+- **THEN** wird die Registrierung mit einer verständlichen Begründung abgelehnt
+- **AND** es entsteht kein Konto
+
+##### Scenario: E-Mail-Adresse ist ungültig
+- **WHEN** ein Besucher sich mit einer ungültigen Adresse registriert
+- **THEN** wird die Registrierung abgelehnt und es entsteht kein Konto
+
+#### Requirement: E-Mail-Bestätigung
+Das System SHALL die Anmeldung erst für bestätigte Konten zulassen. Die Bestätigung MUST sowohl den Link als auch das bei der Registrierung gewählte Passwort verlangen und MUST NOT allein durch das Öffnen des Links erfolgen. Fehlversuche MUST zur automatischen Sperre zählen. Ein Bestätigungslink MUST nach 24 Stunden ungültig sein. Eine neue Bestätigungsnachricht MUST anforderbar sein.
+
+##### Scenario: Konto bestätigen
+- **GIVEN** ein unbestätigtes Konto mit gültigem Bestätigungslink
+- **WHEN** der Inhaber den Link öffnet und sein Passwort eingibt
+- **THEN** ist das Konto bestätigt
+
+##### Scenario: Link ohne richtiges Passwort
+- **GIVEN** ein Konto, das eine fremde Person mit eigenem Passwort angelegt hat
+- **WHEN** der Inhaber der Adresse den Link mit einem anderen Passwort verwendet
+- **THEN** bleibt das Konto unbestätigt
+
+##### Scenario: Bestätigungslink ist abgelaufen oder verändert
+- **GIVEN** ein ungültiger Bestätigungslink
+- **WHEN** der Link geöffnet wird
+- **THEN** bleibt das Konto unbestätigt
+- **AND** es wird angeboten, eine neue Nachricht anzufordern
+
+##### Scenario: Bestätigungsnachricht erneut anfordern
+- **WHEN** jemand für eine beliebige Adresse eine neue Bestätigungsnachricht anfordert
+- **THEN** ist die Rückmeldung immer gleich
+- **AND** nur für ein unbestätigtes Konto wird eine Nachricht gesendet
+
+#### Requirement: Anmeldung mit Passwort
+Das System SHALL bestätigten Konten die Anmeldung mit E-Mail und Passwort ermöglichen. Nach 5 Fehlversuchen in Folge (Passwort oder zweiter Faktor) MUST das Konto 15 Minuten automatisch gesperrt sein. Die Grenze MUST auch bei gleichzeitigen Anfragen gelten. Die automatische Sperre gilt für die Anmeldung mit Passwort und zweitem Faktor, nicht für Passkeys. Fehlermeldungen MUST NOT zwischen unbekannter Adresse, falschem Passwort, unbestätigtem Konto, automatischer und administrativer Sperre unterscheiden. Die Meldung MUST allgemein auf eine mögliche ausstehende Bestätigung hinweisen und das erneute Senden der Bestätigungsnachricht anbieten. Fehlgeschlagene Anmeldungen für unbekannte Adressen MUST nach derselben Zähl- und Sperrregel verarbeitet werden wie für vorhandene Konten. Von unbekannten Adressen MUST NOT der Klartext gespeichert werden. Auch die Dauer MUST NOT erkennen lassen, ob bei einer abgelehnten Anmeldung das Passwort richtig war. Jede Prüfung eines Passworts oder Codes MUST deshalb dieselbe Mindestdauer belegen, ob sie gelingt oder nicht.
+
+##### Scenario: Erfolgreiche Anmeldung
+- **GIVEN** ein bestätigtes Konto
+- **AND** 2FA ist nicht aktiviert
+- **WHEN** der Inhaber sich mit richtigem Passwort anmeldet
+- **THEN** beginnt eine Sitzung
+
+##### Scenario: Falsche Zugangsdaten
+- **WHEN** jemand sich mit unbekannter Adresse oder falschem Passwort anmeldet
+- **THEN** beginnt keine Sitzung
+- **AND** die Fehlermeldung ist in beiden Fällen gleich
+
+##### Scenario: Abgelehnte Anmeldung verrät das richtige Passwort nicht
+- **GIVEN** ein unbestätigtes oder administrativ gesperrtes Konto
+- **WHEN** jemand sich einmal mit falschem und einmal mit richtigem Passwort anmeldet
+- **THEN** ist die Rückmeldung beide Male dieselbe
+- **AND** beide Prüfungen belegen mindestens dieselbe Zeitspanne
+
+##### Scenario: Unbestätigtes Konto
+- **GIVEN** ein unbestätigtes Konto
+- **WHEN** der Inhaber sich mit richtigem Passwort anmeldet
+- **THEN** beginnt keine Sitzung
+- **AND** die Rückmeldung ist dieselbe wie bei falschen Zugangsdaten
+
+##### Scenario: Registrieren und Anmelden verrät nichts über vorhandene Konten
+- **GIVEN** eine freie und eine bereits registrierte Adresse
+- **WHEN** jemand beide mit einem selbst gewählten Passwort registriert und sich damit anmeldet
+- **THEN** sind alle Rückmeldungen für beide Adressen gleich
+
+##### Scenario: Sperre nach Fehlversuchen
+- **GIVEN** 5 Fehlversuche in Folge für ein Konto
+- **WHEN** innerhalb von 15 Minuten das richtige Passwort eingegeben wird
+- **THEN** beginnt keine Sitzung
+- **AND** der Inhaber wird per Nachricht über die Sperre informiert
+
+##### Scenario: Wiederholte Versuche für eine unbekannte Adresse
+- **WHEN** viele falsche Passwörter gleichzeitig für eine unbekannte Adresse eingehen
+- **THEN** werden sie wie bei einem vorhandenen Konto verarbeitet: höchstens 5 nacheinander, danach gilt die Sperre
+- **AND** die Adresse wird nicht im Klartext gespeichert
+
+##### Scenario: Gleichzeitige Fehlversuche
+- **WHEN** viele falsche Passwörter gleichzeitig für ein Konto eingehen
+- **THEN** werden höchstens 5 davon geprüft, bevor die Sperre greift
+
+#### Requirement: Sitzung und geschützte Bereiche
+Das System SHALL geschützte Inhalte nur in einer gültigen Sitzung bereitstellen. Eine Sitzung MUST nach 8 Stunden Inaktivität enden und durch Abmelden beendet werden können.
+
+##### Scenario: Zugriff ohne Sitzung
+- **GIVEN** keine Sitzung
+- **WHEN** ein Besucher die Profilseite aufruft
+- **THEN** werden keine Kontodaten ausgeliefert
+- **AND** er wird zur Anmeldung geführt und danach zurück zur Profilseite
+
+##### Scenario: Abmelden
+- **GIVEN** eine gültige Sitzung
+- **WHEN** der Inhaber sich abmeldet
+- **THEN** sind geschützte Inhalte nicht mehr erreichbar
+
+##### Scenario: Anfrage ohne Schutz gegen Fälschung
+- **WHEN** eine zustandsändernde Anfrage ohne gültigen Antiforgery-Nachweis eintrifft
+- **THEN** wird sie abgelehnt und nichts verändert
+
+##### Scenario: Zu viele Anfragen
+- **WHEN** von einer Quelle mehr als 20 Anfragen pro Minute an die anonymen Anmeldefunktionen gestellt werden
+- **THEN** werden weitere Anfragen vorübergehend abgelehnt
+
+#### Requirement: Passkey hinzufügen
+Das System SHALL angemeldeten Inhabern das Hinzufügen eines Passkeys mit Benutzerverifikation ermöglichen. Die Anmeldung MUST dafür höchstens 5 Minuten zurückliegen. Je Konto sind höchstens 10 Passkeys erlaubt.
+
+##### Scenario: Passkey hinzufügen
+- **GIVEN** eine vor weniger als 5 Minuten begonnene Anmeldung
+- **WHEN** der Inhaber einen Passkey anlegt
+- **THEN** erscheint der Passkey in seiner Liste
+
+##### Scenario: Anmeldung liegt zu lange zurück
+- **GIVEN** die Anmeldung liegt mehr als 5 Minuten zurück
+- **WHEN** der Inhaber einen Passkey hinzufügen will
+- **THEN** wird er zur erneuten Anmeldung aufgefordert
+
+##### Scenario: Vorgang am Gerät abgebrochen
+- **WHEN** der Inhaber den Gerätedialog abbricht
+- **THEN** wird kein Passkey gespeichert
+- **AND** er kann es erneut versuchen
+
+##### Scenario: Höchstzahl erreicht
+- **GIVEN** ein Konto mit 10 Passkeys
+- **WHEN** der Inhaber einen weiteren hinzufügen will
+- **THEN** wird dies mit Begründung abgelehnt
+
+##### Scenario: Antwort gehört zu einem anderen Konto
+- **WHEN** eine Passkey-Registrierung für ein anderes als das angemeldete Konto eingereicht wird
+- **THEN** wird sie abgelehnt und nichts gespeichert
+
+#### Requirement: Anmeldung mit Passkey
+Das System SHALL die Anmeldung mit Passkey ohne vorherige Eingabe eines Benutzernamens ermöglichen. Die Passwort-Anmeldung MUST als Alternative sichtbar bleiben.
+
+##### Scenario: Erfolgreiche Passkey-Anmeldung
+- **GIVEN** ein Konto mit Passkey
+- **WHEN** der Inhaber sich mit diesem Passkey anmeldet
+- **THEN** beginnt eine Sitzung
+
+##### Scenario: Passkey wurde gelöscht
+- **GIVEN** ein auf dem Gerät vorhandener, im Konto gelöschter Passkey
+- **WHEN** jemand sich damit anmeldet
+- **THEN** beginnt keine Sitzung
+
+##### Scenario: Anmeldevorgang abgelaufen oder bereits verwendet
+- **WHEN** eine abgelaufene oder bereits verwendete Anmeldeantwort eingereicht wird
+- **THEN** beginnt keine Sitzung
+
+##### Scenario: Fremde Herkunft
+- **WHEN** eine Anmeldeantwort von einer nicht erlaubten Origin stammt
+- **THEN** beginnt keine Sitzung
+
+##### Scenario: Passkey-Anmeldung mit einer inzwischen widerrufenen Sitzung
+- **GIVEN** eine angemeldete Person hat eine Passkey-Anmeldung begonnen, und ihre bisherige Sitzung wird widerrufen
+- **WHEN** sie die Passkey-Anmeldung abschließt
+- **THEN** ist sie beim ersten Versuch angemeldet
+
+##### Scenario: Gerät ohne Passkey-Unterstützung
+- **GIVEN** der Browser unterstützt keine Passkeys
+- **WHEN** die Anmeldeseite geöffnet wird
+- **THEN** wird keine Passkey-Aktion angeboten und die Passwort-Anmeldung funktioniert
+
+#### Requirement: Passkeys verwalten
+Das System SHALL Inhabern das Auflisten, Umbenennen und Löschen ausschließlich eigener Passkeys ermöglichen. Namen MUST 1 bis 50 Zeichen lang sein. Das Löschen MUST eine Bestätigung und eine höchstens 5 Minuten alte Anmeldung verlangen. Der Inhaber MUST über hinzugefügte und gelöschte Passkeys benachrichtigt werden.
+
+##### Scenario: Passkey umbenennen
+- **GIVEN** ein eigener Passkey
+- **WHEN** der Inhaber einen gültigen neuen Namen vergibt
+- **THEN** zeigt die Liste den neuen Namen
+
+##### Scenario: Ungültiger Name
+- **WHEN** der Inhaber einen leeren oder zu langen Namen vergibt
+- **THEN** bleibt der bisherige Name erhalten
+
+##### Scenario: Passkey löschen
+- **GIVEN** ein eigener Passkey
+- **WHEN** der Inhaber das Löschen bestätigt
+- **THEN** ist der Passkey entfernt, auch wenn es der letzte war
+- **AND** die Passwort-Anmeldung bleibt möglich
+
+##### Scenario: Fremder Passkey
+- **WHEN** ein Inhaber einen Passkey eines anderen Kontos umbenennen oder löschen will
+- **THEN** wird dies abgelehnt, ohne dessen Existenz zu bestätigen
+
+#### Requirement: Passwort-Wiederherstellung
+Das System SHALL das Zurücksetzen des Passworts über einen einmal verwendbaren, 1 Stunde gültigen Link ermöglichen. Ein erfolgreiches Zurücksetzen MUST bestehende Sitzungen innerhalb von 1 Minute beenden und eine automatische Sperre aufheben. Passkeys, 2FA und eine administrative Sperre bleiben unverändert. Die Wiederherstellung MUST auch für unbestätigte Konten möglich sein; ein erfolgreiches Zurücksetzen bestätigt die Adresse, weil es den Zugriff auf das Postfach belegt.
+
+##### Scenario: Wiederherstellung anfordern
+- **WHEN** jemand für eine beliebige Adresse die Wiederherstellung anfordert
+- **THEN** ist die Rückmeldung immer gleich
+- **AND** nur für ein vorhandenes Konto wird ein Link gesendet
+
+##### Scenario: Passwort zurücksetzen
+- **GIVEN** ein gültiger Link
+- **WHEN** der Inhaber ein gültiges neues Passwort setzt
+- **THEN** gilt nur noch das neue Passwort
+- **AND** bestehende Sitzungen enden
+- **AND** der Inhaber wird benachrichtigt und aufgefordert, seine Passkeys zu prüfen
+
+##### Scenario: Vorab belegte Adresse zurückholen
+- **GIVEN** ein unbestätigtes Konto, das eine fremde Person angelegt hat
+- **WHEN** der Inhaber der Adresse das Passwort zurücksetzt
+- **THEN** ist das Konto bestätigt und nur sein neues Passwort gilt
+
+##### Scenario: Link abgelaufen oder bereits verwendet
+- **WHEN** ein abgelaufener oder verwendeter Link benutzt wird
+- **THEN** bleibt das Passwort unverändert
+
+#### Requirement: Begrenzung von Nachrichten
+Durch anonyme Anfragen ausgelöste Nachrichten MUST je Art und Empfänger auf 3 in 15 Minuten begrenzt sein. Die Antwort an die anfragende Person MUST dabei unverändert bleiben.
+
+##### Scenario: Wiederholte Anforderung einer Nachricht
+- **GIVEN** ein bestätigtes Konto
+- **WHEN** fünfmal nacheinander die Passwort-Wiederherstellung für seine Adresse angefordert wird
+- **THEN** ist jede der fünf Antworten gleich
+- **AND** das Konto erhält drei Nachrichten
+
+#### Requirement: 2FA einrichten und deaktivieren
+Das System SHALL Kontoinhabern 2FA per Authenticator-App (TOTP) anbieten. Die Aktivierung MUST erst nach Eingabe eines gültigen Codes wirksam werden und 10 einmal verwendbare Wiederherstellungscodes einmalig anzeigen. Aktivieren, Deaktivieren und Erneuern der Codes MUST eine höchstens 5 Minuten alte Anmeldung verlangen. Der Inhaber MUST über Aktivierung, Deaktivierung und neue Codes benachrichtigt werden.
+
+##### Scenario: 2FA aktivieren
+- **GIVEN** eine aktuelle Anmeldung ohne aktivierte 2FA
+- **WHEN** der Inhaber die Authenticator-App einrichtet und einen gültigen Code eingibt
+- **THEN** ist 2FA aktiv
+- **AND** die Wiederherstellungscodes werden einmalig angezeigt
+
+##### Scenario: Falscher Code bei der Einrichtung
+- **WHEN** der Inhaber bei der Einrichtung einen falschen Code eingibt
+- **THEN** bleibt 2FA inaktiv
+
+##### Scenario: 2FA deaktivieren
+- **GIVEN** aktivierte 2FA und eine aktuelle Anmeldung
+- **WHEN** der Inhaber die Deaktivierung bestätigt
+- **THEN** ist 2FA inaktiv und alte Wiederherstellungscodes sind ungültig
+
+##### Scenario: Wiederherstellungscodes erneuern
+- **GIVEN** aktivierte 2FA und eine aktuelle Anmeldung
+- **WHEN** der Inhaber neue Codes erzeugt
+- **THEN** sind alle bisherigen Codes ungültig
+
+#### Requirement: Anmeldung mit zweitem Faktor
+Das System SHALL bei aktivierter 2FA nach dem richtigen Passwort einen gültigen App-Code oder Wiederherstellungscode verlangen, bevor eine Sitzung beginnt. Die Anmeldung mit Passkey MUST wegen der erzwungenen Benutzerverifikation ohne zusätzlichen Code auskommen.
+
+##### Scenario: Anmeldung mit App-Code
+- **GIVEN** ein Konto mit aktivierter 2FA
+- **WHEN** der Inhaber richtiges Passwort und gültigen Code eingibt
+- **THEN** beginnt eine Sitzung
+
+##### Scenario: Passwort ohne zweiten Faktor
+- **GIVEN** ein Konto mit aktivierter 2FA
+- **WHEN** nur das richtige Passwort eingegeben wird
+- **THEN** sind keine geschützten Inhalte erreichbar
+
+##### Scenario: Wiederherstellungscode verwenden
+- **GIVEN** ein unbenutzter Wiederherstellungscode
+- **WHEN** der Inhaber ihn anstelle des App-Codes eingibt
+- **THEN** beginnt eine Sitzung
+- **AND** der Code ist danach ungültig
+
+##### Scenario: Falsche Codes
+- **WHEN** wiederholt falsche Codes eingegeben werden
+- **THEN** beginnt keine Sitzung
+- **AND** nach dem fünften Fehlversuch greift die automatische Sperre
+
+##### Scenario: Passkey bei aktivierter 2FA
+- **GIVEN** ein Konto mit aktivierter 2FA und Passkey
+- **WHEN** der Inhaber sich mit dem Passkey anmeldet
+- **THEN** beginnt eine Sitzung ohne Code-Abfrage
+
+##### Scenario: Zurückgesetztes Passwort umgeht 2FA nicht
+- **GIVEN** ein Konto mit aktivierter 2FA, dessen Passwort zurückgesetzt wurde
+- **WHEN** jemand sich mit dem neuen Passwort anmeldet
+- **THEN** wird weiterhin der zweite Faktor verlangt
+
+#### Requirement: Passwort ändern
+Das System SHALL angemeldeten Inhabern das Ändern des Passworts unter Angabe des aktuellen Passworts ermöglichen. Andere Sitzungen MUST innerhalb von 1 Minute enden, und der Inhaber MUST benachrichtigt werden. Fehlversuche MUST zur automatischen Sperre zählen.
+
+##### Scenario: Passwort ändern
+- **WHEN** der Inhaber das richtige aktuelle und ein gültiges neues Passwort eingibt
+- **THEN** gilt nur noch das neue Passwort
+- **AND** andere Sitzungen enden, die aktuelle bleibt
+
+##### Scenario: Aktuelles Passwort falsch
+- **WHEN** das aktuelle Passwort falsch ist
+- **THEN** bleibt das Passwort unverändert
+
+## Anwendungsrahmen
+
+#### Requirement: Startseite und Navigation
+Die Startseite SHALL ohne eigenen Inhalt zur passenden Seite führen. Die Navigation MUST die aktuelle Seite sichtbar und für Hilfstechnik kennzeichnen.
+
+##### Scenario: Startseite ohne Anmeldung
+- **GIVEN** keine Sitzung
+- **WHEN** ein Besucher die Startseite öffnet
+- **THEN** sieht er die Anmeldeseite
+
+##### Scenario: Startseite mit Anmeldung
+- **GIVEN** eine gültige Sitzung
+- **WHEN** der Benutzer die Startseite öffnet
+- **THEN** sieht er sein Profil
+
+##### Scenario: Aktive Seite in der Navigation
+- **WHEN** eine Seite aus der Navigation geöffnet ist
+- **THEN** ist genau ihr Eintrag als aktuelle Seite gekennzeichnet
+
+#### Requirement: Bewegung in der Oberfläche
+Automatische Bewegung SHALL schmückend und kurz sein: Sie MUST nach höchstens 5 Sekunden enden und MUST bei der Systemeinstellung "Bewegung reduzieren" entfallen.
+
+##### Scenario: Bewegung endet von selbst
+- **WHEN** die Anmeldeseite geöffnet wird
+- **THEN** endet jede Bewegung spätestens nach 5 Sekunden
+
+##### Scenario: Bewegung reduzieren
+- **GIVEN** im Betriebssystem ist "Bewegung reduzieren" eingestellt
+- **WHEN** die Anmeldeseite geöffnet wird
+- **THEN** bewegt sich nichts
+
+#### Requirement: Barrierefreie Oberfläche
+Die Oberfläche MUST WCAG 2.2 AA anstreben und vollständig per Tastatur bedienbar sein.
+
+##### Scenario: Registrierung und Anmeldung per Tastatur
+- **WHEN** ein Benutzer ausschließlich die Tastatur verwendet
+- **THEN** kann er sich registrieren und anmelden, einschließlich zweitem Faktor
+- **AND** Fehler werden dem betroffenen Feld zugeordnet und angekündigt
+
+#### Requirement: Lokale Orchestrierung
+Das System SHALL mit einem einzigen Startbefehl lokal mit allen benötigten Diensten laufen. Nachrichten MUST dabei lokal abgefangen werden. Secrets MUST NOT im Repository liegen.
+
+##### Scenario: Anwendung lokal starten
+- **GIVEN** .NET 11 SDK, Node.js und laufendes Docker
+- **WHEN** der AppHost gestartet wird
+- **THEN** sind Datenbank, Mailserver, API und Frontend betriebsbereit
+- **AND** das Dashboard zeigt ihren Zustand

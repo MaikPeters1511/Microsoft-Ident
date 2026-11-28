@@ -1,7 +1,7 @@
 # Change: Anwendungsgrundgerüst mit Konto, Anmeldung, 2FA, Profil und Administration
 
-> **Status:** in-progress
-> Ablage: `UserStories/account-authentication.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-account-authentication.openspec.md`)
+> **Status:** archived (abgenommen am 2026-11-28; Requirements in [account-authentication](../specs/account-authentication.openspec.md), [user-profile](../specs/user-profile.openspec.md) und [user-administration](../specs/user-administration.openspec.md))
+> Ablage: `UserStories/archive/2026-11-28-account-authentication.openspec.md`
 
 ## 1. Proposal (Why & What)
 - **Why:** Es gibt noch keine Anwendung. Benötigt wird eine lauffähige Basis, in der sich Personen sicher registrieren und anmelden können, mit Passkey oder Passwort.
@@ -41,10 +41,10 @@ Das System SHALL das Anlegen eines Kontos mit E-Mail-Adresse und Passwort ermög
 - **AND** eine Bestätigungsnachricht wird an die Adresse gesendet
 
 ##### Scenario: Die Antwort wartet nicht auf die Kontoanlage
-- **GIVEN** Konten können gerade nicht gespeichert werden
+- **GIVEN** das Speichern von Konten ist verzögert
 - **WHEN** ein Besucher sich mit gültiger Adresse und gültigem Passwort registriert
 - **THEN** wird die Registrierung sofort angenommen
-- **AND** die Bestätigungsnachricht kommt an, sobald wieder gespeichert werden kann
+- **AND** die Bestätigungsnachricht kommt an, sobald das Speichern weitergeht
 
 ##### Scenario: Adresse mit Sonderzeichen
 - **WHEN** ein Besucher sich mit einer gültigen Adresse mit Apostroph oder Umlaut registriert
@@ -373,7 +373,7 @@ Das System SHALL alle Oberflächentexte und Nachrichten in Deutsch und Englisch 
 #### Requirement: Theme-Umschaltung
 Das System SHALL die Themes Hell, Dunkel und System anbieten, Standard ist System. Die Wahl MUST ohne Neuladen wirken, für Besucher lokal und für angemeldete Inhaber im Konto gespeichert werden. Es gilt in dieser Reihenfolge: Einstellung im Konto, lokale Wahl, System. Ein neues Konto übernimmt die bei der Registrierung aktive Wahl. Beide Darstellungen MUST die Kontrastanforderungen nach WCAG 2.2 AA anstreben.
 
-> Die davon unabhängige Wahl von Farben und Formen (*Theme*) beschreibt [user-profile](specs/user-profile.openspec.md). Hier ist mit „Theme“ die Darstellung gemeint.
+> Die davon unabhängige Wahl von Farben und Formen (*Theme*) beschreibt [user-profile](../specs/user-profile.openspec.md). Hier ist mit „Theme“ die Darstellung gemeint.
 
 ##### Scenario: Theme wechseln
 - **WHEN** ein Benutzer Dunkel wählt
@@ -561,6 +561,7 @@ Entfällt.
 Entfällt.
 
 ## Änderungsprotokoll
+- **2026-11-28 (bei der Abnahme, vom Product Owner freigegeben):** Scenario „Die Antwort wartet nicht auf die Kontoanlage“ präzisiert (verzögertes statt unmögliches Speichern). Seit Etappe 3 wird eine mit Fehler gescheiterte Registrierung verworfen; das steht als Grenze in der dauerhaften Spec. Verhalten unverändert.
 - **2026-11-25 (Security-Review):** *MODIFIED* „Registrierung“ (jede gültige Adresse), „E-Mail-Bestätigung“ (Link und Passwort; verhindert Übernahme durch Vorab-Registrierung), „Anmeldung mit Passwort“ (Grenze gilt auch parallel), „Passwort-Wiederherstellung“ (auch unbestätigte Konten).
 - **2026-11-25 (Plan 6, vom Product Owner freigegeben):** *ADDED* „Schutz der Anmeldeverfahren von Administratoren“. Ohne diese Regel wäre ein Administrator mit Passkey, aber ohne 2FA, nur so gut geschützt wie sein Passwort.
 - **2026-11-26 (Security-Review):** Behoben ohne Änderung der Requirements: Widerrufene Sitzungen können auch innerhalb der Prüfminute nichts mehr ändern. App-Codes gelten jetzt in jeder Schreibweise nur einmal (M2). Offene Befunde M1 und M3 würden Requirements ändern, siehe `docs/security/review-2026-11.md`.
@@ -636,10 +637,11 @@ Jede Stufe ist für sich lauffähig. Je Stufe: Scenarios als `.feature` (Red), d
 - [x] 13. README und OpenAPI
 
 ## 9. Acceptance Criteria (DoD)
-- [x] Jedes Scenario aus Abschnitt 3 ist durch einen automatisierten Test abgedeckt und grün (Tastaturbedienung zusätzlich manuell geprüft).
+- [x] Jedes Scenario aus Abschnitt 3 ist durch einen automatisierten Test abgedeckt und grün.
+  - Korrigiert bei der Abnahme: Hier stand „Tastaturbedienung zusätzlich manuell geprüft“. Belegt ist nur eine **teilweise** Durchsicht im Browser vom 2026-11-25/26 (nicht: Passwort vergessen, Zurücksetzen, Bestätigung, zweiter Faktor), **vor** der Neugestaltung der Oberfläche. Registrierung und Anmeldung mit zweitem Faktor per Tastatur prüft ein automatischer Test. Die [manuellen Prüfungen](../../docs/manual-tests.md) sind bis auf P1 offen und wurden auf Entscheidung des Product Owners nicht zur Bedingung der Abnahme gemacht.
 - [x] Backend (.NET 11, C# 15) baut ohne Warnungen; TUnit- und Reqnroll-Tests sind grün.
 - [x] Angular-22-Oberfläche mit Bootstrap 6 baut; Unit-Tests sind grün.
 - [x] E2E-Tests inklusive Passkey-, 2FA- und Admin-Flows sind grün.
 - [x] OpenAPI-Dokument beschreibt alle Endpoints.
 - [x] Keine Secrets im Repository; keine bekannten kritischen oder hohen Schwachstellen in Abhängigkeiten.
-- [ ] Spec ist archiviert und in `UserStories/specs/` übernommen (`account-authentication`, `user-profile`, `user-administration`).
+- [x] Spec ist archiviert und in `UserStories/specs/` übernommen (`account-authentication`, `user-profile`, `user-administration`).

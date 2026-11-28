@@ -14,7 +14,7 @@ public sealed class DeferredRegistrationSteps
     private NpgsqlTransaction? _block;
     private HttpStatusCode? _status;
 
-    [Given("Konten können gerade nicht gespeichert werden")]
+    [Given("das Speichern von Konten ist verzögert")]
     public async Task GivenWritesBlocked()
     {
         var app = await AppUnderTest.GetAsync();
@@ -48,7 +48,7 @@ public sealed class DeferredRegistrationSteps
         await Assert.That(await Mailbox.ForAsync(_address)).IsEmpty();
     }
 
-    [Then("die Bestätigungsnachricht kommt an, sobald wieder gespeichert werden kann")]
+    [Then("die Bestätigungsnachricht kommt an, sobald das Speichern weitergeht")]
     public async Task ThenMailAfterRelease()
     {
         await ReleaseAsync();

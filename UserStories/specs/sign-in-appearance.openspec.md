@@ -2,7 +2,7 @@
 
 > Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
 > Quelle: [sign-in-aurora-effect](../archive/2026-11-27-sign-in-aurora-effect.openspec.md), abgenommen am 2026-11-27.
-> Themes stehen in [user-profile](user-profile.openspec.md). Anmeldung, Registrierung und die Regel „Bewegung in der Oberfläche“ stehen bis zu ihrer Abnahme in [account-authentication](../account-authentication.openspec.md).
+> Themes stehen in [user-profile](user-profile.openspec.md). Anmeldung, Registrierung und die Regel „Bewegung in der Oberfläche“ stehen in [account-authentication](account-authentication.openspec.md).
 
 ## Requirements
 

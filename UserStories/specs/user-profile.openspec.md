@@ -2,7 +2,7 @@
 
 > Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
 > Quellen: [theme-settings](../archive/2026-11-27-theme-settings.openspec.md) und [settings-signed-in](../archive/2026-11-27-settings-signed-in.openspec.md), beide abgenommen am 2026-11-27.
-> Profilseite und Darstellung (Hell, Dunkel, System) stehen bis zu ihrer Abnahme in [account-authentication](../account-authentication.openspec.md).
+> Profilseite, Sprache und Darstellung (Hell, Dunkel, System) stammen aus [account-authentication](../archive/2026-11-28-account-authentication.openspec.md), abgenommen am 2026-11-28. Anmeldung und Passwort stehen in [account-authentication](account-authentication.openspec.md).
 
 **Begriffe:** *Darstellung* (System, Hell, Dunkel; im Code `Theme`), *Theme* (Farben und Formen; im Code `ColorTheme`). Beide sind unabhängig voneinander.
 
@@ -74,3 +74,53 @@ Das System SHALL die Themes Aurora, Schiefer, Wald, Abendrot, Beere und Kontrast
 
 - **Bewegung:** Die Regel „Bewegung in der Oberfläche“ aus `account-authentication` gilt für alle Themes.
 - **i18n / a11y:** alle Texte DE und EN; Statusfarben bleiben.
+
+#### Requirement: Profilseite
+Das System SHALL angemeldeten Inhabern eine Profilseite bereitstellen, die E-Mail-Adresse und Rollen anzeigt und die Einstellungen Anzeigename, Sprache, Theme, Passwort, 2FA und Passkeys bündelt. Inhaber MUST ausschließlich ihr eigenes Profil sehen und ändern. Der Anzeigename ist optional und höchstens 50 Zeichen lang.
+
+##### Scenario: Profil ansehen
+- **GIVEN** eine gültige Sitzung
+- **WHEN** der Inhaber sein Profil öffnet
+- **THEN** sieht er seine E-Mail-Adresse, Rollen und Einstellungen
+
+##### Scenario: Anzeigenamen ändern
+- **WHEN** der Inhaber einen gültigen Anzeigenamen speichert
+- **THEN** wird dieser in der Oberfläche verwendet
+
+##### Scenario: Anzeigename zu lang
+- **WHEN** der Inhaber mehr als 50 Zeichen speichern will
+- **THEN** wird die Änderung abgelehnt und der bisherige Name bleibt
+
+#### Requirement: Sprachumschaltung
+Das System SHALL alle Oberflächentexte und Nachrichten in Deutsch und Englisch bereitstellen und die Sprache zur Laufzeit umschaltbar machen. Es gilt in dieser Reihenfolge: Einstellung im Konto, lokale Wahl, Browsersprache, Deutsch. Nachrichten an bestehende Konten MUST die im Konto gespeicherte Sprache verwenden. Ein neues Konto übernimmt die bei der Registrierung aktive Sprache.
+
+##### Scenario: Sprache als Besucher wechseln
+- **GIVEN** die Oberfläche ist deutsch
+- **WHEN** ein Besucher Englisch wählt
+- **THEN** erscheinen alle Texte auf Englisch und die Wahl bleibt beim nächsten Besuch erhalten
+
+##### Scenario: Sprache folgt dem Konto
+- **GIVEN** im Konto ist Englisch gespeichert
+- **WHEN** der Inhaber sich auf einem Gerät mit deutscher Wahl anmeldet
+- **THEN** erscheint die Oberfläche auf Englisch
+- **AND** Nachrichten an ihn sind englisch
+
+#### Requirement: Theme-Umschaltung
+Das System SHALL die Themes Hell, Dunkel und System anbieten, Standard ist System. Die Wahl MUST ohne Neuladen wirken, für Besucher lokal und für angemeldete Inhaber im Konto gespeichert werden. Es gilt in dieser Reihenfolge: Einstellung im Konto, lokale Wahl, System. Ein neues Konto übernimmt die bei der Registrierung aktive Wahl. Beide Darstellungen MUST die Kontrastanforderungen nach WCAG 2.2 AA anstreben.
+
+> Die davon unabhängige Wahl von Farben und Formen (*Theme*) beschreibt user-profile (diese Datei, „Einstellungsseite“ und „Wählbare Themes“). Hier ist mit „Theme“ die Darstellung gemeint.
+
+##### Scenario: Theme wechseln
+- **WHEN** ein Benutzer Dunkel wählt
+- **THEN** wird die Oberfläche sofort dunkel dargestellt
+- **AND** die Wahl bleibt nach dem Neuladen erhalten
+
+##### Scenario: Systemeinstellung folgen
+- **GIVEN** die Wahl System
+- **WHEN** das Betriebssystem auf Dunkel wechselt
+- **THEN** wechselt die Oberfläche mit
+
+##### Scenario: Theme folgt dem Konto
+- **GIVEN** im Konto ist Dunkel gespeichert
+- **WHEN** der Inhaber sich auf einem anderen Gerät anmeldet
+- **THEN** wird die Oberfläche dunkel dargestellt
