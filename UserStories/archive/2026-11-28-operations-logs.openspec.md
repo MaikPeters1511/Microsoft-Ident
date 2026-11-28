@@ -1,8 +1,8 @@
 # Change: Log-Aufbewahrung und Betriebshandbuch (Produktionsreife, Etappe 4b)
 
-> **Status:** in-progress (umgesetzt am 2026-11-28, Abnahme offen)
-> Ablage: `UserStories/operations-logs.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-operations-logs.openspec.md`)
-> Baut auf [production-runtime](specs/production-runtime.openspec.md) auf. Offene Punkte: `docs/security/production-checklist.md`.
+> **Status:** archived (abgenommen am 2026-11-28; Requirements in [production-runtime](../specs/production-runtime.openspec.md))
+> Ablage: `UserStories/archive/2026-11-28-operations-logs.openspec.md`
+> Baut auf [production-runtime](../specs/production-runtime.openspec.md) auf. Offene Punkte: `docs/security/production-checklist.md`.
 
 ## 1. Proposal (Why & What)
 - **Why:**
@@ -209,4 +209,4 @@ Siehe `docs/superpowers/plans/2026-11-28-20-operations-logs.md`.
 - [x] Vorhandene lokale Daten bleiben unberührt; `aspire start` funktioniert weiter.
 - [x] `scripts/verify.sh` läuft vollständig grün.
 - [x] Handbuch, README, `.env.example`, ADR und Checkliste sind aktuell; die Checkliste nennt Etappe 4c (Lasttest und Zeitmessungen auf dem Zielserver) als offen.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.

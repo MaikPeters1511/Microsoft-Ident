@@ -3,7 +3,7 @@
 Status: angenommen (2026-11-28)
 
 ## Kontext
-Die Zusammenstellung legte für ihre Protokolle weder Größe noch Frist fest, und beim Neuerstellen eines Containers verschwanden sie ([Spec](../../UserStories/operations-logs.openspec.md)).
+Die Zusammenstellung legte für ihre Protokolle weder Größe noch Frist fest, und beim Neuerstellen eines Containers verschwanden sie ([Spec](../../UserStories/specs/production-runtime.openspec.md)).
 
 ## Entscheidungen des Product Owners
 - Lasttest und Zeitmessungen später (Etappe 4c), sobald es einen Zielserver gibt.

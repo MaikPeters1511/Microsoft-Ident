@@ -1,8 +1,8 @@
 # Capability: production-runtime
 
 > Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
-> Quellen: [production-runtime](../archive/2026-11-27-production-runtime.openspec.md) und [production-hardening](../archive/2026-11-27-production-hardening.openspec.md) (abgenommen am 2026-11-27), [delivery-reliability](../archive/2026-11-28-delivery-reliability.openspec.md) und [backup-restore](../archive/2026-11-28-backup-restore.openspec.md) (abgenommen am 2026-11-28).
-> Das sind die Etappen 1 bis 4a der Produktionsreife. **Die Anwendung ist damit noch nicht produktionsreif** ([Checkliste](../../docs/security/production-checklist.md)). Entwurf: [ADR 0008](../../docs/adr/0008-zielbetrieb-mit-compose.md), [ADR 0009](../../docs/adr/0009-haertung-des-zielbetriebs.md), [ADR 0010](../../docs/adr/0010-dauerhafte-zustellung.md), [ADR 0011](../../docs/adr/0011-sicherung-und-wiederherstellung.md).
+> Quellen: [production-runtime](../archive/2026-11-27-production-runtime.openspec.md) und [production-hardening](../archive/2026-11-27-production-hardening.openspec.md) (abgenommen am 2026-11-27), [delivery-reliability](../archive/2026-11-28-delivery-reliability.openspec.md), [backup-restore](../archive/2026-11-28-backup-restore.openspec.md) und [operations-logs](../archive/2026-11-28-operations-logs.openspec.md) (abgenommen am 2026-11-28).
+> Das sind die Etappen 1 bis 4b der Produktionsreife. **Die Anwendung ist damit noch nicht produktionsreif** ([Checkliste](../../docs/security/production-checklist.md)). Entwurf: [ADR 0008](../../docs/adr/0008-zielbetrieb-mit-compose.md), [ADR 0009](../../docs/adr/0009-haertung-des-zielbetriebs.md), [ADR 0010](../../docs/adr/0010-dauerhafte-zustellung.md), [ADR 0011](../../docs/adr/0011-sicherung-und-wiederherstellung.md), [ADR 0012](../../docs/adr/0012-protokolle-und-handbuch.md). Anleitung: [Betriebshandbuch](../../docs/betrieb/handbuch.md).
 
 ## Voraussetzungen des Betriebs
 - Interner DNS-Name (keine IP-Adresse), Zertifikat und Schlüssel dafür als Dateien; alle Geräte vertrauen der ausstellenden Stelle.
@@ -15,6 +15,8 @@
 - Zertifikate, private Schlüssel, Geheimnisdateien und Einstellungen sind **nicht** in der Sicherung; der Betrieb sichert sie getrennt.
 - Für eine vor Etappe 4a angelegte Datenbank legt der Betrieb das Nur-Lese-Konto einmalig an; ohne das scheitert der Schemaschritt.
 - Die laufende API erhält keinen Zugriff auf die Schlüssel zum Signieren oder Entschlüsseln und auf den Zielordner, und keine zusätzlichen Datenbankrechte.
+- **Protokolle:** Der Betrieb ruft das Sichern der Protokolle selbst auf (empfohlen stündlich) und ebenso den Prüfbefehl, richtet die Benachrichtigung ein, stellt einen nur für das ausführende Konto zugänglichen Ordner bereit und startet und aktualisiert mit dem dafür vorgesehenen Befehl. **Ohne das wird nichts gesichert, nichts nach Alter gelöscht und niemand alarmiert.**
+- Kein Container erhält Zugriff auf die Steuerung von Docker oder auf den Ordner der Protokolle.
 
 ## Grenzen
 - Der Schutz des Admin-Protokolls richtet sich gegen Zugriffe mit den Rechten der API. Wer den Server oder das Verwalterkonto der Datenbank beherrscht, kann es weiterhin ändern.
@@ -29,6 +31,11 @@
 - Gelöschte Konten bleiben bis zum Ende der Aufbewahrungsfrist in Sicherungen.
 - Die Signatur schützt nicht vor jemandem, der den Server beherrscht. Wer in den Zielordner schreiben kann, kann Sicherungen löschen oder ältere, echte übrig lassen.
 - Der Prüfbefehl belegt nicht, dass sich eine Sicherung entschlüsseln lässt. Die Dauer einer Wiederherstellung ist nicht zugesichert.
+- Protokollzeilen können fehlen, ohne dass es erkannt wird: nach einem Absturz, nach einem Neuerstellen ohne den vorgesehenen Befehl, aus dem kurzen Moment beim Aktualisieren oder wenn Docker wegen der Größengrenze Zeilen verwirft. Zwischen zwei Läufen können Zeilen doppelt vorkommen.
+- Die 14 Tage gelten nur, solange das Sichern erfolgreich läuft, und rechnen ab der Sicherung einer Datei.
+- Die gesicherten Protokolle sind nicht gegen Veränderung geschützt. Wer das ausführende Konto, ein Verwalterkonto oder den Server beherrscht, kann sie lesen, ändern und löschen. Kopien verantwortet der Betrieb.
+- Die Protokolle enthalten personenbezogene Daten: IP-Adressen, Browserkennungen und bei der Verwaltung die interne Konto-ID. Ob Daten und Frist rechtlich passen, beurteilt der Betrieb.
+- Manche Fehlermeldungen der Datenbank nennen einen Wert in der Meldung selbst; von Hand ausgeführtes SQL steht bei einem Fehler mit seinen Werten im Protokoll. Die Prüfung auf Geheimnisse deckt nur die getesteten Abläufe ab.
 
 ## Requirements
 
@@ -518,3 +525,129 @@ Die Links zum Bestätigen und Zurücksetzen tragen ihr Token in der Adresse. Die
 - **GIVEN** die API ist nicht erreichbar
 - **WHEN** eine Anfrage an die API eingeht
 - **THEN** nennt das Fehlerprotokoll des Eingangs den Fehler
+
+#### Requirement: Protokolle sichern
+Das System SHALL dem Betrieb einen Befehl bereitstellen, der die Protokollzeilen von Eingang, API, Datenbank und Schemaschritt seit dem letzten erfolgreichen Lauf in einen vom Betrieb gewählten Ordner schreibt, je Zeile mit Zeitpunkt und Dienst erkennbar. Solange die Container und Docker die Zeilen vorhalten, MUST zwischen zwei erfolgreichen Läufen keine Zeile fehlen. Neu angelegte Dateien MUST nur für das ausführende Konto lesbar und schreibbar sein, auch während sie entstehen. Eine unvollständige Sicherung MUST NOT als gesichert gelten; nach einem Fehlschlag MUST der nächste erfolgreiche Lauf die Zeilen nachholen. Der Ordner MUST NOT stillschweigend angelegt werden. Gleichzeitige Läufe MUST NOT zu fehlenden oder vermischten Zeilen führen. Die Ausgabe des Befehls MUST NOT Inhalte der Protokolle enthalten.
+
+##### Scenario: Neue Zeilen werden gesichert
+- **GIVEN** die laufende Anwendung im Zielbetrieb und eine frühere Sicherung der Protokolle
+- **WHEN** danach Anfragen eingehen und der Betrieb die Protokolle erneut sichert
+- **THEN** enthalten die Sicherungen zusammen alle Zeilen der Dienste
+- **AND** die Ausgabe des Befehls nennt keine Inhalte
+
+##### Scenario: Gesicherte Protokolle sind nur für das ausführende Konto lesbar
+- **WHEN** der Betrieb die Protokolle sichert
+- **THEN** haben weder die Gruppe noch andere Konten Rechte an den neuen Dateien
+
+##### Scenario: Sichern der Protokolle scheitert
+- **GIVEN** das Sichern ist nicht möglich, etwa weil Docker nicht antwortet oder nicht geschrieben werden kann
+- **WHEN** der Betrieb die Protokolle sichert
+- **THEN** endet der Befehl mit einem Fehler
+- **AND** der Lauf gilt nicht als erfolgreich, und der nächste erfolgreiche Lauf enthält die fehlenden Zeilen
+
+##### Scenario: Ordner für die Protokolle fehlt
+- **GIVEN** der gewählte Ordner fehlt oder ist nicht angegeben
+- **WHEN** der Betrieb die Protokolle sichert
+- **THEN** endet der Befehl mit einem Fehler, der die Einstellung nennt
+- **AND** es wird kein Ordner angelegt
+
+##### Scenario: Zwei Läufe zur gleichen Zeit
+- **WHEN** das Sichern gestartet wird, während ein Lauf noch läuft
+- **THEN** fehlt keine Zeile und keine Datei vermischt zwei Läufe
+
+#### Requirement: Alte Protokolle löschen
+Nach einem erfolgreichen Lauf SHALL das System gesicherte Protokolle löschen, die älter als die Aufbewahrungsfrist sind (Standard 14 Tage, mindestens 1 Tag). Die Dateien des aktuellen Laufs MUST erhalten bleiben. Nach einem gescheiterten Lauf MUST nichts gelöscht werden. Dateien, die nicht als gesicherte Protokolle dieser Anwendung erkennbar sind, MUST unberührt bleiben. Eine unzulässige Frist MUST zu einem Fehler führen, ohne etwas zu schreiben oder zu löschen.
+
+##### Scenario: Abgelaufene Protokolle werden gelöscht
+- **GIVEN** gesicherte Protokolle innerhalb und außerhalb der Frist
+- **WHEN** die Protokolle erfolgreich gesichert wurden
+- **THEN** sind nur die abgelaufenen gelöscht
+
+##### Scenario: Nach gescheitertem Sichern bleiben alte Protokolle
+- **GIVEN** abgelaufene gesicherte Protokolle
+- **WHEN** das Sichern scheitert
+- **THEN** bleiben alle vorhandenen Dateien erhalten
+
+##### Scenario: Fremde Dateien im Protokollordner
+- **GIVEN** andere alte Dateien im Ordner
+- **WHEN** abgelaufene Protokolle gelöscht werden
+- **THEN** bleiben die anderen Dateien unverändert
+
+##### Scenario: Unzulässige Frist für Protokolle
+- **GIVEN** eine Frist unter einem Tag oder keine ganze Zahl
+- **WHEN** der Betrieb die Protokolle sichert
+- **THEN** endet der Befehl mit einem Fehler
+- **AND** es wird nichts geschrieben oder gelöscht
+
+#### Requirement: Prüfbefehl für die Protokollsicherung
+Das System SHALL einen Befehl bereitstellen, der prüft, ob die Protokolle aktuell gesichert sind. Er MUST mit Exitcode 0 enden, wenn der letzte erfolgreiche Lauf höchstens 2 Stunden zurückliegt, mit 1, wenn er länger zurückliegt oder es keinen gibt, und mit 2, wenn er selbst nicht prüfen kann. Maßgeblich MUST der beim Lauf festgehaltene Zeitpunkt sein, nicht die Angabe des Dateisystems. Ein Zeitpunkt in der Zukunft über eine kleine Abweichung der Uhren hinaus MUST als Fehler gelten. Die Ausgabe MUST NOT Inhalte der Protokolle enthalten.
+
+##### Scenario: Protokolle sind aktuell gesichert
+- **GIVEN** der letzte erfolgreiche Lauf liegt höchstens 2 Stunden zurück
+- **WHEN** der Betrieb die Protokollsicherung prüft
+- **THEN** endet der Befehl mit Exitcode 0
+
+##### Scenario: Protokollsicherung ist überfällig
+- **GIVEN** der letzte erfolgreiche Lauf liegt länger als 2 Stunden zurück oder es gibt keinen
+- **WHEN** der Betrieb die Protokollsicherung prüft
+- **THEN** endet der Befehl mit Exitcode 1
+
+##### Scenario: Protokollsicherung lässt sich nicht prüfen
+- **GIVEN** der Ordner fehlt oder ist nicht lesbar
+- **WHEN** der Betrieb die Protokollsicherung prüft
+- **THEN** endet der Befehl mit Exitcode 2
+
+#### Requirement: Aktualisieren ohne Verlust der Protokolle
+Das System SHALL dem Betrieb einen Befehl zum Starten und Aktualisieren bereitstellen, der zuerst die Protokolle sichert. Scheitert das Sichern, MUST er mit einem Fehler enden und NOT die Container ändern. Bei der ersten Einrichtung ohne vorhandene Container MUST er die Anwendung starten.
+
+##### Scenario: Aktualisieren behält die Protokolle
+- **GIVEN** die laufende Anwendung mit noch nicht gesicherten Zeilen
+- **WHEN** der Betrieb sie mit dem Befehl aktualisiert und die Container dabei neu erstellt werden
+- **THEN** sind die Zeilen von vorher gesichert
+- **AND** die Anwendung läuft
+
+##### Scenario: Ohne Protokollsicherung keine Aktualisierung
+- **GIVEN** das Sichern der Protokolle scheitert
+- **WHEN** der Betrieb aktualisieren will
+- **THEN** endet der Befehl mit einem Fehler
+- **AND** die laufenden Container bleiben unverändert
+
+##### Scenario: Erste Einrichtung
+- **GIVEN** es gibt noch keine Container
+- **WHEN** der Betrieb den Befehl ausführt
+- **THEN** läuft danach die Anwendung
+
+#### Requirement: Begrenzte Protokolle in Docker
+Die Container der Zusammenstellung SHALL ihre Protokolle in Docker nur bis zu einer festen Größe je Container vorhalten. Die Grenze MUST für jeden Dienst gelten und vom Betrieb angepasst werden können.
+
+##### Scenario: Protokolle füllen den Datenträger nicht
+- **WHEN** die Anwendung im Zielbetrieb läuft
+- **THEN** gilt für die Protokolle jedes Containers eine Größengrenze
+
+#### Requirement: Keine Geheimnisse in den Protokollen
+Bei Registrierung, Bestätigung, Anmeldung mit Passwort, zweitem Faktor und Passkey, Wiederherstellungscode, Zurücksetzen und Ändern des Passworts, Verwaltung sowie beim Starten, Sichern und bei Störungen von Datenbank und Mailserver MUST NOT ein Protokoll eines Dienstes oder eine Ausgabe der Befehle für den Betrieb Passwörter, Codes, Tokens, 2FA-Schlüssel, Sitzungs-Cookies oder Zugangsdaten enthalten. Das gilt auch für gescheiterte Anfragen.
+
+##### Scenario: Abläufe hinterlassen keine Geheimnisse
+- **GIVEN** die Anwendung im Zielbetrieb
+- **WHEN** die genannten Abläufe erfolgreich und fehlerhaft durchlaufen werden
+- **THEN** enthält keines der Protokolle und keine Ausgabe eines der dabei verwendeten Geheimnisse
+
+#### Requirement: Knappe Fehlermeldungen der Datenbank
+Die Datenbank des Zielbetriebs SHALL Fehler ohne die Zusatzzeilen protokollieren, die Datenwerte nennen können (Einzelheiten, Hinweise und Zusammenhang). Fehlermeldung und ausgeführte Anweisung bleiben. Die Einstellung MUST NOT vom Betrieb abschaltbar sein.
+
+##### Scenario: Gleichzeitige Registrierung nennt die Adresse in keinem Protokoll
+- **GIVEN** mehrere gleichzeitige Registrierungen derselben Adresse, von denen eine an der Datenbank scheitert
+- **WHEN** man die Protokolle aller Dienste liest
+- **THEN** ist der Fehler der Datenbank zu erkennen
+- **AND** kein Protokoll nennt die Adresse
+
+#### Requirement: Betriebshandbuch
+Das Projekt SHALL ein Betriebshandbuch enthalten. Es MUST Einrichtung, Aktualisierung, regelmäßige Aufgaben, jeden Befehl für den Betrieb mit der Bedeutung seiner Exitcodes, das Vorgehen bei jedem Alarm, bei typischen Störungen und bei einem Sicherheitsvorfall sowie die Wiederherstellung beschreiben. Befehle, die nicht in einer Testumgebung ausgeführt wurden, MUST als ungeprüft gekennzeichnet sein. Fehlt für ein beschriebenes Vorgehen eine Funktion, MUST das Handbuch die Lücke nennen. Das Handbuch MUST NOT Geheimnisse enthalten.
+
+##### Scenario: Jeder Befehl des Betriebs steht im Handbuch
+- **WHEN** man die Befehle für den Betrieb mit dem Handbuch vergleicht
+- **THEN** ist jeder darin beschrieben
+
+##### Scenario: Verweise im Handbuch stimmen
+- **WHEN** man die Verweise im Handbuch auf Dateien und Abschnitte prüft
+- **THEN** führt jeder zu einem vorhandenen Ziel

@@ -8,7 +8,7 @@
 
 **Tech Stack:** Docker Compose 5.x, Bash **3.2-tauglich** (macOS) ohne GNU-Werkzeuge, PostgreSQL 18.6, TUnit, Playwright mit installiertem Chrome.
 
-**Spec:** `UserStories/operations-logs.openspec.md` (Annahmen werden mit der Freigabe dieses Plans bestätigt).
+**Spec:** `UserStories/archive/2026-11-28-operations-logs.openspec.md` (Annahmen mit der Freigabe dieses Plans bestätigt).
 
 ## Beim Planen erprobt (2026-11-28)
 | Frage | Ergebnis |
