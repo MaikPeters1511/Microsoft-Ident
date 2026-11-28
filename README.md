@@ -78,7 +78,7 @@ Außerhalb von Development startet die API nur mit vollständigen Einstellungen,
 Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDomain`) und funktionieren nur unter `https://localhost:4200`.
 
 ## Zielbetrieb
-**Noch nicht produktionsreif:** Etappe 4a ([Sicherung und Wiederherstellung](#sicherung-und-wiederherstellung)) ist umgesetzt, aber noch nicht abgenommen; Etappe 4b (Logs, Betriebshandbuch, Lasttest) ist offen, siehe [Checkliste](docs/security/production-checklist.md).
+**Noch nicht produktionsreif:** Etappe 4b (Logs, Betriebshandbuch, Lasttest) ist offen, siehe [Checkliste](docs/security/production-checklist.md).
 
 Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([Spec](UserStories/specs/production-runtime.openspec.md), [ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md); Härtung: [ADR 0009](docs/adr/0009-haertung-des-zielbetriebs.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
 
@@ -187,7 +187,7 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env exec db psql -U pos
 ```
 
 ## Sicherung und Wiederherstellung
-Eine Sicherung enthält die **Datenbank und die Schlüssel der Anwendung** als ein Ganzes, verschlüsselt und signiert mit GnuPG ([Spec](UserStories/backup-restore.openspec.md), [ADR 0011](docs/adr/0011-sicherung-und-wiederherstellung.md)). Sie läuft im laufenden Betrieb und liest die Datenbank mit einem Konto, das nur lesen darf.
+Eine Sicherung enthält die **Datenbank und die Schlüssel der Anwendung** als ein Ganzes, verschlüsselt und signiert mit GnuPG ([Spec](UserStories/specs/production-runtime.openspec.md), [ADR 0011](docs/adr/0011-sicherung-und-wiederherstellung.md)). Sie läuft im laufenden Betrieb und liest die Datenbank mit einem Konto, das nur lesen darf.
 
 > **Ohne die Einrichtung unten entsteht keine Sicherung, und niemand wird alarmiert.**
 

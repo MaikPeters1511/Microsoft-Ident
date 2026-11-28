@@ -8,7 +8,7 @@
 
 **Tech Stack:** Docker Compose, `postgres:18.6` (GnuPG 2.4.7, Bash), .NET 11, EF Core 11, TUnit, Playwright mit installiertem Chrome.
 
-**Spec:** `UserStories/backup-restore.openspec.md` (Annahmen werden mit der Freigabe dieses Plans bestätigt).
+**Spec:** `UserStories/archive/2026-11-28-backup-restore.openspec.md` (Annahmen mit der Freigabe dieses Plans bestätigt).
 
 ## Beim Planen erprobt (2026-11-28, Wegwerf-Container, keine vorhandenen Daten)
 | Frage | Ergebnis |

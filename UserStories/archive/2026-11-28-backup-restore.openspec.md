@@ -1,8 +1,8 @@
 # Change: Sicherung und Wiederherstellung (Produktionsreife, Etappe 4a)
 
-> **Status:** in-progress (umgesetzt am 2026-11-28, Abnahme offen)
-> Ablage: `UserStories/backup-restore.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-backup-restore.openspec.md`)
-> Baut auf [production-runtime](specs/production-runtime.openspec.md) auf. Offene Punkte: `docs/security/production-checklist.md`.
+> **Status:** archived (abgenommen am 2026-11-28; Requirements in [production-runtime](../specs/production-runtime.openspec.md))
+> Ablage: `UserStories/archive/2026-11-28-backup-restore.openspec.md`
+> Baut auf [production-runtime](../specs/production-runtime.openspec.md) auf. Offene Punkte: `docs/security/production-checklist.md`.
 
 ## 1. Proposal (Why & What)
 - **Why:**
@@ -247,4 +247,4 @@ Siehe `docs/superpowers/plans/2026-11-28-19-backup-restore.md`.
 - [x] Vorhandene lokale Daten bleiben unberührt; `aspire start` funktioniert weiter.
 - [x] `scripts/verify.sh` läuft vollständig grün.
 - [x] README, `.env.example`, ADR und Checkliste beschreiben Schlüssel, Aufruf, Aufbewahrung, getrennte Sicherung der Zertifikate und Geheimnisse, Wiederherstellung samt Probe, Prüfliste für die Zeit danach und alle Grenzen.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.

@@ -3,7 +3,7 @@
 Status: angenommen (2026-11-28)
 
 ## Kontext
-Der Zielbetrieb hatte keine Datensicherung. Datenbank, Data-Protection-Schlüssel und deren Zertifikate gehören zusammen ([Spec](../../UserStories/backup-restore.openspec.md)).
+Der Zielbetrieb hatte keine Datensicherung. Datenbank, Data-Protection-Schlüssel und deren Zertifikate gehören zusammen ([Spec](../../UserStories/specs/production-runtime.openspec.md)).
 
 ## Entscheidungen des Product Owners
 - Etappe 4 geteilt; höchstens 24 Stunden Datenverlust; wählbarer Ordner; verschlüsselt und signiert.
