@@ -57,6 +57,11 @@ Referenz: [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/)
 - **Gegenproben:** Dateien nicht mit `cp -p` wiederherstellen. Der alte Zeitstempel verhindert das Neuübersetzen, der nächste Lauf nutzt die Mutation.
 - **Tests mit Zugangsdaten:** die Daten aus dem laufenden Container lesen. Mit fest eingetragenem Konto blieb der Test grün, obwohl die API das Verwalterkonto nutzte.
 - **Local Network Access:** In Chrome darf eine von Playwright nachgestellte Seite lokale Adressen nicht laden; Rahmentests brauchen eine echt ausgelieferte Seite.
+- **Gegenproben nur in einer Kopie:** Ein Skript, das Schutzprüfungen vorübergehend entfernt, wurde beim Sitzungsende abgebrochen; sein `finally` lief nicht, und eine Prüfung fehlte danach im Arbeitsverzeichnis (in einer neuen Datei, die Git nicht vergleichen konnte). Mutationen deshalb in einer Kopie des Repositorys ausführen.
+- **Zwischenordner sind flüchtig:** Das Scratchpad kann mit dem Sitzungsende geleert werden; Ergebnisse zeitnah in den Plan übernehmen.
+- **Eigene Wegwerf-Netze:** Reste eines Versuchsprojekts belegen Subnetze, die Betriebstests brauchen. Dafür eigene Bereiche wählen, die kein Test nutzt.
+- **Neues Volume ohne Root:** Es gehört dem Benutzer aus dem Image nur, wenn dieses Image den Pfad enthält und das Volume dort zuerst einhängt.
+- **Fehlender Bind-Ordner:** `bind.create_host_path: false` verhindert das stille Anlegen; Compose meldet dann Exit 1, nicht den Code des Skripts.
 
 ## OpenSpec
 Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → apply → archive, siehe `po-agent`). Berücksichtige Infrastruktur-Anforderungen aus Change-Specs (Aspire-Ressourcen, Konfiguration); CI/CD soll Tests aller Scenarios ausführen und Specs nur bei grüner Pipeline als `archived` freigeben.

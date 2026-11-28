@@ -16,16 +16,24 @@ public static class Docker
         return directory?.FullName ?? throw new InvalidOperationException("Repository nicht gefunden.");
     }
 
-    public static async Task<CommandResult> RunAsync(
-        IEnumerable<string> arguments, IReadOnlyDictionary<string, string>? environment = null, int minutes = 10)
+    public static Task<CommandResult> RunAsync(
+        IEnumerable<string> arguments, IReadOnlyDictionary<string, string>? environment = null, int minutes = 10) =>
+        StartAsync("docker", arguments, environment, minutes);
+
+    public static Task<CommandResult> RunScriptAsync(
+        IEnumerable<string> arguments, IReadOnlyDictionary<string, string>? environment = null) =>
+        StartAsync("bash", arguments, environment, 10);
+
+    private static async Task<CommandResult> StartAsync(
+        string file, IEnumerable<string> arguments, IReadOnlyDictionary<string, string>? environment, int minutes)
     {
-        var start = new ProcessStartInfo("docker")
+        var start = new ProcessStartInfo(file)
         {
             WorkingDirectory = Root, RedirectStandardOutput = true, RedirectStandardError = true,
         };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         foreach (var (key, value) in environment ?? new Dictionary<string, string>()) start.Environment[key] = value;
-        using var process = Process.Start(start) ?? throw new InvalidOperationException("docker nicht gestartet.");
+        using var process = Process.Start(start) ?? throw new InvalidOperationException($"{file} nicht gestartet.");
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(minutes));

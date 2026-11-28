@@ -12,6 +12,8 @@ Tests
 TestResults
 deploy/secrets
 deploy/ca
+deploy/backups
+deploy/restore
 **/.env
 **/.env.*
 **/*.pem

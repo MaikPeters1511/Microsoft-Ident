@@ -109,6 +109,18 @@ public class OperationsTests
     }
 
     [Test]
+    public async Task Migrate_RejectsAnInvalidBackupRole()
+    {
+        var output = new StringWriter();
+
+        var code = await Commands.MigrateAsync(Settings(
+            ("ConnectionStrings:appdb", Unreachable), ("Database:BackupRole", "boese; DROP TABLE x")), output);
+
+        await Assert.That(code).IsEqualTo(1);
+        await Assert.That(output.ToString()).Contains("Database:BackupRole");
+    }
+
+    [Test]
     [Arguments("200 OK", 0)]
     [Arguments("503 Service Unavailable", 1)]
     public async Task HealthCommand_ReportsTheAnswer_AndNamesThePublicHost(string answer, int expected)

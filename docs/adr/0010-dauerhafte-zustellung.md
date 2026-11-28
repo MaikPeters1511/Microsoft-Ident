@@ -3,7 +3,7 @@
 Status: angenommen (2026-11-27)
 
 ## Kontext
-Offene Nachrichten lagen im Arbeitsspeicher und gingen bei einem Neustart oder nach rund 20 Sekunden Mailausfall verloren. Gescheitertes stand nur im Log ([Spec](../../UserStories/delivery-reliability.openspec.md)).
+Offene Nachrichten lagen im Arbeitsspeicher und gingen bei einem Neustart oder nach rund 20 Sekunden Mailausfall verloren. Gescheitertes stand nur im Log ([Spec](../../UserStories/specs/production-runtime.openspec.md)).
 
 ## Entscheidungen des Product Owners
 - Persistenz von **Wolverine** (die frühere Entscheidung gegen eine Outbox ist aufgehoben).

@@ -1,4 +1,5 @@
 using App.Application.Abstractions;
+using App.Infrastructure.Database;
 using App.Infrastructure.Delivery;
 using App.Infrastructure.Identity;
 using App.Infrastructure.Mail;
@@ -136,6 +137,7 @@ public static class DependencyInjection
         builder.Services.AddSingleton<RegistrationFailures>();
         if (!string.IsNullOrEmpty(builder.Configuration.GetConnectionString("appdb")))
         {
+            if (!builder.Environment.IsDevelopment()) builder.Services.AddHostedService<RestoreCheck>();
             builder.Services.AddHostedService<UnknownSignInCleanup>();
             builder.Services.AddHostedService(services => services.GetRequiredService<RegistrationFailures>());
         }

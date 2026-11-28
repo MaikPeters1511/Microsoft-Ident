@@ -6,6 +6,17 @@ x-restricted: &restricted
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
 
+# Sicherung: dasselbe Image wie die Datenbank, nie Teil von "up" (Profil). Aufruf über deploy/ops.sh.
+x-backup: &backup
+  <<: *restricted
+  image: postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42
+  profiles: [backup]
+  user: "1654:1654"
+  restart: "no"
+  tmpfs: [/tmp]
+  mem_limit: ${BACKUP_MEMORY:-256m}
+  pids_limit: ${BACKUP_PIDS:-100}
+
 x-api: &api
   <<: *restricted
   image: app-api
@@ -38,7 +49,7 @@ services:
     mem_limit: ${DB_MEMORY:-1g}
     pids_limit: ${DB_PIDS:-200}
     environment: { POSTGRES_DB: appdb, POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password }
-    secrets: [postgres_password, db_owner_password, db_api_password, db.crt, db.key]
+    secrets: [postgres_password, db_owner_password, db_api_password, db_backup_password, db.crt, db.key]
     volumes:
       - db:/var/lib/postgresql
       - ./db/entrypoint.sh:/etc/app/entrypoint.sh:ro
@@ -57,6 +68,7 @@ services:
     environment:
       <<: *api-environment
       Database__ApiRole: app_api
+      Database__BackupRole: app_backup
     secrets:
       - { source: ConnectionStrings__migrate, target: ConnectionStrings__appdb }
       - db-ca.crt
@@ -96,6 +108,53 @@ services:
       edge: { ipv4_address: "${PROXY_ADDRESS:-172.30.0.10}" }
     depends_on: { api: { condition: service_healthy } }
 
+  backup:
+    <<: *backup
+    entrypoint: [bash, /opt/backup/backup.sh]
+    environment:
+      PGHOST: db
+      PGDATABASE: appdb
+      PGUSER: app_backup
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /run/secrets/db-ca.crt
+      PGCONNECT_TIMEOUT: "10"
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS-14}
+    secrets: [db_backup_password, db-ca.crt, backup_signing.key, backup_encryption.pub]
+    volumes:
+      - ./backup:/opt/backup:ro
+      - keys:/keys:ro
+      - { type: bind, source: "${BACKUP_DIR:-./no-backup-dir}", target: /backup, bind: { create_host_path: false } }
+    networks: [data]
+
+  # Prüfen braucht weder Netz noch Datenbank noch private Schlüssel.
+  backup-check:
+    <<: *backup
+    entrypoint: [bash, /opt/backup/check.sh]
+    network_mode: none
+    secrets: [backup_signing.pub]
+    volumes:
+      - ./backup:/opt/backup:ro
+      - { type: bind, source: "${BACKUP_DIR:-./no-backup-dir}", target: /backup, read_only: true, bind: { create_host_path: false } }
+
+  restore:
+    <<: *backup
+    entrypoint: [bash, /opt/backup/restore.sh]
+    environment:
+      PGHOST: db
+      PGDATABASE: appdb
+      PGUSER: app_owner
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /run/secrets/db-ca.crt
+      PGCONNECT_TIMEOUT: "10"
+    secrets: [db_owner_password, db-ca.crt, restore_decryption.key, restore_passphrase, restore_signing.pub]
+    volumes:
+      - ./backup:/opt/backup:ro
+      - keys:/keys
+      - { type: bind, source: "${BACKUP_DIR:-./no-backup-dir}", target: /backup, read_only: true, bind: { create_host_path: false } }
+      # Arbeitskopie der verschlüsselten Dateien; verschwindet mit "run --rm".
+      - /var/tmp
+    networks: [data]
+
 networks:
   data: { internal: true }
   edge:
@@ -115,6 +174,14 @@ secrets:
   tls.key: { file: "${SECRETS_DIR}/tls.key" }
   db_owner_password: { file: "${SECRETS_DIR}/db_owner_password" }
   db_api_password: { file: "${SECRETS_DIR}/db_api_password" }
+  db_backup_password: { file: "${SECRETS_DIR}/db_backup_password" }
+  backup_signing.key: { file: "${SECRETS_DIR}/backup_signing.key" }
+  backup_signing.pub: { file: "${SECRETS_DIR}/backup_signing.pub" }
+  backup_encryption.pub: { file: "${SECRETS_DIR}/backup_encryption.pub" }
+  # Nur zum Wiederherstellen; im laufenden Betrieb liegen diese Dateien nicht auf dem Server.
+  restore_decryption.key: { file: "${RESTORE_DIR:-./no-restore}/restore_decryption.key" }
+  restore_passphrase: { file: "${RESTORE_DIR:-./no-restore}/restore_passphrase" }
+  restore_signing.pub: { file: "${RESTORE_DIR:-./no-restore}/restore_signing.pub" }
   ConnectionStrings__migrate: { file: "${SECRETS_DIR}/ConnectionStrings__migrate" }
   db.crt: { file: "${SECRETS_DIR}/db.crt" }
   db.key: { file: "${SECRETS_DIR}/db.key" }

@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 11, Wolverine 6.65.1 mit `WolverineFx.PostgreSQL` 6.65.1, EF Core 11, PostgreSQL 18.6, TUnit, Docker Compose.
 
-**Spec:** `UserStories/delivery-reliability.openspec.md` (Annahmen mit der Zustimmung zum Plan bestätigt).
+**Spec:** `UserStories/archive/2026-11-28-delivery-reliability.openspec.md` (Annahmen mit der Zustimmung zum Plan bestätigt).
 
 ## Beim Planen erprobt (2026-11-27, Wegwerf-Programm und Wegwerf-Datenbank ohne Volume)
 | Frage | Ergebnis |

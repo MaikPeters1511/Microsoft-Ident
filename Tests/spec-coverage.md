@@ -85,3 +85,28 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Gescheitertes verwerfen | `Tests/Deployment/DeliveryTests.cs` | `Discard_RemovesFailures` |
 | Gescheitertes läuft ab | `Tests/Deployment/DeliveryTests.cs` | `ExpiredFailures_AreDeleted` |
 | Zustellung mit eingeschränkten Rechten | `Tests/Deployment/DeliveryTests.cs` | `DeliveryWorks_WithRestrictedRights` |
+| Sicherung im laufenden Betrieb | `Tests/Deployment/BackupTests.cs` | `Backup_RunsWhileTheApplicationServes` |
+| Das Konto der Sicherung kann nur lesen | `Tests/Deployment/BackupTests.cs` | `BackupAccount_CanOnlyRead` |
+| Sicherung verrät ihren Inhalt nicht | `Tests/Deployment/BackupTests.cs` | `Backup_RevealsNothing` |
+| Sicherung scheitert | `Tests/Deployment/BackupTests.cs` | `FailedBackup_LeavesEarlierOnes` |
+| Schlüsselangaben für die Sicherung fehlen | `Tests/Deployment/BackupTests.cs` | `UnusableKeys_WriteNothing` |
+| Fremde Sicherung wird abgelehnt | `Tests/Deployment/RestoreTests.cs` | `ForeignBackup_IsRejected` |
+| Veränderte Sicherung wird abgelehnt | `Tests/Deployment/RestoreTests.cs` | `AlteredBackup_IsRejected` |
+| Falscher privater Schlüssel | `Tests/Deployment/RestoreTests.cs` | `WrongDecryptionKey_IsRejected` |
+| Anmeldung nach der Wiederherstellung | `Tests/Deployment/RestoreTests.cs` | `SignIn_WithTheSameSecondFactor_Works` |
+| Passkey nach der Wiederherstellung | `Tests/Deployment/RestoreTests.cs` | `SignIn_WithThePasskey_Works` |
+| Eingeschränkte Rechte nach der Wiederherstellung | `Tests/Deployment/RestoreTests.cs` | `RestoredRights_AreRestricted` |
+| Ziel enthält schon Daten | `Tests/Deployment/RestoreTests.cs` | `TargetWithData_IsRejected_AndUnchanged` |
+| Wiederherstellung bricht ab | `Tests/Deployment/RestoreTests.cs` | `AbortedRestore_KeepsTheApplicationStopped` |
+| Alte Sitzung nach der Wiederherstellung | `Tests/Deployment/RestoreTests.cs` | `OldSession_IsNotSignedInAfterTheRestore` |
+| Alter Link nach der Wiederherstellung | `Tests/Deployment/RestoreTests.cs` | `OldResetLink_IsRejectedAfterTheRestore` |
+| Gesicherte Nachrichten werden nicht versendet | `Tests/Deployment/RestoreTests.cs` | `StoredMails_AreNotSentAfterTheRestore` |
+| Abgelaufene Sicherungen werden gelöscht | `Tests/Deployment/BackupTests.cs` | `ExpiredBackups_AreDeleted` |
+| Kein Aufräumen nach einem Fehlschlag | `Tests/Deployment/BackupTests.cs` | `FailedBackup_DeletesNothing` |
+| Andere Dateien bleiben erhalten | `Tests/Deployment/BackupTests.cs` | `OtherFiles_AreKept` |
+| Unzulässige Aufbewahrungsfrist | `Tests/Deployment/BackupTests.cs` | `InvalidRetention_DeletesAndWritesNothing` |
+| Aktuelle Sicherung vorhanden | `Tests/Deployment/BackupTests.cs` | `CurrentBackup_PassesTheCheck` |
+| Sicherung ist zu alt | `Tests/Deployment/BackupTests.cs` | `OldBackup_FailsTheCheck_EvenWhenItsFilesAreNew` |
+| Noch keine Sicherung | `Tests/Deployment/BackupTests.cs` | `NoBackup_FailsTheCheck` |
+| Neueste Sicherung ist nicht vertrauenswürdig | `Tests/Deployment/BackupTests.cs` | `UntrustedLatestBackup_FailsTheCheck` |
+| Zielordner ist nicht erreichbar | `Tests/Deployment/BackupTests.cs` | `MissingFolder_MakesTheCheckImpossible` |

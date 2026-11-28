@@ -21,6 +21,7 @@ public sealed class Stack
     public static Task<Stack> GetAsync() => Shared.Value;
 
     private readonly string _project;
+    private readonly bool _ownsAuthority = true;
 
     public string Folder { get; }
     public string Secrets => Path.Combine(Folder, "secrets");
@@ -35,6 +36,7 @@ public sealed class Stack
     public string DatabasePassword { get; }
     public string OwnerPassword { get; }
     public string ApiPassword { get; }
+    public string BackupPassword { get; }
     public string WebCertificate { get; }
     public (string Certificate, string Key) KeyCertificate { get; private set; }
 
@@ -45,6 +47,7 @@ public sealed class Stack
         Authority = new TestAuthority();
         MailPassword = Random();
         (DatabasePassword, OwnerPassword, ApiPassword) = (Random(), Random(), Random());
+        BackupPassword = Random();
         (HttpPort, HttpsPort) = (FreePort(), FreePort());
         var (mailUi, plainUi, revokedUi) = (FreePort(), FreePort(), FreePort());
         (Mail, PlainMail, RevokedMail) = (new Mailpit(mailUi), new Mailpit(plainUi), new Mailpit(revokedUi));
@@ -62,6 +65,11 @@ public sealed class Stack
         Write("secrets/postgres_password", DatabasePassword);
         Write("secrets/db_owner_password", OwnerPassword);
         Write("secrets/db_api_password", ApiPassword);
+        Write("secrets/db_backup_password", BackupPassword);
+        // Echte Schlüssel legt erst BackupKeys.EnsureAsync an.
+        Write("secrets/backup_signing.key", "");
+        Write("secrets/backup_signing.pub", "");
+        Write("secrets/backup_encryption.pub", "");
         Write("secrets/ConnectionStrings__appdb", ConnectionString("app_api", ApiPassword));
         Write("secrets/ConnectionStrings__migrate", ConnectionString("app_owner", OwnerPassword));
         Write("secrets/db.crt", database.Certificate);
@@ -76,16 +84,52 @@ public sealed class Stack
         Write("mail/auth", $"{MailUser}:{MailPassword}\n");
         Write("ca/ca.crt", Authority.Certificate.ExportCertificatePem());
         Write("crl/ca.crl", Authority.RevocationList());
+        foreach (var name in new[] { "backups", "restore" })
+            SharedFolder.Open(Directory.CreateDirectory(Path.Combine(Folder, name)).FullName);
         Write(".env", string.Join('\n',
             $"PUBLIC_HOST={Host}", $"PUBLIC_URL={PublicUrl}", $"PASSKEY_DOMAIN={Host}",
             "SMTP_ENDPOINT=tcp://mail:1025", "SMTP_FROM=app@app.test", $"SMTP_USER={MailUser}",
             $"SECRETS_DIR={Secrets}", $"CA_DIR={Path.Combine(Folder, "ca")}", $"MAIL_DIR={Path.Combine(Folder, "mail")}",
+            $"BACKUP_DIR={Path.Combine(Folder, "backups")}", $"RESTORE_DIR={Path.Combine(Folder, "restore")}",
             $"CRL_DIR={Path.Combine(Folder, "crl")}",
             $"MAIL_UI_PORT={mailUi}", $"PLAIN_UI_PORT={plainUi}",
             $"REVOKED_UI_PORT={revokedUi}",
             $"HTTP_PORT=127.0.0.1:{HttpPort}", $"HTTPS_PORT=127.0.0.1:{HttpsPort}",
             $"EDGE_SUBNET={subnet}.0/24", $"EDGE_DYNAMIC_RANGE={subnet}.128/25", $"PROXY_ADDRESS={subnet}.10") + "\n");
     }
+
+    private Stack(string project, Stack source, string subnet)
+    {
+        _project = project;
+        _ownsAuthority = false;
+        Folder = Directory.CreateTempSubdirectory("app-deploy-").FullName;
+        Authority = source.Authority;
+        (MailPassword, DatabasePassword, OwnerPassword, ApiPassword, BackupPassword) = (source.MailPassword,
+            source.DatabasePassword, source.OwnerPassword, source.ApiPassword, source.BackupPassword);
+        (HttpPort, HttpsPort, WebCertificate, KeyCertificate) =
+            (source.HttpPort, source.HttpsPort, source.WebCertificate, source.KeyCertificate);
+        (Mail, PlainMail, RevokedMail) = (source.Mail, source.PlainMail, source.RevokedMail);
+
+        // Wie im Betrieb: Geheimnisse, Zertifikate und Einstellungen kommen aus der getrennten Sicherung.
+        foreach (var file in Directory.GetFiles(source.Folder, "*", SearchOption.AllDirectories))
+        {
+            var name = Path.GetRelativePath(source.Folder, file);
+            if (!name.StartsWith("backups", StringComparison.Ordinal) && name != ".env") Write(name, File.ReadAllBytes(file));
+        }
+        foreach (var name in new[] { "backups", "restore" })
+            SharedFolder.Open(Directory.CreateDirectory(Path.Combine(Folder, name)).FullName);
+        var settings = File.ReadAllText(Path.Combine(source.Folder, ".env")).Replace(source.Folder, Folder)
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Where(l => !l.StartsWith("EDGE_", StringComparison.Ordinal) && !l.StartsWith("PROXY_", StringComparison.Ordinal));
+        Write(".env", string.Join('\n', [.. settings,
+            $"EDGE_SUBNET={subnet}.0/24", $"EDGE_DYNAMIC_RANGE={subnet}.128/25", $"PROXY_ADDRESS={subnet}.10"]) + "\n");
+    }
+
+    /// <summary>
+    /// Ein leeres Ziel mit den getrennt gesicherten Zertifikaten und Geheimnissen der Quelle und derselben Adresse.
+    /// Eingang und Mailserver brauchen dieselben Anschlüsse: vor dem Start dort die Quelle anhalten.
+    /// </summary>
+    public Stack CloneAsTarget(string suffix, string subnet) => new($"{TestPrefix}-{suffix}", this, subnet);
 
     public static string ConnectionString(string user, string password) =>
         $"Host=db;Database=appdb;Username={user};Password={password};SSL Mode=VerifyFull;Root Certificate=/run/secrets/db-ca.crt";
@@ -141,12 +185,18 @@ public sealed class Stack
                 | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
     }
 
+    public IReadOnlyList<string> ComposeOptions =>
+    [
+        "-p", _project, "-f", "deploy/compose.yaml", "-f", "Tests/Deployment/compose.test.yaml",
+        "--env-file", Path.Combine(Folder, ".env"),
+    ];
+
     public Task<CommandResult> ComposeAsync(IEnumerable<string> arguments, IReadOnlyDictionary<string, string>? environment = null) =>
-        Docker.RunAsync(
-        [
-            "compose", "-p", _project, "-f", "deploy/compose.yaml", "-f", "Tests/Deployment/compose.test.yaml",
-            "--env-file", Path.Combine(Folder, ".env"), .. arguments,
-        ], environment);
+        Docker.RunAsync(["compose", .. ComposeOptions, .. arguments], environment);
+
+    /// <summary>Wie der Betrieb: das Hostskript, mit den Compose-Optionen dieses Projekts.</summary>
+    public Task<CommandResult> OpsAsync(IReadOnlyDictionary<string, string>? environment, params string[] arguments) =>
+        Docker.RunScriptAsync(["deploy/ops.sh", .. arguments, "--", .. ComposeOptions], environment);
 
     public async Task<string> RequireAsync(params string[] arguments)
     {
@@ -196,7 +246,7 @@ public sealed class Stack
     public async Task DisposeAsync()
     {
         await DownAsync();
-        Authority.Dispose();
+        if (_ownsAuthority) Authority.Dispose();
         Directory.Delete(Folder, recursive: true);
     }
 

@@ -142,7 +142,7 @@ public class DatabaseTests
     {
         var stack = await Stack.GetAsync();
         foreach (var (user, password) in new[] { ("app_api", stack.ApiPassword), ("app_owner", stack.OwnerPassword),
-            ("postgres", stack.DatabasePassword) })
+            ("app_backup", stack.BackupPassword), ("postgres", stack.DatabasePassword) })
         {
             var result = await SqlAsync(stack, user, password, "SELECT 1", ssl: "disable");
 

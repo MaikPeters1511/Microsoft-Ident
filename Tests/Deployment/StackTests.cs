@@ -147,7 +147,8 @@ public class StackTests
             var logs = (await stack.ComposeAsync(["logs", "--no-color", "migrate"])).Output;
             await Assert.That(logs).Contains("Schema konnte nicht aktualisiert werden");
             await Assert.That(logs + up.Output).DoesNotContain(wrong);
-            foreach (var password in new[] { stack.DatabasePassword, stack.OwnerPassword, stack.ApiPassword })
+            foreach (var password in new[] { stack.DatabasePassword, stack.OwnerPassword, stack.ApiPassword,
+                stack.BackupPassword })
                 await Assert.That(logs + up.Output).DoesNotContain(password);
         }
         finally { await stack.DisposeAsync(); }

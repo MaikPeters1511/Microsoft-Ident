@@ -1,6 +1,6 @@
 # Vor einem Produktivbetrieb
 
-**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Etappe 2 (Härtung) ist abgenommen (2026-11-27). Etappe 3 (Zuverlässigkeit) ist umgesetzt, aber noch nicht abgenommen. Etappe 4 ist offen.
+**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Etappe 2 (Härtung) ist abgenommen (2026-11-27). Etappe 3 (Zuverlässigkeit) ist abgenommen (2026-11-28). Etappe 4a (Sicherung und Wiederherstellung) ist umgesetzt, aber noch nicht abgenommen. Etappe 4b ist offen.
 
 ## Etappe 1: abgenommen ([Spec](../../UserStories/specs/production-runtime.openspec.md), [ADR 0008](../adr/0008-zielbetrieb-mit-compose.md))
 - Container mit HTTPS-Eingang; von außen ist nur er erreichbar.
@@ -33,7 +33,7 @@
 - Volumes sind nicht verschlüsselt.
 - Ressourcengrenzen sind nur unter den Betriebstests gemessen, nicht unter Last.
 
-## Etappe 3: umgesetzt, noch nicht abgenommen ([Spec](../../UserStories/delivery-reliability.openspec.md), [ADR 0010](../adr/0010-dauerhafte-zustellung.md))
+## Etappe 3: abgenommen ([Spec](../../UserStories/specs/production-runtime.openspec.md), [ADR 0010](../adr/0010-dauerhafte-zustellung.md))
 - Nachrichten überstehen Neustarts und werden bis zu 24 Stunden wiederholt; gespeichert ohne Passwörter, Tokens und Links.
 - `delivery-check`, `delivery-retry`, `delivery-discard`.
 - Gescheiterte Registrierungen werden ohne Adresse vermerkt.
@@ -47,8 +47,15 @@
 - Empfängeradressen stehen in der Datenbank.
 - Nur eine API-Instanz.
 
-## Etappe 4: Betrieb
-- Sicherung von Datenbank **und** Schlüssel-Volume mit **getesteter** Wiederherstellung.
+## Etappe 4a: umgesetzt, noch nicht abgenommen ([Spec](../../UserStories/backup-restore.openspec.md), [ADR 0011](../adr/0011-sicherung-und-wiederherstellung.md))
+- Verschlüsselte, signierte Sicherung von Datenbank **und** Schlüssel-Volume mit **getesteter** Wiederherstellung.
+- `deploy/ops.sh backup`, `check`, `restore`.
+
+**Vom Betrieb zu erfüllen:** Schlüssel erzeugen und den privaten Entschlüsselungsschlüssel getrennt aufbewahren, Sicherung und Prüfung täglich aufrufen und alarmieren, Sicherungen auf ein anderes Gerät bringen, Zertifikate und Geheimnisse getrennt sichern, Wiederherstellung proben. **Ohne das gibt es keine Sicherung.**
+
+**Verbleibende Reste:** übernommener Server, Löschen im Zielordner, alter Datenstand nach der Wiederherstellung (Prüfliste in der README), Linux-Dateirechte ungeprüft.
+
+## Etappe 4b: Betrieb
 - Logs und Telemetrie: Zugriffsschutz und Aufbewahrungsdauer.
 - Betriebshandbuch.
 - Lasttest. Mailgrenze und Rate Limit zählen je API-Instanz.

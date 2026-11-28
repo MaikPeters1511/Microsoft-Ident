@@ -1,8 +1,8 @@
 # Change: Zuverlässige Zustellung (Produktionsreife, Etappe 3)
 
-> **Status:** in-progress (umgesetzt am 2026-11-27, Abnahme offen)
-> Ablage: `UserStories/delivery-reliability.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-delivery-reliability.openspec.md`)
-> Baut auf `account-authentication.openspec.md` und [production-runtime](specs/production-runtime.openspec.md) auf. Offene Punkte: `docs/security/production-checklist.md`.
+> **Status:** archived (abgenommen am 2026-11-28; Requirements in [production-runtime](../specs/production-runtime.openspec.md))
+> Ablage: `UserStories/archive/2026-11-28-delivery-reliability.openspec.md`
+> Baut auf `account-authentication.openspec.md` und [production-runtime](../specs/production-runtime.openspec.md) auf. Offene Punkte: `docs/security/production-checklist.md`.
 
 ## 1. Proposal (Why & What)
 - **Why:**
@@ -190,4 +190,4 @@ Siehe `docs/superpowers/plans/2026-11-27-18-delivery-reliability.md`.
 - [x] `scripts/verify.sh` läuft vollständig grün.
 - [x] README, ADR und Checkliste beschreiben Befehle, regelmäßigen Aufruf, Fristen und Grenzen.
 - [x] Die lokale Entwicklung mit `aspire start` funktioniert, vorhandene lokale Daten bleiben erhalten.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.

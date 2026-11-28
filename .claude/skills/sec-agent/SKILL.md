@@ -87,6 +87,8 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **Messkriterium zusammengefasst auswerten:** "5 bis 15 von 20 je Lauf" ließ 70 % durchgehen. Über alle Runden bewerten.
 
 - **Gespeicherte Nachrichten (gemessen):** Eine gescheiterte Registrierung lag mit Passwort in der Datenbank, sobald Wolverine einen Datenbankspeicher hatte. Jede Warteschlange mit Speicher darauf prüfen, auch die Fehlerablage.
+- **Security Stamp und frische Cookies:** Identity prüft den Stamp erst, wenn das Cookie älter als `ValidationInterval` ist. Wer alle Sitzungen auf einen Schlag beenden will (etwa nach einer Wiederherstellung), muss dieses Intervall abwarten, bevor die API wieder Anfragen annimmt.
+- **Sicherungen:** Verschlüsseln allein belegt keine Herkunft (jeder mit dem öffentlichen Schlüssel kann eine erzeugen): zusätzlich signieren und nur gegen den vom Betrieb angegebenen Schlüssel prüfen. `openssl cms -decrypt` hält alles im Speicher (gemessen); GnuPG streamt. GnuPG gibt bei veränderten Daten schon Klartext aus: erst Signatur und Prüfsummen, dann Probe-Entschlüsseln, dann Änderungen.
 
 ### Tests
 Erfolgs- und Fehlerfälle als Scenarios: abgebrochene Zeremonie, abgelaufener State, fremder Origin, fremder Benutzer, fehlendes Antiforgery-Token. E2E mit virtuellem Authenticator (siehe `qa-agent`).

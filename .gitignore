@@ -32,3 +32,5 @@ appsettings.*.local.json
 # Geheimnisse des Zielbetriebs
 deploy/secrets/
 deploy/ca/
+deploy/backups/
+deploy/restore/

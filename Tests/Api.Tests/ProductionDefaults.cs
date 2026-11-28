@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using App.Infrastructure.Database;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Wolverine;
@@ -36,7 +37,12 @@ internal static class ProductionDefaults
     {
         builder.UseEnvironment("Production");
         // Ohne Datenbank bleibt die Zustellung im Arbeitsspeicher; sonst scheiterte schon der Start.
-        builder.ConfigureTestServices(services => services.DisableAllWolverineMessagePersistence());
+        builder.ConfigureTestServices(services =>
+        {
+            services.DisableAllWolverineMessagePersistence();
+            foreach (var check in services.Where(s => s.ImplementationType == typeof(RestoreCheck)).ToList())
+                services.Remove(check);
+        });
         foreach (var (key, value) in Settings())
             if (key != without) builder.UseSetting(key, value);
         return builder;

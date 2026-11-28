@@ -78,7 +78,7 @@ Außerhalb von Development startet die API nur mit vollständigen Einstellungen,
 Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDomain`) und funktionieren nur unter `https://localhost:4200`.
 
 ## Zielbetrieb
-**Noch nicht produktionsreif:** Etappe 3 (Zuverlässigkeit) ist umgesetzt, aber noch nicht abgenommen; Etappe 4 (Betrieb mit Sicherung) ist offen, siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
+**Noch nicht produktionsreif:** Etappe 4a ([Sicherung und Wiederherstellung](#sicherung-und-wiederherstellung)) ist umgesetzt, aber noch nicht abgenommen; Etappe 4b (Logs, Betriebshandbuch, Lasttest) ist offen, siehe [Checkliste](docs/security/production-checklist.md).
 
 Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([Spec](UserStories/specs/production-runtime.openspec.md), [ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md); Härtung: [ADR 0009](docs/adr/0009-haertung-des-zielbetriebs.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
 
@@ -104,15 +104,16 @@ openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=app-data-protect
 
 ### Einrichten
 1. `deploy/.env.example` nach `deploy/.env` kopieren und anpassen.
-2. Den Ordner aus `SECRETS_DIR` mit den 14 dort beschriebenen Dateien anlegen (`DataProtection__PreviousCertificates` bleibt anfangs leer) und vor anderen Benutzern des Servers schützen. Beide sind von Git ignoriert.
+2. Den Ordner aus `SECRETS_DIR` mit den 18 dort beschriebenen Dateien anlegen (die Schlüssel für die Sicherung: siehe [Sicherung und Wiederherstellung](#sicherung-und-wiederherstellung)) (`DataProtection__PreviousCertificates` bleibt anfangs leer) und vor anderen Benutzern des Servers schützen. Beide sind von Git ignoriert.
 3. Bei einer internen Zertifizierungsstelle deren `ca.crt` in einen eigenen Ordner legen und `CA_DIR` darauf setzen.
 
-Die drei Datenbankkonten und ihre Passwörter werden beim ersten Start der leeren Datenbank angelegt. Eine spätere Änderung der Dateien ändert sie in der Datenbank nicht. Eine mit Etappe 1 angelegte Datenbank hat die Konten nicht; ein Umzug ist nicht vorgesehen.
+Die Datenbankkonten und ihre Passwörter werden beim ersten Start der leeren Datenbank angelegt. Eine spätere Änderung der Dateien ändert sie in der Datenbank nicht. Eine mit Etappe 1 angelegte Datenbank hat die Konten nicht; ein Umzug ist nicht vorgesehen.
 
 | Konto | benutzt von | darf |
 |---|---|---|
 | `postgres` | nur Einrichtung und Notfall | alles |
-| `app_owner` | Schemaschritt | das Schema ändern |
+| `app_owner` | Schemaschritt und Wiederherstellung | das Schema ändern |
+| `app_backup` | Sicherung | nur lesen |
 | `app_api` | laufende API | Daten lesen und ändern; das Admin-Protokoll nur lesen und ergänzen |
 
 ### Zertifikat für die Schlüssel wechseln
@@ -184,6 +185,121 @@ Danach `ADMIN_INITIAL_EMAIL` wieder leeren und den Startbefehl erneut ausführen
 ```bash
 docker compose -f deploy/compose.yaml --env-file deploy/.env exec db psql -U postgres -d appdb
 ```
+
+## Sicherung und Wiederherstellung
+Eine Sicherung enthält die **Datenbank und die Schlüssel der Anwendung** als ein Ganzes, verschlüsselt und signiert mit GnuPG ([Spec](UserStories/backup-restore.openspec.md), [ADR 0011](docs/adr/0011-sicherung-und-wiederherstellung.md)). Sie läuft im laufenden Betrieb und liest die Datenbank mit einem Konto, das nur lesen darf.
+
+> **Ohne die Einrichtung unten entsteht keine Sicherung, und niemand wird alarmiert.**
+
+### Schlüssel erzeugen (einmalig)
+Zwei Schlüsselpaare ohne Ablaufdatum. Auf einem **anderen Rechner** als dem Server, in einem neuen Ordner **außerhalb des Repositorys** (die privaten Schlüssel würde Git nicht ignorieren):
+```bash
+docker run --rm -it --network none -v "$PWD:/out" -w /out --entrypoint bash postgres:18.6
+```
+In der Shell des Containers zuerst das Paar zum **Verschlüsseln**; GnuPG fragt dabei nach einem Passwort für den privaten Schlüssel:
+```bash
+export GPG_TTY=$(tty) GNUPGHOME=$(mktemp -d)
+gpg --quick-generate-key app-backup-encryption rsa3072 encr never
+gpg --armor --export > backup_encryption.pub
+gpg --armor --export-secret-keys > restore_decryption.key
+```
+Dann das Paar zum **Signieren**, ohne Passwort, weil der Server unbeaufsichtigt signiert:
+```bash
+export GNUPGHOME=$(mktemp -d)
+gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key app-backup-signing rsa3072 sign never
+gpg --armor --export > backup_signing.pub
+gpg --batch --pinentry-mode loopback --passphrase '' --armor --export-secret-keys > backup_signing.key
+```
+| Datei | Ablage |
+|---|---|
+| `backup_encryption.pub`, `backup_signing.key`, `backup_signing.pub` | `SECRETS_DIR` auf dem Server |
+| `restore_decryption.key` und sein Passwort | **nicht auf dem Server**, getrennt und sicher aufbewahren. **Geht er verloren, sind alle Sicherungen unbrauchbar.** |
+| `backup_signing.pub` (Kopie) | zusätzlich außerhalb des Servers; damit prüft die Wiederherstellung die Herkunft |
+
+### Einrichten
+1. `db_backup_password` (neues Passwort, nur dieses Wort) und die drei Schlüsseldateien in `SECRETS_DIR` legen. Wie die übrigen Dateien müssen sie für die Container lesbar sein.
+2. Den Zielordner anlegen, für den Benutzer **1654** beschreibbar machen und in `.env` als `BACKUP_DIR` mit absolutem Pfad eintragen. Er muss auf ein **anderes Gerät** führen oder dorthin kopiert werden; eine Sicherung auf demselben Server hilft bei dessen Ausfall nicht.
+   **Bei einem Netzlaufwerk prüfen, dass es eingebunden ist:** Bleibt sonst der leere Einhängepunkt übrig, landet die Sicherung unbemerkt auf dem Server.
+3. Sichern und prüfen mindestens täglich aufrufen, zum Beispiel mit cron (Pfad und Benachrichtigung selbst einsetzen). **Jeder Exitcode ungleich 0 soll alarmieren.**
+```bash
+15 2 * * * cd /pfad/zum/repository && deploy/ops.sh backup || /pfad/zur/eigenen/benachrichtigung
+15 * * * * cd /pfad/zum/repository && deploy/ops.sh check || /pfad/zur/eigenen/benachrichtigung
+```
+`deploy/ops.sh` verwendet `deploy/compose.yaml` und `deploy/.env`.
+
+| Exitcode von `check` | Bedeutung |
+|---|---|
+| 0 | die neueste Sicherung ist gültig signiert, unversehrt und höchstens 26 Stunden alt |
+| 1 | keine Sicherung, oder die neueste ist zu alt, beschädigt, fremd signiert oder aus der Zukunft |
+| 2 | Prüfung nicht möglich, etwa weil der Ordner fehlt |
+
+Nach einer erfolgreichen Sicherung werden Sicherungen gelöscht, die älter als 14 Tage sind (`BACKUP_RETENTION_DAYS`, 1 bis 9999). Die neue bleibt immer, andere Dateien bleiben unberührt.
+
+### Vorhandene Datenbank nachrüsten
+Das Konto `app_backup` entsteht beim ersten Start einer leeren Datenbank. Wurde die Datenbank früher angelegt, **vor dem Aktualisieren** `db_backup_password` anlegen, den Datenbank-Container neu erstellen (die Daten bleiben im Volume):
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --wait db
+```
+Dann das Konto einmalig anlegen und danach den Startbefehl ausführen. Ohne das Konto scheitert der Schemaschritt.
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d appdb <<'SQL'
+\set backup `cat /run/secrets/db_backup_password`
+CREATE ROLE app_backup LOGIN PASSWORD :'backup';
+GRANT CONNECT ON DATABASE appdb TO app_backup;
+SQL
+```
+
+### Getrennt sichern
+Nicht in der Sicherung enthalten und trotzdem nötig: alle Dateien aus `SECRETS_DIR` (vor allem das Zertifikat für die Schlüssel samt allen früheren), `.env`, die Zertifizierungsstelle aus `CA_DIR`, `restore_decryption.key` mit Passwort und `backup_signing.pub`.
+
+### Wiederherstellen
+Nur in eine **leere** Umgebung, etwa auf einem neuen Server. Vorhandene Daten werden nie überschrieben.
+1. Repository, `SECRETS_DIR`, `.env` und `CA_DIR` aus der getrennten Sicherung zurückspielen; `BACKUP_DIR` auf den Ordner mit der Sicherung setzen. Läuft der alte Server noch, anhalten.
+2. Einen Ordner mit `restore_decryption.key`, `restore_passphrase` (leere Datei, wenn der Schlüssel keines hat) und `restore_signing.pub` **aus der getrennten Aufbewahrung** anlegen, für den Benutzer 1654 lesbar, und als `RESTORE_DIR` eintragen.
+3. Images bauen:
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env build
+```
+4. Prüfen lassen. Es wird noch nichts geändert:
+```bash
+deploy/ops.sh restore app-backup-20261128T020000Z
+```
+**Den angezeigten Zeitpunkt prüfen.** Wer in den Zielordner schreiben kann, kann eine ältere, echte Sicherung als neueste ausgeben, indem er neuere löscht.
+
+5. Wiederherstellen:
+```bash
+deploy/ops.sh restore app-backup-20261128T020000Z --confirm
+```
+6. Den Startbefehl ausführen. Der Schemaschritt wartet dabei **gut eine Minute** und macht dann alle Sitzungen, gemerkten Geräte und früher versendeten Links ungültig und verwirft gespeicherte Nachrichten. Erst danach nimmt die API Anfragen an.
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build --wait
+```
+7. `RESTORE_DIR` aus `.env` entfernen und den Ordner samt privatem Schlüssel vom Server löschen.
+
+**Nach einem Abbruch** ist das Ziel unbrauchbar; die Anwendung startet nicht, und ein zweiter Versuch wird abgelehnt. Das **neue** Ziel samt Volumes neu anlegen und bei Schritt 4 beginnen.
+> **Achtung:** Der folgende Befehl löscht Datenbank und Schlüssel dieses Compose-Projekts unwiderruflich. Nur auf dem neuen, noch leeren Ziel ausführen, **niemals** auf dem laufenden Betrieb.
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env down -v
+```
+
+### Prüfliste nach der Wiederherstellung
+Die Daten haben den Stand der Sicherung. Deshalb:
+- [ ] Zeitraum zwischen Sicherung und Ausfall bestimmen.
+- [ ] Seitdem gesperrte Konten erneut sperren, entzogene Administratorrollen erneut entziehen.
+- [ ] Seitdem gelöschte Konten erneut löschen.
+- [ ] Betroffene informieren: **Frühere Passwörter gelten wieder**, entfernte Passkeys ebenfalls, Änderungen an der 2FA sind rückgängig, und **verbrauchte Wiederherstellungscodes sind wieder gültig**. Passwort ändern, Passkeys prüfen, 2FA neu einrichten.
+- [ ] Seitdem angelegte Konten fehlen; die Personen müssen sich neu registrieren.
+- [ ] Einträge im Admin-Protokoll aus diesem Zeitraum fehlen.
+- [ ] Prüfbefehle für Zustellung und Sicherung wieder einrichten und eine neue Sicherung erstellen.
+
+### Probe und Grenzen
+**Die Wiederherstellung regelmäßig auf einem getrennten Rechner proben.** Der Prüfbefehl kann nicht belegen, dass sich eine Sicherung entschlüsseln lässt, denn dem Server fehlt der private Schlüssel.
+- Höchstens 24 Stunden Datenverlust gilt nur bei täglichem, erfolgreichem Aufruf. Die Dauer einer Wiederherstellung ist nicht zugesichert.
+- Wer den Server beherrscht, kann gültig signierte Sicherungen erzeugen.
+- Wer in den Zielordner schreiben kann, kann Sicherungen löschen oder ältere, echte übrig lassen. Dagegen helfen nur Kopien außerhalb seiner Reichweite.
+- Gelöschte Konten stehen bis zum Ende der Aufbewahrungsfrist in Sicherungen.
+- Vermerke über benutzte Einmalcodes und Passkey-Anfragen seit der Sicherung fehlen nach der Wiederherstellung.
+- Erprobt nur auf arm64 mit Docker Desktop; Dateirechte des Zielordners unter Linux sind ungeprüft.
 
 ## Tests
 Alles auf einmal (Build, alle Tests, Frontend und die Betriebstests; braucht Docker):

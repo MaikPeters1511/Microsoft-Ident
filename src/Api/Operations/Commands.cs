@@ -27,6 +27,13 @@ public static class Commands
                 "Schema konnte nicht aktualisiert werden: Database:ApiRole fehlt oder ist kein zulässiger Name.");
             return 1;
         }
+        var backupRole = configuration["Database:BackupRole"];
+        if (backupRole is not null && !ApiRoleGrants.IsValidName(backupRole))
+        {
+            await output.WriteLineAsync(
+                "Schema konnte nicht aktualisiert werden: Database:BackupRole ist kein zulässiger Name.");
+            return 1;
+        }
         try
         {
             // Über den Container statt "new": Die Identity-Schemaversion 3 kommt aus den IdentityOptions.
@@ -37,11 +44,25 @@ public static class Commands
             await using var provider = services.BuildServiceProvider();
             await using var scope = provider.CreateAsyncScope();
             var database = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            if (await RestoreState.ReadAsync(database) == RestorePhase.Incomplete)
+            {
+                await output.WriteLineAsync("Schema konnte nicht aktualisiert werden: Die Wiederherstellung ist "
+                    + "unvollständig. Das Ziel neu anlegen und erneut wiederherstellen.");
+                return 1;
+            }
             await database.Database.MigrateAsync();
             // Nach den Migrationen, vor den Rechten: So erfassen sie auch die Tabellen der Zustellung.
             using (var storage = DeliverySetup.StorageHost(configuration.GetConnectionString("appdb")!))
                 await storage.Services.GetRequiredService<IMessageStore>().Admin.MigrateAsync();
             if (role is not null) await ApiRoleGrants.ApplyAsync(database, role);
+            if (backupRole is not null) await BackupRoleGrants.ApplyAsync(database, backupRole);
+            if (await RestoreState.ReadAsync(database) == RestorePhase.ResetPending)
+            {
+                await output.WriteLineAsync("Wiederhergestellter Stand: wartet eine Minute, bis alte Sitzungen geprüft werden.");
+                await Task.Delay(RestoreState.SessionCheckDelay);
+                await RestoreState.CompleteAsync(database);
+                await output.WriteLineAsync("Wiederhergestellter Stand: Anmeldungen und gespeicherte Nachrichten zurückgesetzt.");
+            }
             await output.WriteLineAsync("Schema ist aktuell.");
             return 0;
         }
