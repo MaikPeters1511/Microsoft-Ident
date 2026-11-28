@@ -34,3 +34,4 @@ deploy/secrets/
 deploy/ca/
 deploy/backups/
 deploy/restore/
+deploy/logs/

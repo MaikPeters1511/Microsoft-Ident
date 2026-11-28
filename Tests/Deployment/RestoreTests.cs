@@ -175,7 +175,9 @@ public sealed class RestoredWorld
         var name = BackupTests.Backups(folder).Single();
         var restore = await target.OpsAsync(environment, "restore", name, "--confirm");
         if (restore.Code != 0) throw new InvalidOperationException(restore.Output);
-        await target.UpAsync();
+        // Wie im Handbuch: Nach der Wiederherstellung startet der Befehl, der auch aktualisiert.
+        var start = await target.OpsAsync(null, "update");
+        if (start.Code != 0) throw new InvalidOperationException(start.Output);
         return new()
         {
             Source = source, Target = target, Folder = folder, Name = name, Environment = environment,

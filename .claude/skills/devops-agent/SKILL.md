@@ -62,6 +62,9 @@ Referenz: [What's new in Aspire 17](https://aspire.dev/whats-new/aspire-17/)
 - **Eigene Wegwerf-Netze:** Reste eines Versuchsprojekts belegen Subnetze, die Betriebstests brauchen. Dafür eigene Bereiche wählen, die kein Test nutzt.
 - **Neues Volume ohne Root:** Es gehört dem Benutzer aus dem Image nur, wenn dieses Image den Pfad enthält und das Volume dort zuerst einhängt.
 - **Fehlender Bind-Ordner:** `bind.create_host_path: false` verhindert das stille Anlegen; Compose meldet dann Exit 1, nicht den Code des Skripts.
+- **Hostskripte:** macOS hat Bash 3.2 und BSD-`date`; mit Unix-Zeit rechnen. `docker compose config --environment` liefert die zusammengeführten Einstellungen.
+- **Schreibfehler erkennen:** `docker … logs` über `| cat >Datei` leiten und `PIPESTATUS` prüfen.
+- **Gegenprobe richtig lesen:** Rot zählt nur, wenn die eigentliche Prüfung anschlägt, nicht eine Kontrollprüfung davor.
 
 ## OpenSpec
 Grundlage ist die Change-Spec (`UserStories/*.openspec.md`, Ablauf propose → apply → archive, siehe `po-agent`). Berücksichtige Infrastruktur-Anforderungen aus Change-Specs (Aspire-Ressourcen, Konfiguration); CI/CD soll Tests aller Scenarios ausführen und Specs nur bei grüner Pipeline als `archived` freigeben.

@@ -86,12 +86,14 @@ public sealed class Stack
         Write("crl/ca.crl", Authority.RevocationList());
         foreach (var name in new[] { "backups", "restore" })
             SharedFolder.Open(Directory.CreateDirectory(Path.Combine(Folder, name)).FullName);
+        // Für das Hostskript: gehört nur dem eigenen Konto.
+        Directory.CreateDirectory(Path.Combine(Folder, "logs"));
         Write(".env", string.Join('\n',
             $"PUBLIC_HOST={Host}", $"PUBLIC_URL={PublicUrl}", $"PASSKEY_DOMAIN={Host}",
             "SMTP_ENDPOINT=tcp://mail:1025", "SMTP_FROM=app@app.test", $"SMTP_USER={MailUser}",
             $"SECRETS_DIR={Secrets}", $"CA_DIR={Path.Combine(Folder, "ca")}", $"MAIL_DIR={Path.Combine(Folder, "mail")}",
             $"BACKUP_DIR={Path.Combine(Folder, "backups")}", $"RESTORE_DIR={Path.Combine(Folder, "restore")}",
-            $"CRL_DIR={Path.Combine(Folder, "crl")}",
+            $"CRL_DIR={Path.Combine(Folder, "crl")}", $"LOG_DIR={Path.Combine(Folder, "logs")}",
             $"MAIL_UI_PORT={mailUi}", $"PLAIN_UI_PORT={plainUi}",
             $"REVOKED_UI_PORT={revokedUi}",
             $"HTTP_PORT=127.0.0.1:{HttpPort}", $"HTTPS_PORT=127.0.0.1:{HttpsPort}",
@@ -114,10 +116,12 @@ public sealed class Stack
         foreach (var file in Directory.GetFiles(source.Folder, "*", SearchOption.AllDirectories))
         {
             var name = Path.GetRelativePath(source.Folder, file);
-            if (!name.StartsWith("backups", StringComparison.Ordinal) && name != ".env") Write(name, File.ReadAllBytes(file));
+            if (!name.StartsWith("backups", StringComparison.Ordinal) && !name.StartsWith("logs", StringComparison.Ordinal)
+                && name != ".env") Write(name, File.ReadAllBytes(file));
         }
         foreach (var name in new[] { "backups", "restore" })
             SharedFolder.Open(Directory.CreateDirectory(Path.Combine(Folder, name)).FullName);
+        Directory.CreateDirectory(Path.Combine(Folder, "logs"));
         var settings = File.ReadAllText(Path.Combine(source.Folder, ".env")).Replace(source.Folder, Folder)
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
             .Where(l => !l.StartsWith("EDGE_", StringComparison.Ordinal) && !l.StartsWith("PROXY_", StringComparison.Ordinal));

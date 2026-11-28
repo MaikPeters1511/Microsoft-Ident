@@ -5,6 +5,10 @@ x-restricted: &restricted
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
+  # Docker begrenzt nur nach Größe; die Aufbewahrung nach Tagen übernimmt "deploy/ops.sh logs".
+  logging:
+    driver: local
+    options: { max-size: "${LOG_MAX_SIZE:-20m}", max-file: "${LOG_MAX_FILES:-5}" }
 
 # Sicherung: dasselbe Image wie die Datenbank, nie Teil von "up" (Profil). Aufruf über deploy/ops.sh.
 x-backup: &backup

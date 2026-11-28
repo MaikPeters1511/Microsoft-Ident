@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Sicherung, Prüfung und Wiederherstellung auf dem Server.
+# Sicherung, Prüfung, Wiederherstellung und Protokolle auf dem Server.
 #   deploy/ops.sh backup
 #   deploy/ops.sh check
 #   deploy/ops.sh restore <Name der Sicherung> [--confirm]
+#   deploy/ops.sh logs
+#   deploy/ops.sh logs-check
+#   deploy/ops.sh update        starten und aktualisieren; sichert vorher die Protokolle
 # Andere Compose-Optionen hinter "--"; ohne Angabe gelten deploy/compose.yaml und deploy/.env.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
@@ -13,6 +16,7 @@ if [ $# -gt 0 ]; then shift; fi
 compose=("$@")
 if [ ${#compose[@]} -eq 0 ]; then compose=(-f deploy/compose.yaml --env-file deploy/.env); fi
 dc() { docker compose "${compose[@]}" "$@"; }
+source deploy/logs.sh
 
 case "${arguments[0]:-}" in
   backup)
@@ -29,6 +33,21 @@ case "${arguments[0]:-}" in
     fi
     exit "$code"
     ;;
+  logs)
+    logs_export
+    ;;
+  logs-check)
+    logs_check
+    ;;
+  update)
+    # Erst bauen (ändert keine Container), dann unmittelbar vor dem Neuerstellen die Protokolle sichern.
+    dc build || exit 1
+    if ! logs_export; then
+      echo "Nicht aktualisiert: Die Protokolle konnten nicht gesichert werden."
+      exit 1
+    fi
+    dc up -d --wait
+    ;;
   restore)
     if [ ${#arguments[@]} -lt 2 ]; then echo "Name der Sicherung fehlt."; exit 1; fi
     dc up -d --wait db || exit 1
@@ -37,7 +56,7 @@ case "${arguments[0]:-}" in
     dc run --rm --no-deps -T restore "${arguments[@]:1}"
     ;;
   *)
-    echo "Aufruf: deploy/ops.sh backup | check | restore <Name> [--confirm]"
+    echo "Aufruf: deploy/ops.sh backup | check | restore <Name> [--confirm] | logs | logs-check | update"
     exit 2
     ;;
 esac

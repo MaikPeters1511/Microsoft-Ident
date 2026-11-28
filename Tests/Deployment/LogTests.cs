@@ -12,7 +12,7 @@ public class LogTests
     private static string Marker() => $"PROTOKOLLPROBE{Guid.NewGuid():N}";
 
     /// <summary>Beliebige Anfrage über TLS, auch fehlerhafte. Vertraut nur dem Zertifikat dieser Zusammenstellung.</summary>
-    private static async Task<string> TlsAsync(Stack stack, string request)
+    internal static async Task<string> TlsAsync(Stack stack, string request)
     {
         using var expected = X509Certificate2.CreateFromPem(stack.WebCertificate);
         using var client = new TcpClient();
@@ -26,7 +26,7 @@ public class LogTests
         return await reader.ReadToEndAsync(deadline.Token);
     }
 
-    private static string Request(string method, string target, string host = Stack.Host, string headers = "") =>
+    internal static string Request(string method, string target, string host = Stack.Host, string headers = "") =>
         $"{method} {target} HTTP/1.1\r\nHost: {host}\r\n{headers}Connection: close\r\n\r\n";
 
     private static async Task<string> LogsAsync(Stack stack)

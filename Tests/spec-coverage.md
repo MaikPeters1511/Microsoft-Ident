@@ -113,3 +113,23 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Link aus einer E-Mail steht nicht im Protokoll | `Tests/Deployment/LogTests.cs` | `LinkTokens_AreNotLogged` |
 | Fehlerhafte Anfrage mit Token | `Tests/Deployment/LogTests.cs` | `LinkTokens_AreNotLogged_WhenTheRequestFails` |
 | Nicht erreichbare API bleibt sichtbar | `Tests/Deployment/LogTests.cs` | `UnreachableApi_IsStillReportedByTheEntry` |
+| Neue Zeilen werden gesichert | `Tests/Deployment/LogExportTests.cs` | `NewLines_AreSavedWithoutGaps` |
+| Gesicherte Protokolle sind nur für das ausführende Konto lesbar | `Tests/Deployment/LogExportTests.cs` | `SavedLogs_AreReadableOnlyByTheRunningAccount` |
+| Sichern der Protokolle scheitert | `Tests/Deployment/LogExportTests.cs` | `FailedExport_IsCaughtUpByTheNextRun` |
+| Ordner für die Protokolle fehlt | `Tests/Deployment/LogExportTests.cs` | `MissingLogFolder_IsNotCreated` |
+| Zwei Läufe zur gleichen Zeit | `Tests/Deployment/LogExportTests.cs` | `SimultaneousRuns_LoseNothing` |
+| Abgelaufene Protokolle werden gelöscht | `Tests/Deployment/LogExportTests.cs` | `ExpiredLogs_AreDeleted` |
+| Nach gescheitertem Sichern bleiben alte Protokolle | `Tests/Deployment/LogExportTests.cs` | `FailedExport_DeletesNothing` |
+| Fremde Dateien im Protokollordner | `Tests/Deployment/LogExportTests.cs` | `ForeignFiles_InTheLogFolder_AreKept` |
+| Unzulässige Frist für Protokolle | `Tests/Deployment/LogExportTests.cs` | `InvalidLogRetention_WritesAndDeletesNothing` |
+| Protokolle sind aktuell gesichert | `Tests/Deployment/LogExportTests.cs` | `RecentExport_PassesTheCheck` |
+| Protokollsicherung ist überfällig | `Tests/Deployment/LogExportTests.cs` | `OverdueExport_FailsTheCheck` |
+| Protokollsicherung lässt sich nicht prüfen | `Tests/Deployment/LogExportTests.cs` | `UncheckableExport_ExitsTwo` |
+| Aktualisieren behält die Protokolle | `Tests/Deployment/LogExportTests.cs` | `Update_KeepsEarlierLines` |
+| Ohne Protokollsicherung keine Aktualisierung | `Tests/Deployment/LogExportTests.cs` | `FailedExport_PreventsTheUpdate` |
+| Erste Einrichtung | `Tests/Deployment/LogExportTests.cs` | `FirstSetup_StartsTheApplication` |
+| Protokolle füllen den Datenträger nicht | `Tests/Deployment/LogExportTests.cs` | `EveryContainer_LimitsItsLogs` |
+| Gleichzeitige Registrierung nennt die Adresse in keinem Protokoll | `Tests/Deployment/LogContentTests.cs` | `SimultaneousRegistrations_DoNotNameTheAddress` |
+| Abläufe hinterlassen keine Geheimnisse | `Tests/Deployment/LogContentTests.cs` | `Flows_LeaveNoSecrets` |
+| Jeder Befehl des Betriebs steht im Handbuch | `Tests/Domain.Tests/Repository/OperationsHandbookTests.cs` | `EveryOperationsCommand_IsDescribed` |
+| Verweise im Handbuch stimmen | `Tests/Domain.Tests/Repository/OperationsHandbookTests.cs` | `EveryHandbookLink_LeadsSomewhere` |

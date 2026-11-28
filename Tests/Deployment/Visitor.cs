@@ -43,6 +43,9 @@ public sealed class Visitor : IDisposable
         _http = new HttpClient(handler) { BaseAddress = new Uri(stack.PublicUrl) };
     }
 
+    /// <summary>Die Werte aller Cookies dieses Besuchers; sie gehören in kein Protokoll.</summary>
+    public IReadOnlyList<string> CookieValues() => [.. _cookies.GetAllCookies().Select(c => c.Value)];
+
     public static string NewAddress() => $"deploy-{Guid.NewGuid():N}@example.test";
 
     public Task<HttpResponseMessage> GetAsync(string path) => PatientlyAsync(() => _http.GetAsync(path));
