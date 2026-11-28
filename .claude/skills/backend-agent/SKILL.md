@@ -52,6 +52,9 @@ Du bist der Backend-Entwickler.
 - **MailKit 5:** `SmtpClient.SendAsync(new SendRequest(message), ct)`.
 - **Identity-Token:** Der Ablauf folgt nicht einem registrierten `TimeProvider`. Ablauf mit kurzer `TokenLifespan` testen.
 
+- **Wolverine speichert Gescheitertes:** Mit Datenbankspeicher landen auch nicht dauerhafte Nachrichten samt Inhalt in `wolverine_dead_letters`. Alles außer ausdrücklich Dauerhaftem nach Fehlern verwerfen und Geheimnisse mit `[JsonIgnore]` ausschließen. Speicherinhalte binär prüfen, eine Textsuche genügt nicht.
+- **Wolverine-Details:** `PublishAsync` wirft nicht, wenn das Speichern scheitert (4 Versuche, dann verworfen). `ReplayAsync` behält `SentAt`. `DeadLetterEnvelopeQuery.PageSize` ist 100.
+
 ## BDD mit Reqnroll + TUnit
 - **Pakete:** `Reqnroll.TUnit` (3.3.x) und `TUnit`. Kein zweiter Runner (`Reqnroll.xUnit`/`.NUnit`/`.MsTest`).
 - **Ablage:** `Tests/<Projekt>.Specs/Features/*.feature` und `Steps/*.cs`.

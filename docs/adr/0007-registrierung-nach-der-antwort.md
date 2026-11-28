@@ -14,3 +14,4 @@ Die Anfrage prüft nur die Eingaben und stellt `CompleteRegistration` in die lok
 - **Neustart:** Noch nicht verarbeitete Registrierungen gehen verloren. Das Passwort wird nirgends gespeichert.
 - Unmittelbar nach der Antwort kann das Konto noch fehlen. Eine sofortige Anmeldung wird wie bei jeder unbestätigten oder unbekannten Adresse abgelehnt.
 - Die Nachricht enthält ein Passwort; wie alle Nachrichten überschreibt sie `ToString()` (`MessageLoggingTests`).
+- **Ergänzung (2026-11-27, [ADR 0010](0010-dauerhafte-zustellung.md)):** Seit es einen Datenbankspeicher für die Zustellung gibt, wird eine gescheiterte Registrierung ausdrücklich verworfen, und das Passwort ist von jeder gespeicherten Form ausgeschlossen. Der Betrieb erfährt über `delivery-check` davon.

@@ -78,7 +78,7 @@ Außerhalb von Development startet die API nur mit vollständigen Einstellungen,
 Passkeys sind an die Relying-Party-ID `localhost` gebunden (`Passkeys:ServerDomain`) und funktionieren nur unter `https://localhost:4200`.
 
 ## Zielbetrieb
-**Noch nicht produktionsreif:** Die Etappen 3 und 4 sind offen (Zuverlässigkeit, Betrieb mit Sicherung), siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
+**Noch nicht produktionsreif:** Etappe 3 (Zuverlässigkeit) ist umgesetzt, aber noch nicht abgenommen; Etappe 4 (Betrieb mit Sicherung) ist offen, siehe [Checkliste](docs/security/production-checklist.md). Es gibt noch **keine Datensicherung**.
 
 Die Zusammenstellung in `deploy/` startet Eingang (nginx, HTTPS), API, PostgreSQL und einen einmaligen Schritt für das Datenbankschema ([Spec](UserStories/specs/production-runtime.openspec.md), [ADR 0008](docs/adr/0008-zielbetrieb-mit-compose.md); Härtung: [ADR 0009](docs/adr/0009-haertung-des-zielbetriebs.md)). Von außen ist nur der Eingang erreichbar. Getestet ist sie bisher nur auf arm64 mit Docker Desktop.
 
@@ -137,6 +137,41 @@ Logs der API:
 docker compose -f deploy/compose.yaml --env-file deploy/.env logs api
 ```
 Die Daten liegen in den Volumes `app-prod_db` und `app-prod_keys`. **Beide gehören zusammen,** ebenso die Zertifikate für die Schlüssel; `down -v` löscht die Volumes.
+
+### Zustellung überwachen
+Nachrichten werden in der Datenbank gespeichert und bis zu 24 Stunden lang erneut zugestellt ([ADR 0010](docs/adr/0010-dauerhafte-zustellung.md)). Sofort aufgegeben wird nur, wenn der Mailserver die Nachricht oder den Empfänger endgültig ablehnt.
+
+**Ohne den regelmäßigen Prüfbefehl alarmiert niemand.** Er läuft im Container der API:
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet /app/Api.dll delivery-check
+```
+| Exitcode | Bedeutung |
+|---|---|
+| 0 | nichts zu melden |
+| 1 | gescheiterte Nachricht oder Registrierung, oder eine Nachricht ist länger als 15 Minuten offen |
+| 2 | Prüfung nicht möglich (Datenbank) |
+
+**Jeder Exitcode ungleich 0 soll alarmieren,** auch wenn der Aufruf selbst scheitert, weil die API nicht läuft. Die Ausgabe nennt Art, Anzahl und Alter, keine Adressen. Beispiel für cron (Pfad und Benachrichtigung selbst einsetzen):
+```bash
+*/5 * * * * cd /pfad/zum/repository && docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet /app/Api.dll delivery-check || /pfad/zur/eigenen/benachrichtigung
+```
+Nach behobener Störung alle gescheiterten Nachrichten erneut zustellen (sie bekommen wieder 24 Stunden):
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet /app/Api.dll delivery-retry
+```
+Gescheitertes verwerfen (auch die Vermerke über Registrierungen):
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet /app/Api.dll delivery-discard
+```
+Ohne Zutun wird Gescheitertes nach 7 Tagen gelöscht, Zugestelltes nach wenigen Minuten.
+
+**Grenzen:**
+- Scheitert schon das **Speichern** einer Nachricht, fehlt sie; das steht nur im Log der API („it has been discarded“), der Prüfbefehl meldet es nicht.
+- Bricht die API direkt nach dem Versand ab, kann eine Nachricht doppelt ankommen.
+- Offene Registrierungen und Anforderungen wie „Passwort vergessen“ gehen bei einem Neustart verloren.
+- In der Datenbank stehen die Empfängeradressen offener und gescheiterter Nachrichten.
+
+Beim Aktualisieren aus Etappe 2 genügt der Startbefehl; der Schemaschritt legt die neuen Tabellen an. Die API startet nur, wenn die Datenbank erreichbar ist.
 
 ### Erster Administrator
 Es gilt der Ablauf aus [Ersten Administrator einrichten](#ersten-administrator-einrichten) einschließlich der Prüfung der Faktoren. Die Adresse steht in `ADMIN_INITIAL_EMAIL`. Nach dem Eintragen den Startbefehl ausführen. Für den Neustart in Schritt 4:

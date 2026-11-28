@@ -86,6 +86,8 @@ Vorlage: [Passkey Endpoints Template](./resources/PasskeyEndpoints.template.cs).
 - **Zeitangleichung für alle Ausgänge mit gleicher Antwort (M4, gemessen):** Das Fenster nur bei Fehlversuchen machte die gelungene, danach abgelehnte Prüfung 60 ms schneller; die geschlossene Enumeration „registrieren, dann anmelden“ war wieder offen. Nach jeder Änderung am Zeitverhalten alle früheren Enumeration-Abfolgen erneut **auf die Dauer** messen, nicht nur Statuscodes prüfen. Ein Test, der kurze Erfolge verlangt, schrieb die Lücke fest.
 - **Messkriterium zusammengefasst auswerten:** "5 bis 15 von 20 je Lauf" ließ 70 % durchgehen. Über alle Runden bewerten.
 
+- **Gespeicherte Nachrichten (gemessen):** Eine gescheiterte Registrierung lag mit Passwort in der Datenbank, sobald Wolverine einen Datenbankspeicher hatte. Jede Warteschlange mit Speicher darauf prüfen, auch die Fehlerablage.
+
 ### Tests
 Erfolgs- und Fehlerfälle als Scenarios: abgebrochene Zeremonie, abgelaufener State, fremder Origin, fremder Benutzer, fehlendes Antiforgery-Token. E2E mit virtuellem Authenticator (siehe `qa-agent`).
 

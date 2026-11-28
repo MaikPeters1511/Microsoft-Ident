@@ -1,6 +1,6 @@
 # Vor einem Produktivbetrieb
 
-**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Etappe 2 (Härtung) ist abgenommen (2026-11-27). Die Etappen 3 und 4 sind offen.
+**Die Anwendung ist noch nicht produktionsreif.** Etappe 1 (Lauffähigkeit im Zielbetrieb) ist abgenommen (2026-11-27). Etappe 2 (Härtung) ist abgenommen (2026-11-27). Etappe 3 (Zuverlässigkeit) ist umgesetzt, aber noch nicht abgenommen. Etappe 4 ist offen.
 
 ## Etappe 1: abgenommen ([Spec](../../UserStories/specs/production-runtime.openspec.md), [ADR 0008](../adr/0008-zielbetrieb-mit-compose.md))
 - Container mit HTTPS-Eingang; von außen ist nur er erreichbar.
@@ -33,10 +33,19 @@
 - Volumes sind nicht verschlüsselt.
 - Ressourcengrenzen sind nur unter den Betriebstests gemessen, nicht unter Last.
 
-## Etappe 3: Zuverlässigkeit
-- **Mail:** dauerhafte Zustellung. Offene Nachrichten überstehen keinen Neustart. Eine Outbox wurde früher abgelehnt und ist neu zu entscheiden; Passwörter dürfen nie im Klartext gespeichert werden.
-- Endgültig gescheiterte Zustellungen alarmieren (Log „moved to the error queue“).
-- **Gescheiterte Registrierungen alarmieren:** Sie werden erst nach der Antwort verarbeitet; ein Fehler steht nur im Log (ADR 0007).
+## Etappe 3: umgesetzt, noch nicht abgenommen ([Spec](../../UserStories/delivery-reliability.openspec.md), [ADR 0010](../adr/0010-dauerhafte-zustellung.md))
+- Nachrichten überstehen Neustarts und werden bis zu 24 Stunden wiederholt; gespeichert ohne Passwörter, Tokens und Links.
+- `delivery-check`, `delivery-retry`, `delivery-discard`.
+- Gescheiterte Registrierungen werden ohne Adresse vermerkt.
+
+**Vom Betrieb zu erfüllen:** `delivery-check` regelmäßig aufrufen und jeden Exitcode ungleich 0 alarmieren. **Ohne das alarmiert niemand.**
+
+**Verbleibende Reste:**
+- Eine Nachricht, deren Speichern scheitert, fehlt; nur das Log nennt es.
+- Nachricht und Änderung liegen nicht in einer Transaktion; doppelte Zustellung ist möglich.
+- Registrierungen und anonyme Anforderungen gehen bei einem Neustart verloren.
+- Empfängeradressen stehen in der Datenbank.
+- Nur eine API-Instanz.
 
 ## Etappe 4: Betrieb
 - Sicherung von Datenbank **und** Schlüssel-Volume mit **getesteter** Wiederherstellung.
