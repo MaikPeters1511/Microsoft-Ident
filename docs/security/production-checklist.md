@@ -55,6 +55,9 @@
 
 **Verbleibende Reste:** übernommener Server, Löschen im Zielordner, alter Datenstand nach der Wiederherstellung (Prüfliste in der README), Linux-Dateirechte ungeprüft.
 
+## Behoben: Tokens im Protokoll des Eingangs (2026-11-28, Review H2)
+Wurde ein früherer Stand betrieben: Kopien der Protokolle des Eingangs löschen (siehe README, „Starten und aktualisieren“). Rest: kritische Fehlermeldungen außerhalb von `/api/` könnten die ganze Adresse nennen.
+
 ## Etappe 4b: Betrieb
 - Logs und Telemetrie: Zugriffsschutz und Aufbewahrungsdauer.
 - Betriebshandbuch.

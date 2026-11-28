@@ -66,7 +66,7 @@ public class StackTests
         await Assert.That(configuration).Contains("ssl_protocols TLSv1.2 TLSv1.3;");
     }
 
-    private static async Task<string> RawAsync(int port, string request)
+    internal static async Task<string> RawAsync(int port, string request)
     {
         using var client = new TcpClient();
         await client.ConnectAsync(IPAddress.Loopback, port);

@@ -137,6 +137,8 @@ Logs der API:
 ```bash
 docker compose -f deploy/compose.yaml --env-file deploy/.env logs api
 ```
+Der Eingang protokolliert von jeder Adresse nur den Pfad. Außerhalb von `/api/` stehen in seinem Fehlerprotokoll nur kritische Meldungen; abgelehnte Anfragen erkennt man am Statuscode im Zugriffsprotokoll.
+> **Wurde ein früherer Stand betrieben,** enthalten die Protokolle des Eingangs **Tokens aus den Links** zum Bestätigen und Zurücksetzen. Beim Aktualisieren wird der Container des Eingangs neu erstellt; die von Docker gehaltenen Protokolle des alten Containers verschwinden dabei. **Kopien** (weitergeleitete oder gesicherte Protokolle) als vertraulich behandeln und löschen. Wer sie lesen konnte, konnte noch gültige, unbenutzte Links verwenden.
 Die Daten liegen in den Volumes `app-prod_db` und `app-prod_keys`. **Beide gehören zusammen,** ebenso die Zertifikate für die Schlüssel; `down -v` löscht die Volumes.
 
 ### Zustellung überwachen

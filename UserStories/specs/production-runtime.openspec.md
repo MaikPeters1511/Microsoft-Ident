@@ -24,6 +24,7 @@
 - Registrierungen und noch nicht verarbeitete Anforderungen wie „Passwort vergessen“ liegen nur im Arbeitsspeicher. Nach einem Neustart muss die Person sie wiederholen.
 - Gespeicherte Nachrichten enthalten Empfängeradresse, Kontokennung, Art, Sprache, Zeitpunkte, bei Nachrichten zur Administratorrolle die Angaben zu den Anmeldeverfahren sowie technische Angaben zur Zustellung. Die Adressen sind personenbezogene Daten.
 - Die Zustellung ist für **eine** Instanz der API ausgelegt.
+- Außerhalb der API stehen im Fehlerprotokoll des Eingangs nur kritische Meldungen; eine solche kritische Meldung könnte weiterhin die ganze Adresse nennen. Ein Token, das jemand abweichend von den Links in eine Adresse der API oder in den Pfad selbst schreibt, wird protokolliert.
 - Ein wiederhergestellter Stand ist so alt wie die Sicherung: Frühere Passwörter und entfernte Passkeys gelten wieder; Änderungen an der 2FA sind rückgängig, verbrauchte Wiederherstellungscodes wieder gültig; gesperrte Konten sind frei, entzogene Administratorrollen zurück, gelöschte Konten wieder da; neuere Konten und Einträge im Admin-Protokoll fehlen, ebenso Vermerke über seitdem benutzte Einmalcodes und Passkey-Anfragen.
 - Gelöschte Konten bleiben bis zum Ende der Aufbewahrungsfrist in Sicherungen.
 - Die Signatur schützt nicht vor jemandem, der den Server beherrscht. Wer in den Zielordner schreiben kann, kann Sicherungen löschen oder ältere, echte übrig lassen.
@@ -500,3 +501,20 @@ Das System SHALL einen Befehl bereitstellen, der die neueste Sicherung im Zielor
 - **GIVEN** der Zielordner fehlt oder ist nicht lesbar
 - **WHEN** der Betrieb die Sicherung prüft
 - **THEN** endet der Befehl mit Exitcode 2
+
+#### Requirement: Keine Tokens in den Protokollen des Eingangs
+Die Links zum Bestätigen und Zurücksetzen tragen ihr Token in der Adresse. Die Protokolle der Container MUST NOT diese Tokens festhalten. Der Eingang MUST im Zugriffsprotokoll von der angefragten Adresse nur den Pfad ohne Anfrageparameter und MUST NOT einen Referer festhalten; Besucheradresse, Zeitpunkt, Methode und Status bleiben. Sein Fehlerprotokoll, dessen Format sich nicht ändern lässt, MUST außerhalb der API auf kritische Meldungen beschränkt sein. Fehlermeldungen des Eingangs zur API MUST erhalten bleiben.
+
+##### Scenario: Link aus einer E-Mail steht nicht im Protokoll
+- **WHEN** jemand einen Link zum Bestätigen oder Zurücksetzen aufruft, mit oder ohne Verschlüsselung, auch für einen fremden Hostnamen oder als Referer
+- **THEN** enthält kein Protokoll der Container das Token
+- **AND** das Zugriffsprotokoll nennt Pfad und Status
+
+##### Scenario: Fehlerhafte Anfrage mit Token
+- **WHEN** der Eingang eine Anfrage an die Seite eines Links ablehnt
+- **THEN** enthält kein Protokoll der Container das Token
+
+##### Scenario: Nicht erreichbare API bleibt sichtbar
+- **GIVEN** die API ist nicht erreichbar
+- **WHEN** eine Anfrage an die API eingeht
+- **THEN** nennt das Fehlerprotokoll des Eingangs den Fehler

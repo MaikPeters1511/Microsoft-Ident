@@ -16,19 +16,42 @@ map $uri $app_cache {
   ~^/api/ "";
 }
 
+# Die Links in den E-Mails tragen ihr Token in der Adresse. Deshalb protokolliert der Eingang nur den Pfad,
+# ohne alles ab dem "?", und keinen Referer. Jeder server-Block nennt das Format selbst: Ohne eigene Angabe gälte
+# die des Images, die die ganze Adresse festhält.
+# Das Format des Fehlerprotokolls lässt sich nicht ändern, und es nennt bei fehlerhaften Anfragen die ganze Adresse.
+# Außerhalb von /api/ stehen deshalb nur kritische Meldungen darin; den Status nennt das Zugriffsprotokoll.
+map $request_uri $app_path { "~^(?<app_path_only>[^?]*)" $app_path_only; }
+log_format without_query '$remote_addr [$time_local] "$request_method $app_path $server_protocol" '
+                         '$status $body_bytes_sent "$http_user_agent"';
+
 # Fremde Hostnamen werden nicht bedient.
-server { listen 8080 default_server; return 444; }
-server { listen 8443 ssl default_server; ssl_reject_handshake on; }
+server {
+  listen 8080 default_server;
+  access_log /var/log/nginx/access.log without_query;
+  error_log /var/log/nginx/error.log crit;
+  return 444;
+}
+server {
+  listen 8443 ssl default_server;
+  access_log /var/log/nginx/access.log without_query;
+  error_log /var/log/nginx/error.log crit;
+  ssl_reject_handshake on;
+}
 
 server {
   listen 8080;
   server_name ${PUBLIC_HOST};
+  access_log /var/log/nginx/access.log without_query;
+  error_log /var/log/nginx/error.log crit;
   return 301 ${PUBLIC_URL}$request_uri;
 }
 
 server {
   listen 8443 ssl;
   server_name ${PUBLIC_HOST};
+  access_log /var/log/nginx/access.log without_query;
+  error_log /var/log/nginx/error.log crit;
   ssl_certificate /run/secrets/tls.crt;
   ssl_certificate_key /run/secrets/tls.key;
   ssl_protocols TLSv1.2 TLSv1.3;
@@ -51,6 +74,8 @@ server {
   sub_filter_once on;
 
   location /api/ {
+    # Tokens stehen bei der API nie in der Adresse (sie kommen im Inhalt). Meldungen wie "API nicht erreichbar" bleiben.
+    error_log /var/log/nginx/error.log error;
     proxy_pass $api_upstream;
     proxy_set_header Host $host;
     # Überschreiben statt anhängen: Angaben der Besucher zählen nicht.

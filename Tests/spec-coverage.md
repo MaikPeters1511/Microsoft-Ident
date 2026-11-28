@@ -110,3 +110,6 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Noch keine Sicherung | `Tests/Deployment/BackupTests.cs` | `NoBackup_FailsTheCheck` |
 | Neueste Sicherung ist nicht vertrauenswürdig | `Tests/Deployment/BackupTests.cs` | `UntrustedLatestBackup_FailsTheCheck` |
 | Zielordner ist nicht erreichbar | `Tests/Deployment/BackupTests.cs` | `MissingFolder_MakesTheCheckImpossible` |
+| Link aus einer E-Mail steht nicht im Protokoll | `Tests/Deployment/LogTests.cs` | `LinkTokens_AreNotLogged` |
+| Fehlerhafte Anfrage mit Token | `Tests/Deployment/LogTests.cs` | `LinkTokens_AreNotLogged_WhenTheRequestFails` |
+| Nicht erreichbare API bleibt sichtbar | `Tests/Deployment/LogTests.cs` | `UnreachableApi_IsStillReportedByTheEntry` |
