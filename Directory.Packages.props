@@ -22,6 +22,7 @@
     <PackageVersion Include="Reqnroll.TUnit" Version="3.3.4" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
     <PackageVersion Include="WolverineFx" Version="6.65.1" />
+    <PackageVersion Include="WolverineFx.PostgreSQL" Version="6.65.1" />
     <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.65.1" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <PackageVersion Include="MailKit" Version="5.0.0" />

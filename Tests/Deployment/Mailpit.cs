@@ -32,10 +32,10 @@ public sealed class Mailpit(int port)
         LinkAsync(address, "/confirm-email");
 
     /// <summary>Wartet auf eine Nachricht mit diesem Link; ältere Nachrichten an die Adresse werden übergangen.</summary>
-    public async Task<(string AccountId, string Token)> LinkAsync(string address, string path)
+    public async Task<(string AccountId, string Token)> LinkAsync(string address, string path, TimeSpan? within = null)
     {
         var pattern = Regex.Escape(path) + @"\?accountId=(?<id>[^&\s]+)&token=(?<token>\S+)";
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(30);
+        var deadline = DateTime.UtcNow + (within ?? TimeSpan.FromSeconds(30));
         while (DateTime.UtcNow < deadline)
         {
             foreach (var id in await IdsForAsync(address))

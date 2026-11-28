@@ -1,12 +1,16 @@
+using System.Text.Json.Serialization;
 using App.Application.Abstractions;
 using App.Application.Features.Mail;
 using App.Domain.Accounts;
 
 namespace App.Application.Features.Registration;
 
-/// <summary>Eine geprüfte Registrierung. Wird nur im Arbeitsspeicher gehalten.</summary>
+/// <summary>
+/// Eine geprüfte Registrierung. Wird nie gespeichert; zusätzlich ist das Passwort von jeder gespeicherten Form
+/// ausgeschlossen.
+/// </summary>
 public record CompleteRegistration(
-    EmailAddress Email, string Password, Language Language, Theme Theme, ColorTheme ColorTheme)
+    EmailAddress Email, [property: JsonIgnore] string Password, Language Language, Theme Theme, ColorTheme ColorTheme)
 {
     public override string ToString() => nameof(CompleteRegistration); // keine Inhalte in Logs
 }
@@ -14,7 +18,7 @@ public record CompleteRegistration(
 public static class CompleteRegistrationHandler
 {
     public static async Task Handle(CompleteRegistration registration, IAccountDirectory accounts,
-        IMailOutbox outbox, PublicUrl url, MailQuota quota)
+        IMailOutbox outbox, MailQuota quota)
     {
         var existing = await accounts.FindByEmailAsync(registration.Email);
         if (existing is null)
@@ -25,7 +29,7 @@ public static class CompleteRegistrationHandler
             if (created is not null)
             {
                 if (quota.TryTake(AccountMailKind.Confirmation, created.Email))
-                    await ConfirmationMail.QueueAsync(created, accounts, outbox, url);
+                    await ConfirmationMail.QueueAsync(created, outbox);
                 return;
             }
             existing = await accounts.FindByEmailAsync(registration.Email); // paralleles Anlegen

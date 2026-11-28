@@ -8,7 +8,11 @@ public enum AccountMailKind { Confirmation, AlreadyRegistered, LockedOut, Passwo
 /// <summary>Anmeldeverfahren ohne frei wählbare Texte: Passkey-Namen könnte auch ein Angreifer vergeben haben.</summary>
 public record SignInFactors(IReadOnlyList<DateTimeOffset> PasskeysAdded, bool TwoFactor);
 
-public record AccountMail(AccountMailKind Kind, string To, string LanguageCode, string? Link, SignInFactors? Factors = null)
+/// <summary>
+/// Die Absicht einer Nachricht. Wird gespeichert: nie Passwörter, Codes, Tokens oder Links aufnehmen.
+/// </summary>
+public record AccountMail(AccountMailKind Kind, string To, string LanguageCode, string? AccountId = null,
+    SignInFactors? Factors = null, DateTimeOffset AcceptedAt = default)
 {
     public override string ToString() => nameof(AccountMail); // keine Inhalte in Logs
 }

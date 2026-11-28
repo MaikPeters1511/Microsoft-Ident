@@ -14,7 +14,6 @@ public class AdministrationTests
     private readonly FakeAdministration _store = new();
     private readonly RecordingOutbox _outbox = new();
     private readonly FakePasskeys _passkeys = new();
-    private readonly PublicUrl _url = new(new Uri("https://app.test"));
 
     public AdministrationTests()
     {
@@ -26,7 +25,7 @@ public class AdministrationTests
 
     private Task<ChangeAccountStatus> ChangeAsync(AdminAction action, string target = Target, string actor = Admin) =>
         ChangeAccountHandler.Handle(new(actor, target, action), _store, _accounts,
-            new FakeSecondFactor(_accounts), _passkeys, _outbox, _url);
+            new FakeSecondFactor(_accounts), _passkeys, _outbox);
 
     [Test]
     [Arguments(AdminAction.GrantAdministrator, AccountMailKind.AdministratorGranted)]
@@ -123,7 +122,7 @@ public class AdministrationTests
         await Assert.That(await ChangeAsync(AdminAction.ResendConfirmation)).IsEqualTo(ChangeAccountStatus.Done);
 
         await Assert.That(_outbox.Sent.Single().Kind).IsEqualTo(AccountMailKind.Confirmation);
-        await Assert.That(_outbox.Sent.Single().Link).Contains("/confirm-email?");
+        await Assert.That(_outbox.Sent.Single().AccountId).IsEqualTo(Target);
     }
 
     [Test]

@@ -10,7 +10,6 @@ public class RegistrationTests
     private readonly FakeAccounts _accounts = new();
     private readonly RecordingOutbox _outbox = new();
     private readonly MailQuota _quota = new(TimeProvider.System);
-    private static readonly PublicUrl Url = new(new Uri("https://app.test"));
 
     private readonly RecordingRegistrations _queue = new();
 
@@ -18,7 +17,7 @@ public class RegistrationTests
         RegisterAccountHandler.Handle(new(email, password, "en", theme), _accounts, _queue);
 
     private Task CompleteAsync(CompleteRegistration registration) =>
-        CompleteRegistrationHandler.Handle(registration, _accounts, _outbox, Url, _quota);
+        CompleteRegistrationHandler.Handle(registration, _accounts, _outbox, _quota);
 
     /// <summary>Beide Schritte nacheinander, wie in der Anwendung.</summary>
     private async Task<RegisterAccountResult> Register(string email, string password = "ein-langes-passwort")
@@ -81,8 +80,7 @@ public class RegistrationTests
         await Assert.That(result is RegistrationAccepted).IsTrue();
         await Assert.That(_outbox.Sent.Single().Kind).IsEqualTo(AccountMailKind.Confirmation);
         await Assert.That(_outbox.Sent.Single().LanguageCode).IsEqualTo("en");
-        await Assert.That(_outbox.Sent.Single().Link)
-            .IsEqualTo("https://app.test/confirm-email?accountId=neu%40example.test&token=tok");
+        await Assert.That(_outbox.Sent.Single().AccountId).IsEqualTo("neu@example.test");
     }
 
     [Test]
@@ -120,14 +118,14 @@ public class RegistrationTests
         await Register("offen@example.test");
         _outbox.Sent.Clear();
 
-        await ResendConfirmationHandler.Handle(new("unbekannt@example.test"), _accounts, _outbox, Url, _quota);
+        await ResendConfirmationHandler.Handle(new("unbekannt@example.test"), _accounts, _outbox, _quota);
         await Assert.That(_outbox.Sent).IsEmpty();
 
-        await ResendConfirmationHandler.Handle(new("offen@example.test"), _accounts, _outbox, Url, _quota);
+        await ResendConfirmationHandler.Handle(new("offen@example.test"), _accounts, _outbox, _quota);
         await Assert.That(_outbox.Sent.Count).IsEqualTo(1);
 
         _accounts.MarkConfirmed("offen@example.test");
-        await ResendConfirmationHandler.Handle(new("offen@example.test"), _accounts, _outbox, Url, _quota);
+        await ResendConfirmationHandler.Handle(new("offen@example.test"), _accounts, _outbox, _quota);
         await Assert.That(_outbox.Sent.Count).IsEqualTo(1);
     }
 
@@ -137,7 +135,7 @@ public class RegistrationTests
         await Register("oft@example.test");
         for (var i = 0; i < 5; i++) await Register("oft@example.test");
         for (var i = 0; i < 5; i++)
-            await ResendConfirmationHandler.Handle(new("oft@example.test"), _accounts, _outbox, Url, _quota);
+            await ResendConfirmationHandler.Handle(new("oft@example.test"), _accounts, _outbox, _quota);
 
         await Assert.That(_outbox.Sent.Count(m => m.Kind == AccountMailKind.AlreadyRegistered)).IsEqualTo(3);
         // Die Nachricht der Registrierung selbst zählt mit.

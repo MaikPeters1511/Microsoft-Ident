@@ -26,7 +26,7 @@ public static class CredentialGate
 
         // Außerhalb der Kontosperre, damit wartende Anfragen nicht unnötig blockieren.
         if (justLocked)
-            await outbox.QueueAsync(new(AccountMailKind.LockedOut, account.Email, account.Language.Code, null));
+            await outbox.DeferAsync(new(AccountMailKind.LockedOut, account.Email, account.Language.Code, null));
         return (passed, wasLocked);
     }
 }

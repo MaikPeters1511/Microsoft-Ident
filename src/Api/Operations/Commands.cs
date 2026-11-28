@@ -1,8 +1,10 @@
+using App.Api.Delivery;
 using App.Infrastructure;
 using App.Infrastructure.Database;
 using App.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Wolverine.Persistence.Durability;
 
 namespace App.Api.Operations;
 
@@ -36,6 +38,9 @@ public static class Commands
             await using var scope = provider.CreateAsyncScope();
             var database = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             await database.Database.MigrateAsync();
+            // Nach den Migrationen, vor den Rechten: So erfassen sie auch die Tabellen der Zustellung.
+            using (var storage = DeliverySetup.StorageHost(configuration.GetConnectionString("appdb")!))
+                await storage.Services.GetRequiredService<IMessageStore>().Admin.MigrateAsync();
             if (role is not null) await ApiRoleGrants.ApplyAsync(database, role);
             await output.WriteLineAsync("Schema ist aktuell.");
             return 0;
@@ -48,7 +53,7 @@ public static class Commands
     }
 
     // Meldungen von Treibern können Verbindungsdaten enthalten; nur die Antwort des Datenbankservers ist unbedenklich.
-    private static string Describe(Exception e) => e switch
+    internal static string Describe(Exception e) => e switch
     {
         PostgresException server => $"{server.SqlState}: {server.MessageText}",
         _ => $"{e.GetType().Name} (Verbindung und Datenbank prüfen)",

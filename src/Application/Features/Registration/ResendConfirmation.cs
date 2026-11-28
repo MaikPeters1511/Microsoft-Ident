@@ -12,22 +12,17 @@ public record ResendConfirmation(string? Email)
 public static class ResendConfirmationHandler
 {
     public static async Task Handle(
-        ResendConfirmation command, IAccountDirectory accounts, IMailOutbox outbox, PublicUrl url, MailQuota quota)
+        ResendConfirmation command, IAccountDirectory accounts, IMailOutbox outbox, MailQuota quota)
     {
         if (EmailAddress.TryCreate(command.Email, out var email)
             && await accounts.FindByEmailAsync(email) is { Confirmed: false } account
             && quota.TryTake(AccountMailKind.Confirmation, account.Email))
-            await ConfirmationMail.QueueAsync(account, accounts, outbox, url);
+            await ConfirmationMail.QueueAsync(account, outbox);
     }
 }
 
 public static class ConfirmationMail
 {
-    public static async Task QueueAsync(AccountRef account, IAccountDirectory accounts, IMailOutbox outbox, PublicUrl url)
-    {
-        var token = await accounts.CreateConfirmationTokenAsync(account);
-        var link = new Uri(url.Value,
-            $"/confirm-email?accountId={Uri.EscapeDataString(account.Id)}&token={Uri.EscapeDataString(token)}");
-        await outbox.QueueAsync(new(AccountMailKind.Confirmation, account.Email, account.Language.Code, link.AbsoluteUri));
-    }
+    public static Task QueueAsync(AccountRef account, IMailOutbox outbox) =>
+        outbox.QueueAsync(new(AccountMailKind.Confirmation, account.Email, account.Language.Code, account.Id));
 }

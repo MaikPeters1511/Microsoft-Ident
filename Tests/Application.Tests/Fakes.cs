@@ -142,6 +142,8 @@ internal sealed class RecordingOutbox : IMailOutbox
 {
     public List<AccountMail> Sent { get; } = [];
 
+    public Task DeferAsync(AccountMail mail) => QueueAsync(mail);
+
     public Task QueueAsync(AccountMail mail)
     {
         Sent.Add(mail);

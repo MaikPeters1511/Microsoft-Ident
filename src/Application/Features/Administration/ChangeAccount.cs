@@ -19,7 +19,7 @@ public enum ChangeAccountStatus
 public static class ChangeAccountHandler
 {
     public static async Task<ChangeAccountStatus> Handle(ChangeAccount command, IAdministrationStore store,
-        IAccountDirectory accounts, ISecondFactorService factor, IPasskeyService passkeys, IMailOutbox outbox, PublicUrl url)
+        IAccountDirectory accounts, ISecondFactorService factor, IPasskeyService passkeys, IMailOutbox outbox)
     {
         var (status, applied) = await store.ExclusiveAsync(command.TargetId, () => ApplyAsync(command, store, factor));
         if (!applied) return status;
@@ -28,7 +28,7 @@ public static class ChangeAccountHandler
         var account = await accounts.FindByIdAsync(command.TargetId)
             ?? throw new InvalidOperationException("Konto nicht gefunden.");
         if (command.Action == AdminAction.ResendConfirmation)
-            await ConfirmationMail.QueueAsync(account, accounts, outbox, url);
+            await ConfirmationMail.QueueAsync(account, outbox);
         else
         {
             var signInFactors = command.Action == AdminAction.GrantAdministrator

@@ -1,17 +1,12 @@
-using System.Net.Sockets;
-using MailKit;
 using MailKit.Net.Smtp;
-using MailKit.Security;
 
 namespace App.Infrastructure.Mail;
 
 public static class MailFailures
 {
-    /// <summary>Kann ein späterer Versuch gelingen? Bei SMTP sind 4xx vorübergehend, 5xx endgültig.</summary>
-    public static bool IsTransient(Exception e) => e switch
+    /// <summary>Nur die Ablehnung der Nachricht oder ihres Empfängers (5xx) ist endgültig.</summary>
+    public static bool IsRejection(Exception e) => e is SmtpCommandException
     {
-        SmtpCommandException command => (int)command.StatusCode is >= 400 and < 500,
-        SocketException or IOException or TimeoutException or SslHandshakeException or ProtocolException => true,
-        _ => false,
-    };
+        ErrorCode: SmtpErrorCode.RecipientNotAccepted or SmtpErrorCode.MessageNotAccepted
+    } command && (int)command.StatusCode >= 500;
 }

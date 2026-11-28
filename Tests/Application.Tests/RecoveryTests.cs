@@ -11,10 +11,9 @@ public class RecoveryTests
     private readonly FakeAccounts _accounts = new();
     private readonly RecordingOutbox _outbox = new();
     private readonly MailQuota _quota = new(TimeProvider.System);
-    private static readonly PublicUrl Url = new(new Uri("https://app.test"));
 
     private Task Request(string email) =>
-        RequestPasswordResetHandler.Handle(new(email), _accounts, _accounts, _outbox, Url, _quota);
+        RequestPasswordResetHandler.Handle(new(email), _accounts, _outbox, _quota);
 
     private Task<PasswordResetOutcome> Reset(string? accountId, string? token, string? password) =>
         ResetPasswordHandler.Handle(new(accountId, token, password), _accounts, _outbox);
@@ -61,8 +60,7 @@ public class RecoveryTests
 
         var mail = _outbox.Sent.Single();
         await Assert.That(mail.Kind).IsEqualTo(AccountMailKind.PasswordReset);
-        await Assert.That(mail.Link)
-            .IsEqualTo("https://app.test/reset-password?accountId=a%40example.test&token=reset-tok");
+        await Assert.That(mail.AccountId).IsEqualTo("a@example.test");
     }
 
     [Test]

@@ -66,3 +66,22 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Fremdes Zertifikat der Datenbank | `Tests/Deployment/DatabaseTests.cs` | `ForeignDatabaseCertificate_KeepsTheApiStopped` |
 | Container laufen eingeschränkt | `Tests/Deployment/HardeningTests.cs` | `Containers_RunRestricted` |
 | Datenbankverbindung ohne Prüfung | `Tests/Api.Tests/ProductionSettingsTests.cs` | `UnverifiedDatabaseConnection_StopsTheStart` |
+| Neustart bei offener Nachricht | `Tests/Deployment/DeliveryTests.cs` | `Restart_DeliversOpenMail` |
+| Mailserver nimmt vorübergehend nicht an | `Tests/Deployment/DeliveryTests.cs` | `TransientRejection_IsDeliveredLater` |
+| Mailserver lehnt die Nachricht endgültig ab | `Tests/Deployment/DeliveryTests.cs` | `RejectedRecipient_FailsAtOnce_AndTheCheckReportsIt` |
+| Zustellung wird nach der Frist aufgegeben | `Tests/Application.Tests/AccountMailHandlerTests.cs` | `AfterTheWindow_DeliveryFails` |
+| Zugestellte Nachricht bleibt nicht gespeichert | `Tests/Deployment/DeliveryTests.cs` | `DeliveredMail_IsRemovedWithinAnHour` |
+| Gespeicherte Nachricht enthält kein Token | `Tests/Deployment/DeliveryTests.cs` | `StoredMails_ContainNoSecrets_AndTheDelayedLinkWorks` |
+| Verzögerter Link funktioniert | `Tests/Deployment/DeliveryTests.cs` | `StoredMails_ContainNoSecrets_AndTheDelayedLinkWorks` |
+| Anlass ist inzwischen entfallen | `Tests/Deployment/DeliveryTests.cs` | `ObsoleteConfirmation_IsNotSent` |
+| Registrierung wird nicht gespeichert | `Tests/Deployment/DeliveryTests.cs` | `FailedRegistration_IsReported_WithoutAddressOrPassword` |
+| Sperrende Anmeldung verrät das Konto nicht | `Tests/Application.Tests/LockoutMailTests.cs` | `SlowStorage_DoesNotDelayTheLockingSignIn` |
+| Nichts zu melden | `Tests/Deployment/DeliveryTests.cs` | `NothingToReport_ExitsZero` |
+| Gescheiterte Zustellung wird gemeldet | `Tests/Deployment/DeliveryTests.cs` | `RejectedRecipient_FailsAtOnce_AndTheCheckReportsIt` |
+| Festhängende Nachricht wird gemeldet | `Tests/Application.Tests/DeliveryReportTests.cs` | `MailOpenForMoreThan15Minutes_IsReported` |
+| Gescheiterte Registrierung wird gemeldet | `Tests/Deployment/DeliveryTests.cs` | `FailedRegistration_IsReported_WithoutAddressOrPassword` |
+| Prüfung ist nicht möglich | `Tests/Api.Tests/DeliveryCommandTests.cs` | `WithoutDatabase_ExitsTwo` |
+| Nach behobener Störung erneut zustellen | `Tests/Deployment/DeliveryTests.cs` | `Retry_AfterTheFix_Delivers` |
+| Gescheitertes verwerfen | `Tests/Deployment/DeliveryTests.cs` | `Discard_RemovesFailures` |
+| Gescheitertes läuft ab | `Tests/Deployment/DeliveryTests.cs` | `ExpiredFailures_AreDeleted` |
+| Zustellung mit eingeschränkten Rechten | `Tests/Deployment/DeliveryTests.cs` | `DeliveryWorks_WithRestrictedRights` |

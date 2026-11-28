@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Wolverine;
 
 namespace App.Api.Tests;
 
@@ -33,6 +35,8 @@ internal static class ProductionDefaults
     public static IWebHostBuilder UseProductionSettings(this IWebHostBuilder builder, string? without = null)
     {
         builder.UseEnvironment("Production");
+        // Ohne Datenbank bleibt die Zustellung im Arbeitsspeicher; sonst scheiterte schon der Start.
+        builder.ConfigureTestServices(services => services.DisableAllWolverineMessagePersistence());
         foreach (var (key, value) in Settings())
             if (key != without) builder.UseSetting(key, value);
         return builder;

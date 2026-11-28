@@ -52,6 +52,7 @@ public class SmtpSettingsTests
     }
 
     [Test]
-    public async Task WrongCredentials_AreNotRetried() =>
-        await Assert.That(MailFailures.IsTransient(new AuthenticationException("abgelehnt"))).IsFalse();
+    // Eine falsche Einstellung lässt sich beheben; die Nachricht darf deshalb nicht verloren gehen.
+    public async Task WrongCredentials_AreNotFinal() =>
+        await Assert.That(MailFailures.IsRejection(new AuthenticationException("abgelehnt"))).IsFalse();
 }

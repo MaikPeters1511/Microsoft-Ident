@@ -4,11 +4,13 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using MimeKit;
 
 namespace App.Infrastructure.Mail;
 
-public sealed class SmtpMailSender(IConfiguration configuration, IHostEnvironment environment) : IMailSender
+public sealed class SmtpMailSender(IConfiguration configuration, IHostEnvironment environment,
+    ILogger<SmtpMailSender> logger) : IMailSender
 {
     public async Task SendAsync(string to, string subject, string body, CancellationToken ct)
     {
@@ -37,14 +39,18 @@ public sealed class SmtpMailSender(IConfiguration configuration, IHostEnvironmen
             sent = true;
             await client.DisconnectAsync(true, deadline.Token);
         }
-        // Nach dem Senden nie wiederholen, sonst käme die Nachricht doppelt an.
         catch (OperationCanceledException e) when (!sent && !ct.IsCancellationRequested)
         {
-            throw new TransientMailException(new TimeoutException("Der Mailserver antwortet nicht.", e));
+            throw new TimeoutException("Der Mailserver antwortet nicht.", e);
         }
-        catch (Exception e) when (!sent && MailFailures.IsTransient(e))
+        catch (SmtpCommandException e) when (!sent && MailFailures.IsRejection(e))
         {
-            throw new TransientMailException(e);
+            throw new MailRejectedException((int)e.StatusCode, e);
+        }
+        // Nach dem Senden nie scheitern: Eine Wiederholung stellte die Nachricht doppelt zu.
+        catch (Exception e) when (sent)
+        {
+            logger.LogWarning(e, "Die Verbindung zum Mailserver wurde nicht sauber beendet.");
         }
     }
 }

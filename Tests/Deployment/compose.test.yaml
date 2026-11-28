@@ -13,6 +13,8 @@ services:
       MP_SMTP_TLS_KEY: /certs/mail.key
       MP_SMTP_REQUIRE_STARTTLS: "true"
       MP_SMTP_AUTH_FILE: /certs/auth
+      # Andere Empfänger lehnt dieser Server endgültig ab.
+      MP_SMTP_ALLOWED_RECIPIENTS: "${MAIL_ALLOWED:-@example\\.test$$}"
     volumes: ["${MAIL_DIR:?}:/certs:ro"]
     networks: [edge]
     ports: ["127.0.0.1:${MAIL_UI_PORT:?}:8025"]

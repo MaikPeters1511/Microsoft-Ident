@@ -7,12 +7,12 @@ namespace App.Deployment.Tests;
 public class DatabaseTests
 {
     /// <summary>SQL über das Netz mit TLS, mit den Zugangsdaten eines Kontos der Zusammenstellung.</summary>
-    private static Task<CommandResult> SqlAsync(Stack stack, string user, string password, string sql, string ssl = "require") =>
+    internal static Task<CommandResult> SqlAsync(Stack stack, string user, string password, string sql, string ssl = "require") =>
         stack.ComposeAsync(["exec", "-T", "-e", $"PGPASSWORD={password}", "db", "psql",
             $"host=db dbname=appdb user={user} sslmode={ssl}", "-v", "ON_ERROR_STOP=1", "-tAc", sql]);
 
     /// <summary>Die Zugangsdaten, die die laufende API tatsächlich benutzt, gelesen aus ihrem Container.</summary>
-    private static async Task<(string User, string Password)> ApiAccountAsync(Stack stack)
+    internal static async Task<(string User, string Password)> ApiAccountAsync(Stack stack)
     {
         var settings = new DbConnectionStringBuilder
         {
@@ -21,7 +21,7 @@ public class DatabaseTests
         return ((string)settings["Username"], (string)settings["Password"]);
     }
 
-    private static async Task<string> AdminSqlAsync(Stack stack, string sql) => (await stack.RequireAsync(
+    internal static async Task<string> AdminSqlAsync(Stack stack, string sql) => (await stack.RequireAsync(
         "exec", "-T", "db", "psql", "-U", "postgres", "-d", "appdb", "-tAc", sql)).Trim();
 
     [Test]

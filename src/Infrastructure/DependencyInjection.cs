@@ -1,4 +1,5 @@
 using App.Application.Abstractions;
+using App.Infrastructure.Delivery;
 using App.Infrastructure.Identity;
 using App.Infrastructure.Mail;
 using App.Infrastructure.Security;
@@ -132,8 +133,12 @@ public static class DependencyInjection
         builder.Services.AddScoped<IAccountDirectory, AccountDirectory>();
         builder.Services.AddScoped<ICredentialService, CredentialService>();
         builder.Services.AddScoped<IUnknownSignInStore, UnknownSignInStore>();
+        builder.Services.AddSingleton<RegistrationFailures>();
         if (!string.IsNullOrEmpty(builder.Configuration.GetConnectionString("appdb")))
+        {
             builder.Services.AddHostedService<UnknownSignInCleanup>();
+            builder.Services.AddHostedService(services => services.GetRequiredService<RegistrationFailures>());
+        }
         builder.Services.AddScoped<ISessionService, SessionService>();
         builder.Services.AddScoped<ISecondFactorService, SecondFactorService>();
         builder.Services.AddScoped<IProfileStore, ProfileStore>();

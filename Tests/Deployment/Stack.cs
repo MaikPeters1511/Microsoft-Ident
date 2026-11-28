@@ -170,6 +170,19 @@ public sealed class Stack
         if (result.Code != 0) throw new InvalidOperationException($"API-Neustart fehlgeschlagen:\n{result.Output}");
     }
 
+    public Task<CommandResult> DeliveryAsync(string command) =>
+        ComposeAsync(["exec", "-T", "api", "dotnet", "/app/Api.dll", command]);
+
+    /// <summary>Mailserver stoppen oder neu starten; sein Postfach liegt im Arbeitsspeicher.</summary>
+    public Task StopMailAsync() => RequireAsync("stop", "mail");
+
+    public async Task StartMailAsync(IReadOnlyDictionary<string, string>? environment = null)
+    {
+        // "--wait" nutzt die Prüfung des Images. Sonst nimmt Docker am Anschluss schon an, bevor der Server antwortet.
+        var result = await ComposeAsync(["up", "-d", "--wait", "--no-deps", "--force-recreate", "mail"], environment);
+        if (result.Code != 0) throw new InvalidOperationException($"Mailserver startet nicht:\n{result.Output}");
+    }
+
     public async Task<string> ContainerAsync(string service) =>
         (await RequireAsync("ps", "-a", "-q", service)).Trim();
 

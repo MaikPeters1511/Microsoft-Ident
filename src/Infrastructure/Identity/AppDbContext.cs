@@ -1,4 +1,5 @@
 using App.Domain.Accounts;
+using App.Infrastructure.Delivery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,8 @@ namespace App.Infrastructure.Identity;
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<UsedChallenge> UsedPasskeyChallenges => Set<UsedChallenge>();
+
+    public DbSet<FailedRegistration> FailedRegistrations => Set<FailedRegistration>();
 
     /// <summary>Feste ID der einzigen gespeicherten Rolle.</summary>
     private const string AdministratorRoleId = "7b0f3c52-1f2e-4a8d-9c41-5d6e8a2b9f10";
@@ -27,6 +30,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             Name = AccountRoles.Administrator,
             NormalizedName = AccountRoles.Administrator.ToUpperInvariant(),
             ConcurrencyStamp = AdministratorRoleId, // fest, sonst sieht EF bei jedem Lauf eine Modelländerung
+        });
+        builder.Entity<FailedRegistration>(entity =>
+        {
+            entity.ToTable("FailedRegistrations");
+            entity.Property(f => f.Error).HasMaxLength(100);
+            entity.HasIndex(f => f.At);
         });
         builder.Entity<UnknownSignIn>(entity =>
         {

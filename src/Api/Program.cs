@@ -1,4 +1,5 @@
 using App.Api;
+using App.Api.Delivery;
 using App.Api.Endpoints;
 using App.Api.OpenApi;
 using App.Api.Operations;
@@ -10,19 +11,22 @@ using App.Application.Features.Registration;
 using App.Application.Features.Session;
 using App.Infrastructure;
 using App.Infrastructure.Identity;
-using JasperFx.Core;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Wolverine;
-using Wolverine.ErrorHandling;
 
 // Dasselbe Image führt auch den Schema-Schritt und die Prüfung des Containers aus.
-if (args is ["migrate"] or ["healthcheck"])
+if (args is [var command] && (command is "migrate" or "healthcheck" || DeliveryCommands.Names.Contains(command)))
 {
     var settings = new ConfigurationBuilder().AddEnvironmentVariables()
         .AddKeyPerFile("/run/secrets", optional: true).Build();
-    return args[0] == "migrate" ? await Commands.MigrateAsync(settings,
-        production: Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Development") : await Commands.CheckAsync(settings);
+    return command switch
+    {
+        "migrate" => await Commands.MigrateAsync(settings,
+            production: Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Development"),
+        "healthcheck" => await Commands.CheckAsync(settings),
+        _ => await DeliveryCommands.RunAsync(command, settings),
+    };
 }
 
 var builder = WebApplication.CreateBuilder(args);
@@ -59,8 +63,11 @@ builder.Host.UseWolverine(options =>
     options.CodeGeneration.AlwaysUseServiceLocationFor<IPasskeyService>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IAdministrationStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IUnknownSignInStore>();
-    // Nur vorübergehende Zustellfehler: erneut versuchen. Offene Nachrichten überstehen keinen Neustart.
-    options.Policies.OnException<TransientMailException>().RetryWithCooldown(1.Seconds(), 5.Seconds(), 15.Seconds());
+    // Gespeichert wird nur die Mail; alles andere wird nach einem Fehler verworfen (DeliveryPolicy).
+    options.UseDeliveryRules();
+    // Ohne Connection String (API-Tests) bleibt die Zustellung im Arbeitsspeicher.
+    if (builder.Configuration.GetConnectionString("appdb") is { Length: > 0 } storage)
+        options.UseStorage(storage, createStorage: builder.Environment.IsDevelopment());
 });
 builder.Services.AddAccountSessions(builder.Configuration);
 builder.Services.AddAuthorizationBuilder()

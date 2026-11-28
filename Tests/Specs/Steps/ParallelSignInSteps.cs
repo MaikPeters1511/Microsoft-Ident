@@ -72,6 +72,8 @@ public sealed class ParallelSignInSteps(SessionSteps account)
     {
         public ConcurrentQueue<AccountMail> Sent { get; } = new();
 
+        public Task DeferAsync(AccountMail mail) => QueueAsync(mail);
+
         public Task QueueAsync(AccountMail mail)
         {
             Sent.Enqueue(mail);
