@@ -12,12 +12,13 @@ public partial class OperationsHandbookTests
     {
         var host = HostCommand().Matches(RepositoryFiles.Read("deploy/ops.sh"))
             .Select(m => $"deploy/ops.sh {m.Groups[1].Value}").ToList();
-        var container = ApiCommand().Matches(RepositoryFiles.Read("src/Api/Operations/DeliveryCommands.cs"))
+        var container = new[] { "src/Api/Operations/DeliveryCommands.cs", "src/Api/Operations/SessionCommands.cs" }
+            .SelectMany(file => ApiCommand().Matches(RepositoryFiles.Read(file)))
             .Select(m => m.Groups[1].Value).Distinct().ToList();
         var text = RepositoryFiles.Read(Handbook);
 
         await Assert.That(host.Count).IsGreaterThanOrEqualTo(6);
-        await Assert.That(container.Count).IsGreaterThanOrEqualTo(3);
+        await Assert.That(container.Count).IsGreaterThanOrEqualTo(4);
         await Assert.That(string.Join(" | ", host.Concat(container)
             .Where(c => !Regex.IsMatch(text, Regex.Escape(c) + @"(?![\w-])")))).IsEqualTo("");
     }
@@ -48,7 +49,7 @@ public partial class OperationsHandbookTests
     [GeneratedRegex(@"^  ([a-z][a-z-]*)\)\s*$", RegexOptions.Multiline)]
     private static partial Regex HostCommand();
 
-    [GeneratedRegex("\"(delivery-[a-z]+)\"")]
+    [GeneratedRegex("\"((?:delivery|sessions)-[a-z-]+)\"")]
     private static partial Regex ApiCommand();
 
     [GeneratedRegex(@"\]\(([^)\s]+)\)")]

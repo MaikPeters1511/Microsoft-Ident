@@ -3,7 +3,9 @@ namespace App.Application.Features.Mail;
 public enum AccountMailKind { Confirmation, AlreadyRegistered, LockedOut, PasswordReset, PasswordChanged,
     TwoFactorEnabled, TwoFactorDisabled, RecoveryCodesRegenerated,
     PasskeyAdded, PasskeyRemoved,
-    AdministratorGranted, AdministratorRevoked, AccountBlocked, AccountUnblocked, TwoFactorReset, InitialAdministratorGranted }
+    AdministratorGranted, AdministratorRevoked, AccountBlocked, AccountUnblocked, TwoFactorReset, InitialAdministratorGranted,
+    // Neue Arten nur am Ende: Gespeicherte Nachrichten enthalten die Zahl.
+    SignedOutEverywhere }
 
 /// <summary>Anmeldeverfahren ohne frei wählbare Texte: Passkey-Namen könnte auch ein Angreifer vergeben haben.</summary>
 public record SignInFactors(IReadOnlyList<DateTimeOffset> PasskeysAdded, bool TwoFactor);

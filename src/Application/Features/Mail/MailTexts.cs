@@ -89,6 +89,10 @@ public static class MailTexts
             "An administrator reset two-factor authentication for your account. Set it up again after signing in. If you did not ask for this, reset your password."),
         (AccountMailKind.TwoFactorReset, _) => ("Zwei-Faktor-Authentifizierung zurückgesetzt",
             "Die Zwei-Faktor-Authentifizierung deines Kontos wurde durch die Administration zurückgesetzt. Richte sie nach der Anmeldung neu ein. Hast du das nicht veranlasst, setze dein Passwort zurück."),
+        (AccountMailKind.SignedOutEverywhere, "en") => ("You were signed out everywhere",
+            "All sessions of your account were ended, on every device. If this was not you, reset your password with \"Forgot your password?\" and check your passkeys and two-factor authentication."),
+        (AccountMailKind.SignedOutEverywhere, _) => ("Du wurdest überall abgemeldet",
+            "Alle Sitzungen deines Kontos wurden beendet, auf jedem Gerät. Warst du das nicht, setze dein Passwort über „Passwort vergessen“ zurück und prüfe deine Passkeys und die Zwei-Faktor-Authentifizierung."),
         _ => throw new ArgumentOutOfRangeException(nameof(mail)),
     };
 }

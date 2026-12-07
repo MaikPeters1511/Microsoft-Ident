@@ -142,6 +142,7 @@ public static class DependencyInjection
             builder.Services.AddHostedService(services => services.GetRequiredService<RegistrationFailures>());
         }
         builder.Services.AddScoped<ISessionService, SessionService>();
+        builder.Services.AddScoped<ISessionRevocation, SessionRevocation>();
         builder.Services.AddScoped<ISecondFactorService, SecondFactorService>();
         builder.Services.AddScoped<IProfileStore, ProfileStore>();
         builder.Services.AddScoped<IPasskeyService, PasskeyService>();

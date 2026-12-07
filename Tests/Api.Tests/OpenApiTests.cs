@@ -19,6 +19,7 @@ public class OpenApiTests
         "POST /api/auth/login/two-factor 204,400,401,429",
         "POST /api/auth/login/recovery-code 204,400,401,429",
         "POST /api/auth/logout 204,400,401",
+        "POST /api/auth/sign-out-everywhere 204,400,401,429",
         "GET /api/auth/me 200,401",
         "POST /api/auth/forgot-password 202,400,429",
         "POST /api/auth/reset-password 204,400,429",

@@ -23,6 +23,7 @@ export class LoginPage {
   private readonly registration = inject(RegistrationApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  protected readonly signedOutEverywhere = this.route.snapshot.queryParamMap.get('signedOut') === 'everywhere';
 
   private readonly passkeySignIn = viewChild(PasskeySignInComponent);
 

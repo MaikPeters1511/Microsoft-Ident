@@ -63,7 +63,7 @@ Wurde ein früherer Stand betrieben: Kopien der Protokolle des Eingangs löschen
 
 **Vom Betrieb zu erfüllen:** `deploy/ops.sh logs` stündlich und `logs-check` aufrufen, alarmieren, mit `deploy/ops.sh update` aktualisieren, `LOG_DIR` schützen, Datenschutz und Frist beurteilen.
 
-**Verbleibende Reste:** Zeilen können unbemerkt fehlen; Dateien nicht manipulationssicher; einzelne Datenbankmeldungen nennen Werte; im Handbuch als ungeprüft markierte Befehle; kein Befehl, um alle Sitzungen zu beenden; Linux ungeprüft.
+**Verbleibende Reste:** Zeilen können unbemerkt fehlen; Dateien nicht manipulationssicher; einzelne Datenbankmeldungen nennen Werte; im Handbuch als ungeprüft markierte Befehle; Linux ungeprüft.
 
 ## Etappe 4c: Lasttest und Zeitmessungen (offen, braucht den Zielserver)
 - Lasttest. Mailgrenze und Rate Limit zählen je API-Instanz. Dabei auch Ressourcengrenzen und die Größengrenze der Protokolle prüfen.

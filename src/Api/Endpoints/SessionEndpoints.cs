@@ -35,6 +35,15 @@ public static class SessionEndpoints
         })
             .WithSummary("Abmelden").Produces(204);
 
+        app.MapPost("/api/auth/sign-out-everywhere", async (ClaimsPrincipal user, ISessionService session,
+            IMessageBus bus, CancellationToken ct) =>
+        {
+            await bus.InvokeAsync(new SignOutEverywhere(user.AccountId()), ct);
+            await session.EndAsync(); // auch die aktuelle Sitzung, sofort
+            return Results.NoContent();
+        }).RequireRateLimiting(AuthRateLimit.Policy)
+            .WithSummary("Auf allen Geräten abmelden").Produces(204).ProducesProblem(429);
+
         app.MapGet("/api/auth/me", async (ClaimsPrincipal user, IMessageBus bus, CancellationToken ct) =>
         {
             var profile = await bus.InvokeAsync<Profile>(new GetProfile(user.AccountId()), ct);

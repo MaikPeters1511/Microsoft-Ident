@@ -393,7 +393,8 @@ body:has(app-aurora-background[data-lost])::before {
 #general-heading,
 #password-heading,
 #passkeys-heading,
-#two-factor-heading {
+#two-factor-heading,
+#sign-out-everywhere-heading {
   display: flex;
   gap: .75rem;
   align-items: center;
@@ -428,6 +429,10 @@ body:has(app-aurora-background[data-lost])::before {
 
 #two-factor-heading::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2' width='10' height='20' rx='2'/%3E%3Cpath d='M11 18h2m-3-9 1.5 1.5L14.5 8'/%3E%3C/svg%3E"), var(--brand-gradient);
+}
+
+#sign-out-everywhere-heading::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3m7 14 5-5-5-5m5 5H9'/%3E%3C/svg%3E"), var(--brand-gradient);
 }
 
 .table.stacked tbody tr:hover > * {

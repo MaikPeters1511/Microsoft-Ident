@@ -133,3 +133,6 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Abläufe hinterlassen keine Geheimnisse | `Tests/Deployment/LogContentTests.cs` | `Flows_LeaveNoSecrets` |
 | Jeder Befehl des Betriebs steht im Handbuch | `Tests/Domain.Tests/Repository/OperationsHandbookTests.cs` | `EveryOperationsCommand_IsDescribed` |
 | Verweise im Handbuch stimmen | `Tests/Domain.Tests/Repository/OperationsHandbookTests.cs` | `EveryHandbookLink_LeadsSomewhere` |
+| Rückfrage abbrechen | `Tests/web/sign-out-everywhere.spec.ts` | `Rückfrage abbrechen` |
+| Betrieb beendet alle Sitzungen | `Tests/Deployment/SessionCommandStackTests.cs` | `EndAll_SignsEveryoneOut_AndNewSignInsWork` |
+| Sitzungen lassen sich nicht beenden | `Tests/Api.Tests/SessionCommandTests.cs` | `WithoutDatabase_NothingIsEnded_AndExitsTwo` |

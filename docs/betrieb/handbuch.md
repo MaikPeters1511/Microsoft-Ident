@@ -192,6 +192,12 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet 
 ```
 Ohne Zutun wird Gescheitertes nach 7 Tagen gelöscht, Zugestelltes nach wenigen Minuten. Nachrichten werden bis zu 24 Stunden lang wiederholt; sofort aufgegeben wird nur, wenn der Mailserver Nachricht oder Empfänger endgültig ablehnt ([ADR 0010](../adr/0010-dauerhafte-zustellung.md)). **Grenzen:** Scheitert schon das Speichern einer Nachricht, steht das nur im Protokoll der API („it has been discarded“). Nach einem Abbruch direkt nach dem Versand kann eine Nachricht doppelt ankommen. Offene Registrierungen und Anforderungen wie „Passwort vergessen“ gehen bei einem Neustart verloren.
 
+`sessions-end-all` beendet die Sitzungen **aller** Konten, auch die der Administratoren ([wann](#sicherheitsvorfall)):
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet /app/Api.dll sessions-end-all
+```
+Exitcode 0: gewirkt, die Ausgabe nennt die Anzahl der Konten. Exitcode 2: nicht möglich, nichts geändert.
+
 ## Alarme
 Bei jedem Alarm zuerst den Zustand ansehen und die Protokolle sichern:
 ```bash
@@ -342,7 +348,11 @@ In `\set` und `ALTER ROLE` jeweils Datei und Rolle des Kontos einsetzen. Geprüf
 ```bash
 deploy/ops.sh logs
 ```
-2. **Betroffene Konten sperren** (Verwaltung der Anwendung). Das beendet ihre Sitzungen.
+2. **Betroffene Konten sperren** (Verwaltung der Anwendung). Das beendet ihre Sitzungen. Ist unklar, wer betroffen ist, **alle Sitzungen beenden** (`sessions-end-all`, siehe [Alle Befehle](#alle-befehle)):
+   - Lesen kann eine beendete Sitzung noch bis zu 1 Minute, ändern nichts mehr.
+   - Passwörter, Passkeys und 2FA bleiben. **Wer sie besitzt, meldet sich sofort wieder an;** betroffene Konten deshalb sperren.
+   - Früher versendete Links zum Bestätigen und Zurücksetzen verfallen.
+   - Es geht **keine E-Mail** an die Betroffenen, und der Aufruf steht **nicht im Admin-Protokoll**. Halten Sie Zeitpunkt und Grund selbst fest.
 3. **Administratoren prüfen:** Wer hat die Rolle, welche Passkeys und 2FA gehören wem? Das Admin-Protokoll zeigt Änderungen; die API kann es nur ergänzen, ein Verwalterkonto aber ändern.
 ```bash
 docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T db psql -U postgres -d appdb -c 'SELECT "At", "Action", "ActorId", "TargetId" FROM "AdminAudit" ORDER BY "At" DESC LIMIT 50'
@@ -357,7 +367,7 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env exec db psql -U pos
 ```
 
 ### Was die Anwendung dafür nicht kann
-- **Kein Befehl, um alle Sitzungen auf einmal zu beenden** oder alle Passwörter zurückzusetzen. Sitzungen enden je Konto durch Sperren. Nur eine Wiederherstellung setzt alle zurück; dafür ist sie nicht gedacht.
+- **Kein Befehl, um alle Passwörter zurückzusetzen.**
 - Kein Wechsel der Data-Protection-Schlüssel auf Befehl.
 - Kein manipulationssicheres Protokoll außerhalb der Datenbank, keine zentrale Suche, keine eigene Angriffserkennung.
 

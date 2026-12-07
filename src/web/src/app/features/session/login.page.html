@@ -1,6 +1,10 @@
 <ng-container *transloco="let t">
   <h1>{{ t('login.title') }}</h1>
 
+  @if (signedOutEverywhere) {
+    <p class="alert theme-success" role="status" data-test="signed-out">{{ t('login.signedOutEverywhere') }}</p>
+  }
+
   @if (secondFactor()) {
     <app-second-factor (completed)="continue()" (restart)="restart()" />
   } @else {

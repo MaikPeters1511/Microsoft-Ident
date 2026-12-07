@@ -65,7 +65,15 @@
       "lastFactor": "As an administrator you cannot remove your last second factor. Set up another one first."
     }
   },
+  "signOutEverywhere": {
+    "title": "Sign out everywhere",
+    "explanation": "Ends all sessions of your account on every device, including this one. Password, passkeys and two-factor authentication stay.",
+    "action": "Sign out everywhere",
+    "confirmTitle": "Sign out on all devices?",
+    "warning": "You will have to sign in again. Other devices lose access within 1 minute."
+  },
   "login": {
+    "signedOutEverywhere": "You were signed out everywhere. Sign in again.",
     "or": "or",
     "title": "Sign in",
     "submit": "Sign in",

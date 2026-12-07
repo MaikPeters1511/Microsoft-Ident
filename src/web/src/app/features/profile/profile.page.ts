@@ -4,12 +4,14 @@ import { SessionService } from '../../core/session.service';
 import { DisplayNameSection } from './display-name.section';
 import { PasskeysSection } from './passkeys.section';
 import { PasswordSection } from './password.section';
+import { SignOutEverywhereSection } from './sign-out-everywhere.section';
 import { TwoFactorSection } from './two-factor.section';
 
 @Component({
   selector: 'app-profile-page',
   host: { class: 'page-narrow' },
-  imports: [TranslocoDirective, DisplayNameSection, PasswordSection, PasskeysSection, TwoFactorSection],
+  imports: [TranslocoDirective, DisplayNameSection, PasswordSection, PasskeysSection, TwoFactorSection,
+    SignOutEverywhereSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
@@ -31,6 +33,7 @@ import { TwoFactorSection } from './two-factor.section';
         <app-password-section />
         <app-passkeys-section />
         <app-two-factor-section />
+        <app-sign-out-everywhere-section />
       }
     </ng-container>
   `,

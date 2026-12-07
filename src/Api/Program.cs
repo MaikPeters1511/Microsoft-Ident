@@ -16,7 +16,8 @@ using Microsoft.EntityFrameworkCore;
 using Wolverine;
 
 // Dasselbe Image führt auch den Schema-Schritt und die Prüfung des Containers aus.
-if (args is [var command] && (command is "migrate" or "healthcheck" || DeliveryCommands.Names.Contains(command)))
+if (args is [var command] && (command is "migrate" or "healthcheck" || DeliveryCommands.Names.Contains(command)
+    || SessionCommands.Names.Contains(command)))
 {
     var settings = new ConfigurationBuilder().AddEnvironmentVariables()
         .AddKeyPerFile("/run/secrets", optional: true).Build();
@@ -25,6 +26,7 @@ if (args is [var command] && (command is "migrate" or "healthcheck" || DeliveryC
         "migrate" => await Commands.MigrateAsync(settings,
             production: Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Development"),
         "healthcheck" => await Commands.CheckAsync(settings),
+        "sessions-end-all" => await SessionCommands.RunAsync(settings),
         _ => await DeliveryCommands.RunAsync(command, settings),
     };
 }
@@ -63,6 +65,7 @@ builder.Host.UseWolverine(options =>
     options.CodeGeneration.AlwaysUseServiceLocationFor<IPasskeyService>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IAdministrationStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IUnknownSignInStore>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<ISessionRevocation>();
     // Gespeichert wird nur die Mail; alles andere wird nach einem Fehler verworfen (DeliveryPolicy).
     options.UseDeliveryRules();
     // Ohne Connection String (API-Tests) bleibt die Zustellung im Arbeitsspeicher.

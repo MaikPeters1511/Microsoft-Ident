@@ -65,7 +65,15 @@
       "lastFactor": "Als Administrator kannst du deinen letzten zweiten Faktor nicht entfernen. Richte zuerst einen weiteren ein."
     }
   },
+  "signOutEverywhere": {
+    "title": "Überall abmelden",
+    "explanation": "Beendet alle Sitzungen deines Kontos auf jedem Gerät, auch diese. Passwort, Passkeys und Zwei-Faktor-Authentifizierung bleiben.",
+    "action": "Überall abmelden",
+    "confirmTitle": "Auf allen Geräten abmelden?",
+    "warning": "Du musst dich danach neu anmelden. Andere Geräte verlieren den Zugriff innerhalb von 1 Minute."
+  },
   "login": {
+    "signedOutEverywhere": "Du wurdest überall abgemeldet. Melde dich neu an.",
     "or": "oder",
     "title": "Anmelden",
     "submit": "Anmelden",

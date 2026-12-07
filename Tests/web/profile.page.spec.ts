@@ -45,7 +45,7 @@ describe('Profilseite', () => {
     const { element } = await page();
 
     expect(element.querySelectorAll('h1').length).toBe(1);
-    expect(element.querySelectorAll('h2').length).toBe(4);
+    expect(element.querySelectorAll('h2').length).toBe(5);
     expect(element.textContent).toContain('a@example.test');
     expect([...element.querySelectorAll('[data-test="roles"] .badge')].map((badge) => badge.textContent!.trim()))
       .toEqual(['Benutzer', 'Administrator']);
