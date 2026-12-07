@@ -1,13 +1,13 @@
 # Change: Überall abmelden
 
-> **Status:** in-progress (umgesetzt am 2026-12-07, Abnahme offen)
-> Ablage: `UserStories/sign-out-everywhere.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-sign-out-everywhere.openspec.md`)
-> Baut auf [account-authentication](specs/account-authentication.openspec.md) und [production-runtime](specs/production-runtime.openspec.md) auf.
+> **Status:** archived (abgenommen am 2026-12-07; Requirements in [account-authentication](../specs/account-authentication.openspec.md) und [production-runtime](../specs/production-runtime.openspec.md))
+> Ablage: `UserStories/archive/2026-12-07-sign-out-everywhere.openspec.md`
+> Baut auf [account-authentication](../specs/account-authentication.openspec.md) und [production-runtime](../specs/production-runtime.openspec.md) auf.
 
 ## 1. Proposal (Why & What)
 - **Why:**
   - Nach einem verlorenen Gerät oder einer vergessenen Anmeldung kann man andere Sitzungen heute nur beenden, indem man das Passwort ändert.
-  - Bei einem Sicherheitsvorfall kann der Betrieb nicht alle Sitzungen auf einmal beenden. Das [Betriebshandbuch](../docs/betrieb/handbuch.md) nennt das als Lücke.
+  - Bei einem Sicherheitsvorfall kann der Betrieb nicht alle Sitzungen auf einmal beenden. Das [Betriebshandbuch](../../docs/betrieb/handbuch.md) nennt das als Lücke.
 - **What Changes:** Eine Aktion „Überall abmelden“ im Profil und ein Befehl für den Betrieb, der die Sitzungen aller Konten beendet.
 - **Impact:** Application, Infrastructure, Api (ein neuer Endpoint, ein neuer Befehl), Angular (Profil, DE/EN), eine neue Nachricht, Betriebshandbuch. Kein Schemaschritt, keine neuen Datenbankrechte.
 
@@ -125,4 +125,4 @@ Siehe `docs/superpowers/plans/2026-12-07-21-sign-out-everywhere.md`.
 - [x] Betriebshandbuch beschreibt den Befehl und führt die Lücke nicht mehr; der Test zum Handbuch erfasst ihn.
 - [x] `scripts/verify.sh` läuft vollständig grün.
 - [x] Vorhandene lokale Daten bleiben unberührt.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.

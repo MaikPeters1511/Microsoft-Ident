@@ -2,12 +2,14 @@
 
 > Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
 > Quelle: [account-authentication](../archive/2026-11-28-account-authentication.openspec.md), abgenommen am 2026-11-28. Von den [manuellen Prüfungen](../../docs/manual-tests.md) war dabei nur P1 bestanden; die übrigen sind offen.
+> Überall abmelden: [sign-out-everywhere](../archive/2026-12-07-sign-out-everywhere.openspec.md), abgenommen am 2026-12-07.
 > Profil und Darstellung stehen in [user-profile](user-profile.openspec.md), die Verwaltung in [user-administration](user-administration.openspec.md), der Zielbetrieb in [production-runtime](production-runtime.openspec.md).
 
 **Begriffe (Ubiquitous Language):** *Konto*, *bestätigtes Konto*, *Sitzung*, *starke Anmeldung* (Passkey oder Passwort mit zweitem Faktor), *Passkey*, *zweiter Faktor*, *Wiederherstellungscode*, *Wiederherstellung*, *Rolle*, *automatische Sperre* (nach Fehlversuchen), *administrative Sperre*.
 
 ## Grenzen
 - **Registrierungen liegen nur im Arbeitsspeicher,** weil sie das Passwort enthalten. Wartet das Speichern nur, wird das Konto danach angelegt. **Scheitert es mit einem Fehler oder startet die API vorher neu, ist die Registrierung verloren:** Es kommt keine Nachricht, und die Person muss sich neu registrieren. Von einer gescheiterten Registrierung erfährt der Betrieb über den Prüfbefehl der Zustellung ([production-runtime](production-runtime.openspec.md)); die Person erfährt nichts davon.
+- **Überall abmelden:** Eine beendete Sitzung kann nichts mehr ändern, aber noch bis zu 1 Minute lang lesen. Wer Passwort, zweiten Faktor oder Passkey besitzt, kann sich sofort wieder anmelden; bei einem Verdacht müssen zusätzlich die Anmeldeverfahren geändert werden. Mit einem Screenreader wurde die Aktion nicht geprüft.
 - Offene Befunde und Restrisiken: [Security-Review](../../docs/security/review-2026-11.md).
 
 ## Requirements
@@ -138,6 +140,54 @@ Das System SHALL geschützte Inhalte nur in einer gültigen Sitzung bereitstelle
 ##### Scenario: Zu viele Anfragen
 - **WHEN** von einer Quelle mehr als 20 Anfragen pro Minute an die anonymen Anmeldefunktionen gestellt werden
 - **THEN** werden weitere Anfragen vorübergehend abgelehnt
+
+#### Requirement: Überall abmelden
+Das System SHALL angemeldeten Inhabern anbieten, alle Sitzungen ihres Kontos zu beenden, einschließlich der aktuellen. Danach MUST jede vorher begonnene Sitzung nichts mehr ändern können und innerhalb von 1 Minute auch nicht mehr lesen. Eine begonnene, noch nicht abgeschlossene Anmeldung mit zweitem Faktor und vorher versendete Links zum Bestätigen oder Zurücksetzen MUST ungültig sein. Passwort, zweiter Faktor, Wiederherstellungscodes und Passkeys MUST unverändert bleiben, ebenso die Sitzungen anderer Konten. Der Inhaber MUST in seiner Sprache benachrichtigt werden. Die Oberfläche MUST vorher nachfragen; die Aktion MUST per Tastatur bedienbar sein.
+
+##### Scenario: Überall abmelden beendet jede Sitzung
+- **GIVEN** ein Konto ist auf zwei Geräten angemeldet
+- **WHEN** der Inhaber auf einem davon „überall abmelden“ bestätigt
+- **THEN** ist dieses Gerät sofort abgemeldet
+- **AND** das andere ist innerhalb von 1 Minute abgemeldet
+
+##### Scenario: Beendete Sitzung kann nichts mehr ändern
+- **GIVEN** ein Konto ist auf zwei Geräten angemeldet
+- **WHEN** der Inhaber sich überall abmeldet und das andere Gerät sofort etwas ändern will
+- **THEN** wird die Änderung abgelehnt
+
+##### Scenario: Anmeldeverfahren bleiben nach dem Abmelden erhalten
+- **GIVEN** ein Konto mit zweitem Faktor und Passkey
+- **WHEN** der Inhaber sich überall abmeldet
+- **THEN** kann er sich mit Passwort und demselben zweiten Faktor oder mit seinem Passkey wieder anmelden
+
+##### Scenario: Begonnene Anmeldung verfällt
+- **GIVEN** auf einem Gerät ist nach dem richtigen Passwort der zweite Faktor noch offen
+- **WHEN** der Inhaber sich auf einem anderen Gerät überall abmeldet
+- **THEN** beginnt auf dem ersten Gerät mit einem gültigen Code keine Sitzung
+
+##### Scenario: Link zum Zurücksetzen verfällt mit
+- **GIVEN** ein unbenutzter Link zum Zurücksetzen des Passworts
+- **WHEN** der Inhaber sich überall abmeldet
+- **THEN** wird der Link abgelehnt
+
+##### Scenario: Nachricht über das Abmelden auf allen Geräten
+- **WHEN** der Inhaber sich überall abmeldet
+- **THEN** erhält er eine Nachricht darüber in seiner Sprache
+
+##### Scenario: Andere Konten bleiben angemeldet
+- **GIVEN** zwei angemeldete Konten
+- **WHEN** eines sich überall abmeldet
+- **THEN** bleibt das andere angemeldet
+
+##### Scenario: Überall abmelden ohne Anmeldung
+- **GIVEN** keine Sitzung
+- **WHEN** jemand „überall abmelden“ aufruft
+- **THEN** wird die Anfrage abgelehnt
+
+##### Scenario: Rückfrage abbrechen
+- **GIVEN** die Rückfrage zu „überall abmelden“ ist offen
+- **WHEN** der Inhaber abbricht
+- **THEN** bleiben alle Sitzungen bestehen
 
 #### Requirement: Passkey hinzufügen
 Das System SHALL angemeldeten Inhabern das Hinzufügen eines Passkeys mit Benutzerverifikation ermöglichen. Die Anmeldung MUST dafür höchstens 5 Minuten zurückliegen. Je Konto sind höchstens 10 Passkeys erlaubt.

@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 11, ASP.NET Core Identity, Wolverine, Angular 22, Bootstrap 6, TUnit, Reqnroll, Vitest, Docker Compose.
 
-**Spec:** `UserStories/sign-out-everywhere.openspec.md` (Annahmen werden mit der Freigabe dieses Plans bestätigt).
+**Spec:** `UserStories/archive/2026-12-07-sign-out-everywhere.openspec.md` (Annahmen werden mit der Freigabe dieses Plans bestätigt).
 
 ## Global Constraints
 - Branch `feature/sign-out-everywhere` (von `feature/account-authentication`); **nicht pushen, nicht mergen, nichts deployen.** Conventional Commits mit `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Commit nur nach grünem Lauf (`&&`).

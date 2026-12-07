@@ -2,6 +2,7 @@
 
 > Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
 > Quellen: [production-runtime](../archive/2026-11-27-production-runtime.openspec.md) und [production-hardening](../archive/2026-11-27-production-hardening.openspec.md) (abgenommen am 2026-11-27), [delivery-reliability](../archive/2026-11-28-delivery-reliability.openspec.md), [backup-restore](../archive/2026-11-28-backup-restore.openspec.md) und [operations-logs](../archive/2026-11-28-operations-logs.openspec.md) (abgenommen am 2026-11-28).
+> Beenden aller Sitzungen: [sign-out-everywhere](../archive/2026-12-07-sign-out-everywhere.openspec.md), abgenommen am 2026-12-07.
 > Das sind die Etappen 1 bis 4b der Produktionsreife. **Die Anwendung ist damit noch nicht produktionsreif** ([Checkliste](../../docs/security/production-checklist.md)). Entwurf: [ADR 0008](../../docs/adr/0008-zielbetrieb-mit-compose.md), [ADR 0009](../../docs/adr/0009-haertung-des-zielbetriebs.md), [ADR 0010](../../docs/adr/0010-dauerhafte-zustellung.md), [ADR 0011](../../docs/adr/0011-sicherung-und-wiederherstellung.md), [ADR 0012](../../docs/adr/0012-protokolle-und-handbuch.md). Anleitung: [Betriebshandbuch](../../docs/betrieb/handbuch.md).
 
 ## Voraussetzungen des Betriebs
@@ -651,3 +652,18 @@ Das Projekt SHALL ein Betriebshandbuch enthalten. Es MUST Einrichtung, Aktualisi
 ##### Scenario: Verweise im Handbuch stimmen
 - **WHEN** man die Verweise im Handbuch auf Dateien und Abschnitte prüft
 - **THEN** führt jeder zu einem vorhandenen Ziel
+
+#### Requirement: Alle Sitzungen durch den Betrieb beenden
+Das System SHALL dem Betrieb im Container der API einen Befehl bereitstellen, der die Sitzungen aller Konten beendet, mit derselben Wirkung wie [Überall abmelden](account-authentication.openspec.md). Er MUST alle Konten oder keines erfassen und die Anzahl nennen, aber MUST NOT Adressen, Kennungen oder Geheimnisse ausgeben. Er MUST mit Exitcode 0 enden, wenn er gewirkt hat, und sonst mit 2, ohne etwas zu ändern. Er MUST mit den vorhandenen Datenbankrechten der API auskommen und NOT über das Netz erreichbar sein. Passwörter, Faktoren, Passkeys und Sperren bleiben unverändert.
+
+##### Scenario: Betrieb beendet alle Sitzungen
+- **GIVEN** mehrere angemeldete Konten im Zielbetrieb
+- **WHEN** der Betrieb den Befehl ausführt
+- **THEN** ist innerhalb von 1 Minute niemand mehr angemeldet
+- **AND** die Ausgabe nennt nur die Anzahl der Konten
+- **AND** eine neue Anmeldung gelingt
+
+##### Scenario: Sitzungen lassen sich nicht beenden
+- **GIVEN** die Datenbank ist nicht erreichbar
+- **WHEN** der Betrieb den Befehl ausführt
+- **THEN** endet er mit Exitcode 2 ohne Geheimnisse in der Ausgabe
