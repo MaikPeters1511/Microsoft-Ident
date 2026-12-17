@@ -67,7 +67,7 @@ openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=app-data-protect
 ### Schlüssel für die Sicherung erzeugen
 Zwei GnuPG-Schlüsselpaare ohne Ablaufdatum. Auf einem **anderen Rechner** als dem Server, in einem neuen Ordner **außerhalb des Repositorys**. Container starten **(ungeprüft: der Aufruf mit Terminal)**:
 ```bash
-docker run --rm -it --network none -v "$PWD:/out" -w /out --entrypoint bash postgres:18.6
+docker run --rm -it --network none -v "$PWD:/out" -w /out --entrypoint bash postgres:18.7
 ```
 Darin zuerst das Paar zum **Verschlüsseln**; GnuPG fragt nach einem Passwort für den privaten Schlüssel **(ungeprüft: die Abfrage; mit vorgegebenem Passwort geprüft)**:
 ```bash
