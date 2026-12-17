@@ -33,7 +33,7 @@ import { ReauthenticationNotice, needsReauthentication } from './reauthenticatio
         {{ t('account.export.action') }}
       </button>
 
-      <h3 class="mt-4">{{ t('account.delete.title') }}</h3>
+      <h3>{{ t('account.delete.title') }}</h3>
       <p>{{ t('account.delete.explanation') }}</p>
       <button type="button" class="btn-outline theme-danger" data-test="delete" [disabled]="busy()" (click)="ask()">
         {{ t('account.delete.action') }}
