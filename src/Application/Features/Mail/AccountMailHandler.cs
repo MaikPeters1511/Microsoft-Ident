@@ -8,15 +8,16 @@ public static class AccountMailHandler
     public static readonly TimeSpan Window = TimeSpan.FromHours(24);
 
     public static async Task Handle(AccountMail mail, IMailSender sender, IAccountDirectory accounts,
-        ICredentialService credentials, PublicUrl url, TimeProvider time, CancellationToken ct)
+        ICredentialService credentials, PublicUrl url, TimeProvider time, IAccountDeletionStore deletions,
+        CancellationToken ct)
     {
         try
         {
             string? link = null;
-            if (mail.Kind is AccountMailKind.Confirmation or AccountMailKind.PasswordReset)
+            if (mail.Kind is AccountMailKind.Confirmation or AccountMailKind.PasswordReset or AccountMailKind.DeletionRequested)
             {
                 // Erst jetzt: So liegt nie ein Token gespeichert, und seine Gültigkeit beginnt mit dem Versand.
-                link = await LinkAsync(mail, accounts, credentials, url);
+                link = await LinkAsync(mail, accounts, credentials, deletions, url);
                 if (link is null) return; // Der Anlass ist entfallen.
             }
             var (subject, body) = MailTexts.Render(mail, link);
@@ -33,7 +34,8 @@ public static class AccountMailHandler
     }
 
     private static async Task<string?> LinkAsync(
-        AccountMail mail, IAccountDirectory accounts, ICredentialService credentials, PublicUrl url)
+        AccountMail mail, IAccountDirectory accounts, ICredentialService credentials, IAccountDeletionStore deletions,
+        PublicUrl url)
     {
         if (mail.AccountId is null || await accounts.FindByIdAsync(mail.AccountId) is not { } account) return null;
         string path, token;
@@ -41,6 +43,12 @@ public static class AccountMailHandler
         {
             if (account.Confirmed) return null;
             (path, token) = ("/confirm-email", await accounts.CreateConfirmationTokenAsync(account));
+        }
+        else if (mail.Kind == AccountMailKind.DeletionRequested)
+        {
+            // Ohne vorgemerkte Löschung (inzwischen widerrufen oder gelöscht) gibt es nichts mehr zu widerrufen.
+            if (await deletions.CurrentAsync(account.Id) is not { } request) return null;
+            (path, token) = ("/cancel-deletion", deletions.CreateCancelToken(account.Id, request));
         }
         else (path, token) = ("/reset-password", await credentials.CreatePasswordResetTokenAsync(account));
         return new Uri(url.Value,

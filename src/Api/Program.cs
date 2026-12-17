@@ -46,6 +46,7 @@ if (!string.IsNullOrEmpty(builder.Configuration.GetConnectionString("appdb")))
     builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 builder.AddInfrastructure();
 builder.Services.AddScoped<IMailOutbox, WolverineMailOutbox>();
+builder.Services.AddScoped<IPendingMail, WolverinePendingMail>();
 builder.Services.AddScoped<IRegistrationQueue, WolverineRegistrationQueue>();
 builder.Services.AddSingleton<MailQuota>();
 // Bewusst nicht konfigurierbar: Eine Einstellung könnte den Schutz unbemerkt abschalten.
@@ -66,6 +67,8 @@ builder.Host.UseWolverine(options =>
     options.CodeGeneration.AlwaysUseServiceLocationFor<IAdministrationStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IUnknownSignInStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<ISessionRevocation>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IAccountDeletionStore>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IPendingMail>();
     // Gespeichert wird nur die Mail; alles andere wird nach einem Fehler verworfen (DeliveryPolicy).
     options.UseDeliveryRules();
     // Ohne Connection String (API-Tests) bleibt die Zustellung im Arbeitsspeicher.
@@ -73,6 +76,9 @@ builder.Host.UseWolverine(options =>
         options.UseStorage(storage, createStorage: builder.Environment.IsDevelopment());
 });
 builder.Services.AddAccountSessions(builder.Configuration);
+// Nur mit Datenbank: Ohne sie gibt es nichts zu löschen.
+if (!string.IsNullOrEmpty(builder.Configuration.GetConnectionString("appdb")))
+    builder.Services.AddHostedService<AccountDeletionService>();
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddAdminAccess();
@@ -98,6 +104,7 @@ app.MapDefaultEndpoints();
 app.MapAntiforgeryToken();
 app.MapRegistration();
 app.MapSession();
+app.MapAccount();
 app.MapRecovery();
 app.MapTwoFactor();
 app.MapProfile();

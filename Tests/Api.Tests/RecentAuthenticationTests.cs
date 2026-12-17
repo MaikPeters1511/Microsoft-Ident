@@ -24,6 +24,7 @@ public class RecentAuthenticationTests
     [Arguments("POST", "/api/auth/two-factor/enable")]
     [Arguments("POST", "/api/auth/two-factor/disable")]
     [Arguments("POST", "/api/auth/two-factor/recovery-codes")]
+    [Arguments("POST", "/api/account/deletion")]
     public async Task SensitiveChange_WithOldSignIn_RequiresReauthentication(string method, string path)
     {
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>

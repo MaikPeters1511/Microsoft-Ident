@@ -13,6 +13,7 @@ internal sealed class FakeAdministration : IAdministrationStore
         public bool TwoFactor;
         public bool LockedOut;
         public int Passkeys = 1;
+        public bool DeletionPending;
     }
 
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -68,7 +69,14 @@ internal sealed class FakeAdministration : IAdministrationStore
     public async Task<bool> IsActiveAdministratorAsync(string id)
     {
         await Task.Yield();
-        return Accounts.TryGetValue(id, out var a) && a is { IsAdministrator: true, Confirmed: true, Blocked: false };
+        return Accounts.TryGetValue(id, out var a) && a is { IsAdministrator: true, Confirmed: true, Blocked: false, DeletionPending: false };
+    }
+
+    public async Task<bool> OtherActiveAdministratorExistsAsync(string excludingAccountId)
+    {
+        await Task.Yield();
+        return Accounts.Any(p => p.Key != excludingAccountId
+            && p.Value is { IsAdministrator: true, Confirmed: true, Blocked: false, DeletionPending: false });
     }
 
     public Task<bool> HasAdministratorAsync() => Task.FromResult(Accounts.Values.Any(a => a.IsAdministrator));

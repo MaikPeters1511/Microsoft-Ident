@@ -47,9 +47,9 @@ public static class SignInWithPasswordHandler
 
         // Die Kontosperre hat das Konto neu geladen; dieser Stand kennt eine Sperrung, die davor wirksam wurde.
         // Für spätere Änderungen wandert sein Security Stamp mit: Die Sitzung beginnt nur, wenn er dann noch gilt.
-        // Unbestätigt oder gesperrt hat keine eigene Meldung: Über Registrieren und Anmelden ließe sich sonst
+        // Unbestätigt, gesperrt oder in der Löschfrist hat keine eigene Meldung: Über Registrieren und Anmelden ließe sich sonst
         // erkennen, ob eine Adresse schon vergeben war.
-        if (await accounts.FindByIdAsync(account.Id) is not { Blocked: false, Confirmed: true } current)
+        if (await accounts.FindByIdAsync(account.Id) is not { Blocked: false, Confirmed: true, DeletionPending: false } current)
             return new SignInDenied();
         account = current;
 

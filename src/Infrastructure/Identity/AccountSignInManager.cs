@@ -17,7 +17,7 @@ public sealed class AccountSignInManager(UserManager<ApplicationUser> users, IHt
 
     public override async Task<ApplicationUser?> ValidateSecurityStampAsync(ClaimsPrincipal? principal)
     {
-        var user = await base.ValidateSecurityStampAsync(principal) is { BlockedAt: null } found ? found : null;
+        var user = await base.ValidateSecurityStampAsync(principal) is { BlockedAt: null, DeletionDueAt: null } found ? found : null;
         if (user is null) Context.Items[Rejected] = true;
         return user;
     }
