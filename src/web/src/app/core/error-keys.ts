@@ -8,6 +8,12 @@ export function errorKeys(error: HttpErrorResponse): string[] {
   if (error.status === 403 && error.error?.code === 'admin.strong_authentication_required') {
     return ['errors.admin.strongRequired'];
   }
+  if (error.status === 403 && error.error?.code === 'auth.strong_sign_in_required') {
+    return ['errors.account.strongRequired'];
+  }
+  if (error.status === 409 && error.error?.code === 'deletion.last_administrator') {
+    return ['errors.deletion.lastAdministrator'];
+  }
   if (error.status === 409 && error.error?.code === 'admin.last_factor') {
     return ['errors.admin.lastFactor'];
   }

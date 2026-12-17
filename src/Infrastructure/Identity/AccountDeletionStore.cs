@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using App.Application.Abstractions;
 using App.Domain.Accounts;
+using App.Infrastructure.Database;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -68,13 +69,7 @@ public sealed class AccountDeletionStore(UserManager<ApplicationUser> users, App
         if (!result.Succeeded) throw new InvalidOperationException("Konto konnte nicht gelöscht werden.");
     }
 
-    public async Task<DeletionReport> ReportAsync(DateTimeOffset now)
-    {
-        var dueDates = await database.Users.AsNoTracking().Where(u => u.DeletionDueAt != null)
-            .Select(u => u.DeletionDueAt!.Value).ToListAsync();
-        return new(dueDates.Count,
-            [.. dueDates.Where(d => AccountDeletion.IsOverdue(d, now)).Select(d => now - d).Order()]);
-    }
+    public Task<DeletionReport> ReportAsync(DateTimeOffset now) => DeletionReports.BuildAsync(database, now);
 
     public string CreateCancelToken(string accountId, DeletionRequest request) =>
         UrlToken.Encode(Protector.Protect($"{accountId}|{request.Id:N}", request.DueAt));

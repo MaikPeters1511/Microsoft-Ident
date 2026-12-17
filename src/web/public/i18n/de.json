@@ -60,10 +60,37 @@
     "passkeyName": {
       "invalid": "Gib einen Namen mit 1 bis 50 Zeichen ein."
     },
+    "account": {
+      "strongRequired": "Dafür brauchst du eine starke Anmeldung: Melde dich mit einem Passkey oder mit Passwort und zweitem Faktor an."
+    },
+    "deletion": {
+      "lastAdministrator": "Du bist der letzte Administrator. Mache zuerst eine andere Person zum Administrator."
+    },
     "admin": {
       "strongRequired": "Als Administrator änderst du Anmeldeverfahren nur nach einer Anmeldung mit Passkey oder mit 2FA.",
       "lastFactor": "Als Administrator kannst du deinen letzten zweiten Faktor nicht entfernen. Richte zuerst einen weiteren ein."
     }
+  },
+  "account": {
+    "title": "Konto",
+    "export": {
+      "title": "Daten herunterladen",
+      "explanation": "Lädt alle Daten, die die Anwendung zu deinem Konto speichert, als Datei herunter: Profil, Passkey-Namen, Einträge der Administration und den Nachrichtenverlauf. Passwort, Schlüssel und Codes sind nicht enthalten.",
+      "action": "Daten herunterladen"
+    },
+    "delete": {
+      "title": "Konto löschen",
+      "explanation": "Du hast 14 Tage Bedenkzeit. In dieser Zeit kannst du dich nicht anmelden; mit dem Link in der Nachricht und deinem Passwort kannst du die Löschung widerrufen. Danach werden dein Konto und seine Daten endgültig gelöscht.",
+      "action": "Konto löschen",
+      "confirmTitle": "Konto in 14 Tagen löschen?",
+      "warning": "Du wirst sofort abgemeldet, und alle anderen Geräte verlieren den Zugriff. Du erhältst eine Nachricht mit dem Zeitpunkt und dem Link zum Widerruf."
+    }
+  },
+  "cancelDeletion": {
+    "title": "Löschung widerrufen",
+    "explanation": "Gib dein Passwort ein, um die Löschung deines Kontos zu widerrufen.",
+    "submit": "Löschung widerrufen",
+    "success": "Die Löschung wurde widerrufen. Du kannst dich wieder anmelden."
   },
   "signOutEverywhere": {
     "title": "Überall abmelden",
@@ -73,6 +100,7 @@
     "warning": "Du musst dich danach neu anmelden. Andere Geräte verlieren den Zugriff innerhalb von 1 Minute."
   },
   "login": {
+    "deletionRequested": "Die Löschung deines Kontos ist vorgemerkt. In 14 Tagen wird es gelöscht; bis dahin kannst du sie mit dem Link in der Nachricht widerrufen.",
     "signedOutEverywhere": "Du wurdest überall abgemeldet. Melde dich neu an.",
     "or": "oder",
     "title": "Anmelden",

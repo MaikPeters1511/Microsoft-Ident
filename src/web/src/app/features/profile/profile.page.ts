@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SessionService } from '../../core/session.service';
+import { AccountSection } from './account.section';
 import { DisplayNameSection } from './display-name.section';
 import { PasskeysSection } from './passkeys.section';
 import { PasswordSection } from './password.section';
@@ -11,7 +12,7 @@ import { TwoFactorSection } from './two-factor.section';
   selector: 'app-profile-page',
   host: { class: 'page-narrow' },
   imports: [TranslocoDirective, DisplayNameSection, PasswordSection, PasskeysSection, TwoFactorSection,
-    SignOutEverywhereSection],
+    SignOutEverywhereSection, AccountSection],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
@@ -34,6 +35,7 @@ import { TwoFactorSection } from './two-factor.section';
         <app-passkeys-section />
         <app-two-factor-section />
         <app-sign-out-everywhere-section />
+        <app-account-section />
       }
     </ng-container>
   `,

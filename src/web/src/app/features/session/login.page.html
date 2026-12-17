@@ -5,6 +5,10 @@
     <p class="alert theme-success" role="status" data-test="signed-out">{{ t('login.signedOutEverywhere') }}</p>
   }
 
+  @if (deletionRequested) {
+    <p class="alert theme-warning" role="status" data-test="deletion-requested">{{ t('login.deletionRequested') }}</p>
+  }
+
   @if (secondFactor()) {
     <app-second-factor (completed)="continue()" (restart)="restart()" />
   } @else {

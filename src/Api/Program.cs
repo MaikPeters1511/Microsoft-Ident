@@ -17,7 +17,7 @@ using Wolverine;
 
 // Dasselbe Image führt auch den Schema-Schritt und die Prüfung des Containers aus.
 if (args is [var command] && (command is "migrate" or "healthcheck" || DeliveryCommands.Names.Contains(command)
-    || SessionCommands.Names.Contains(command)))
+    || SessionCommands.Names.Contains(command) || DeletionCommands.Names.Contains(command)))
 {
     var settings = new ConfigurationBuilder().AddEnvironmentVariables()
         .AddKeyPerFile("/run/secrets", optional: true).Build();
@@ -27,6 +27,7 @@ if (args is [var command] && (command is "migrate" or "healthcheck" || DeliveryC
             production: Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Development"),
         "healthcheck" => await Commands.CheckAsync(settings),
         "sessions-end-all" => await SessionCommands.RunAsync(settings),
+        "account-deletions-check" => await DeletionCommands.RunAsync(settings),
         _ => await DeliveryCommands.RunAsync(command, settings),
     };
 }
