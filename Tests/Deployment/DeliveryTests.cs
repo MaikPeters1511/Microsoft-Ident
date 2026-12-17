@@ -258,8 +258,8 @@ public class DeliveryTests
             var logs = (await stack.ComposeAsync(["logs", "--no-color", "api"])).Output;
 
             await Assert.That(reset.StatusCode).IsEqualTo(HttpStatusCode.NoContent);
-            // Die Nachricht fehlt dann; davon steht nur ihre Art im Log.
-            await Assert.That(logs).Contains("App.Application.Features.Mail.AccountMail").And.Contains("it has been discarded");
+            // Die Nachricht fehlt dann; davon steht nur ihre Art und Kennung im Log (seit Wolverine 7 ohne den Namespace).
+            await Assert.That(logs).Contains("AccountMail#").And.Contains("it has been discarded");
             await Assert.That(logs).DoesNotContain(address).And.DoesNotContain(token).And.DoesNotContain(Visitor.Password);
         }
         finally { await DatabaseTests.AdminSqlAsync(stack, "GRANT INSERT ON wolverine_incoming_envelopes TO app_api"); }

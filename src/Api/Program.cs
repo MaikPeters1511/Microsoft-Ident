@@ -58,6 +58,8 @@ builder.Services.AddSingleton(InitialAdministrator.From(builder.Configuration["A
 builder.Host.UseWolverine(options =>
 {
     options.Discovery.IncludeAssembly(typeof(RegisterAccount).Assembly);
+    // Seit Wolverine 7 lädt die Produktion vorab erzeugten Code. Wir erzeugen ihn wie bisher beim ersten Gebrauch.
+    options.CodeGeneration.TypeLoadMode = JasperFx.CodeGeneration.TypeLoadMode.Auto;
     // UserManager braucht IServiceProvider, und AddDbContext registriert eine Factory.
     // Gezielte Ausnahme statt die ServiceLocationPolicy global zu lockern.
     options.CodeGeneration.AlwaysUseServiceLocationFor<IAccountDirectory>();

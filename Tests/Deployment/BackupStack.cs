@@ -4,7 +4,7 @@ namespace App.Deployment.Tests;
 public static class BackupKeys
 {
     internal const string Image =
-        "postgres:18.6@sha256:e3d24f6906d0760bf4da0dae872415391ededefad23fd471c47dc53b0ddf3c42";
+        "postgres:18.7@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1";
     public const string Passphrase = "nur-fuer-den-test";
 
     private const string Script = """

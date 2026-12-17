@@ -6,7 +6,7 @@ if (!string.Equals(builder.Configuration["Persistence:UseVolume"], "false", Stri
     postgres.WithDataVolume("app-postgres-data");
 var database = postgres.AddDatabase("appdb");
 
-var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34.0")
+var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.35.1")
     .WithHttpEndpoint(targetPort: 8025, name: "ui")
     .WithEndpoint(targetPort: 1025, name: "smtp", scheme: "tcp")
     .WithHttpHealthCheck("/readyz", endpointName: "ui");
