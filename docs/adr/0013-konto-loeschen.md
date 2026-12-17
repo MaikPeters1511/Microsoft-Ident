@@ -1,9 +1,9 @@
 # 0013 – Konto löschen und Datenexport
 
-Status: angenommen (Entwurf 2026-12-17, Abnahme offen)
+Status: angenommen (2026-12-17)
 
 ## Kontext
-Inhaber konnten ihr Konto und ihre Daten nicht selbst entfernen oder abrufen ([Spec](../../UserStories/account-deletion-export.openspec.md)). Für einen Betrieb mit personenbezogenen Daten fehlten Auskunft und Löschung als Selbstbedienung.
+Inhaber konnten ihr Konto und ihre Daten nicht selbst entfernen oder abrufen ([Spec](../../UserStories/archive/2026-12-17-account-deletion-export.openspec.md)). Für einen Betrieb mit personenbezogenen Daten fehlten Auskunft und Löschung als Selbstbedienung.
 
 ## Entscheidungen des Product Owners
 - Löschen **mit 14 Tagen Bedenkzeit**, in der das Konto nicht nutzbar ist und der Widerruf möglich bleibt.

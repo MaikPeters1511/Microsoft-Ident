@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 11, ASP.NET Core Identity, EF Core/PostgreSQL, Wolverine, Angular 22, Bootstrap 6, TUnit, Reqnroll, Vitest, Docker Compose.
 
-**Spec:** `UserStories/account-deletion-export.openspec.md` (Annahmen werden mit der Freigabe dieses Plans bestätigt).
+**Spec:** `UserStories/archive/2026-12-17-account-deletion-export.openspec.md` (Annahmen werden mit der Freigabe dieses Plans bestätigt).
 
 ## Global Constraints
 - Branch `feature/account-deletion-export` (von `main`). **Nicht pushen, nicht mergen, nichts deployen,** bis der User es verlangt; danach über einen Pull Request. Conventional Commits mit `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Commit nur nach grünem Lauf (`&&`).

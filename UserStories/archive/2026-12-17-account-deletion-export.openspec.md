@@ -1,19 +1,19 @@
 # Change: Konto löschen und Datenexport
 
-> **Status:** in-progress (umgesetzt am 2026-12-17, Abnahme offen)
-> Ablage: `UserStories/account-deletion-export.openspec.md` (nach Abschluss: `UserStories/archive/YYYY-MM-DD-account-deletion-export.openspec.md`)
-> Baut auf [account-authentication](specs/account-authentication.openspec.md), [user-profile](specs/user-profile.openspec.md), [user-administration](specs/user-administration.openspec.md) und [production-runtime](specs/production-runtime.openspec.md) auf.
+> **Status:** archived (abgenommen am 2026-12-17; Requirements in [account-authentication](../specs/account-authentication.openspec.md) und [production-runtime](../specs/production-runtime.openspec.md))
+> Ablage: `UserStories/archive/2026-12-17-account-deletion-export.openspec.md`
+> Baut auf [account-authentication](../specs/account-authentication.openspec.md), [user-profile](../specs/user-profile.openspec.md), [user-administration](../specs/user-administration.openspec.md) und [production-runtime](../specs/production-runtime.openspec.md) auf.
 
 ## 1. Proposal (Why & What)
 - **Why:**
   - Inhaber können ihr Konto und ihre Daten heute nicht selbst entfernen. Nur eine Person mit Zugriff auf die Datenbank kann das, und diese Rechte hat im Zielbetrieb niemand vorgesehen.
-  - Für einen echten Betrieb mit personenbezogenen Daten (Adresse, Name, Anmeldeverfahren) braucht es Auskunft und Löschung als Selbstbedienung. Die [Checkliste](../docs/security/production-checklist.md) nennt das noch nicht; es fehlt aber für jeden Betrieb außerhalb des eigenen Netzes.
+  - Für einen echten Betrieb mit personenbezogenen Daten (Adresse, Name, Anmeldeverfahren) braucht es Auskunft und Löschung als Selbstbedienung. Die [Checkliste](../../docs/security/production-checklist.md) nennt das noch nicht; es fehlt aber für jeden Betrieb außerhalb des eigenen Netzes.
 - **What Changes:**
   - Im Profil ein Abschnitt „Konto“ mit **Datenexport** (Download) und **Konto löschen** (Antrag mit 14 Tagen Bedenkzeit).
   - Ein Hintergrunddienst der API löscht fällige Konten.
   - Ein **Nachrichtenverlauf** (Art und Zeitpunkt je Konto) als Quelle für den Export.
   - Ein Prüfbefehl für den Betrieb.
-- **Impact:** Domain (Löschfrist), Application, Infrastructure (zwei neue Tabellen, Hintergrunddienst), Api (drei Endpoints, ein Befehl), Angular (Profil, DE/EN), drei neue Nachrichten, Betriebshandbuch. Ein Schemaschritt. **Keine zusätzlichen Datenbankrechte:** Neue Tabellen erhalten laut [production-runtime](specs/production-runtime.openspec.md) Lesen, Anfügen, Ändern und Löschen für die API, und das genügt.
+- **Impact:** Domain (Löschfrist), Application, Infrastructure (zwei neue Tabellen, Hintergrunddienst), Api (drei Endpoints, ein Befehl), Angular (Profil, DE/EN), drei neue Nachrichten, Betriebshandbuch. Ein Schemaschritt. **Keine zusätzlichen Datenbankrechte:** Neue Tabellen erhalten laut [production-runtime](../specs/production-runtime.openspec.md) Lesen, Anfügen, Ändern und Löschen für die API, und das genügt.
 
 **Entschieden vom Product Owner (2026-12-17):**
 - Löschen **mit 14 Tagen Bedenkzeit.** In dieser Zeit ist das Konto nicht nutzbar, und die Löschung lässt sich widerrufen.
@@ -312,7 +312,7 @@ Keine.
 
 ## 7. Design (Technischer Ansatz)
 - Die Löschfrist ist ein eigener Zustand mit Zeitpunkt, **nicht** die automatische oder administrative Sperre, damit weder ein Ablauf der Sperre noch ein Entsperren sie aufhebt. Sie wird bei jeder Anmeldung geprüft und lässt sich nicht vom Zurücksetzen des Passworts umgehen.
-- Die Ablehnung für ein Konto in der Löschfrist nutzt dieselbe Antwort und dieselbe Mindestdauer wie jede andere abgelehnte Anmeldung ([account-authentication](specs/account-authentication.openspec.md)).
+- Die Ablehnung für ein Konto in der Löschfrist nutzt dieselbe Antwort und dieselbe Mindestdauer wie jede andere abgelehnte Anmeldung ([account-authentication](../specs/account-authentication.openspec.md)).
 - Beim Planen ist zu klären: wie der Widerrufslink 14 Tage gültig bleibt, ohne in gespeicherten Nachrichten zu stehen (Vorschlag: ein mit Data Protection erzeugter, bis zur Fälligkeit gültiger Wert, der nur die Kennung der Löschung enthält; gespeichert wird nichts, der Link entsteht erst bei der Zustellung); wie der letzte Administrator bei gleichzeitigen Anträgen mit der vorhandenen Zeilensperre geschützt wird; und wie der Dienst die Löschung in einer Transaktion über die Identity-Tabellen und die wartenden Nachrichten ausführt.
 
 ## 8. Tasks
@@ -324,4 +324,4 @@ Werden nach Zustimmung zur Spec in einem Plan unter `docs/superpowers/plans/` fe
 - [x] Betriebshandbuch beschreibt Prüfbefehl, Wiederherstellung gelöschter Konten und die Grenzen; der Test zum Handbuch erfasst den Befehl.
 - [x] `scripts/verify.sh` läuft vollständig grün.
 - [x] Vorhandene lokale Daten bleiben unberührt; Prüfung nur mit Kopie oder Wegwerf-Datenbank.
-- [ ] Abnahme durch den User, danach Archivierung.
+- [x] Abnahme durch den User, danach Archivierung.

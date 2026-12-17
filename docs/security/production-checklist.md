@@ -65,7 +65,7 @@ Wurde ein früherer Stand betrieben: Kopien der Protokolle des Eingangs löschen
 
 **Verbleibende Reste:** Zeilen können unbemerkt fehlen; Dateien nicht manipulationssicher; einzelne Datenbankmeldungen nennen Werte; im Handbuch als ungeprüft markierte Befehle; Linux ungeprüft.
 
-## Konto löschen und Datenexport (Stufe 22, [Spec](../../UserStories/specs/account-deletion-export.openspec.md) bzw. nach der Abnahme in [account-authentication](../../UserStories/specs/account-authentication.openspec.md), [ADR 0013](../adr/0013-konto-loeschen.md))
+## Konto löschen und Datenexport (Stufe 22, [Spec](../../UserStories/specs/account-authentication.openspec.md), [ADR 0013](../adr/0013-konto-loeschen.md))
 - Inhaber laden ihre Daten herunter und beantragen die Löschung ihres Kontos mit 14 Tagen Bedenkzeit; der Dienst der API löscht stündlich; `account-deletions-check` meldet Ausbleibendes ([Betriebshandbuch](../betrieb/handbuch.md#konten-löschen-und-datenexport)).
 
 **Vom Betrieb zu erfüllen:** `account-deletions-check` stündlich aufrufen und alarmieren; Sicherungen und deren Kopien nach Ablauf der Aufbewahrungsfrist beseitigen; nach einer Wiederherstellung die seitdem gelöschten Konten erneut löschen.
