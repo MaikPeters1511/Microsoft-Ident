@@ -7,7 +7,8 @@ public static class AccountMailHandler
     /// <summary>So lange ab der Annahme wird zugestellt.</summary>
     public static readonly TimeSpan Window = TimeSpan.FromHours(24);
 
-    public static async Task Handle(AccountMail mail, IMailSender sender, IAccountDirectory accounts,
+    /// <returns>Der Folgeschritt, den Verlauf zu vermerken; null, wenn nichts zu vermerken ist.</returns>
+    public static async Task<RecordMessageHistory?> Handle(AccountMail mail, IMailSender sender, IAccountDirectory accounts,
         ICredentialService credentials, PublicUrl url, TimeProvider time, IAccountDeletionStore deletions,
         CancellationToken ct)
     {
@@ -18,10 +19,13 @@ public static class AccountMailHandler
             {
                 // Erst jetzt: So liegt nie ein Token gespeichert, und seine Gültigkeit beginnt mit dem Versand.
                 link = await LinkAsync(mail, accounts, credentials, deletions, url);
-                if (link is null) return; // Der Anlass ist entfallen.
+                if (link is null) return null; // Der Anlass ist entfallen.
             }
             var (subject, body) = MailTexts.Render(mail, link);
             await sender.SendAsync(mail.To, subject, body, ct);
+            // Ohne Abfrage und außerhalb der Fehlerbehandlung: Ein Fehler beim Vermerken darf nie dazu führen,
+            // dass die schon zugestellte Nachricht erneut versendet wird. Das Konto gibt es nach der Löschung nicht mehr.
+            return mail.Kind == AccountMailKind.AccountDeleted ? null : new RecordMessageHistory(mail.AccountId, mail.To, mail.Kind);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (MailRejectedException e) { throw new DeliveryFailedException(e.Message.TrimEnd('.'), e); }

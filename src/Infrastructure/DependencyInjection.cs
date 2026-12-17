@@ -148,6 +148,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IPasskeyService, PasskeyService>();
         builder.Services.AddScoped<IAdministrationStore, AdministrationStore>();
         builder.Services.AddScoped<IAccountDeletionStore, AccountDeletionStore>();
+        builder.Services.AddScoped<IMessageHistory, MessageHistory>();
         builder.Services.AddAccountPasskeys(builder.Configuration);
         builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
         return builder;
