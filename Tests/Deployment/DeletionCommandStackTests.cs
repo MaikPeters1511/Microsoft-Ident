@@ -80,6 +80,55 @@ public class DeletionCommandStackTests
         }
     }
 
+    private const string AdministratorRole = "7b0f3c52-1f2e-4a8d-9c41-5d6e8a2b9f10"; // feste Kennung in AppDbContext
+
+    // Echte Datenbank: Ein Administrator in der Löschfrist zählt nicht als "anderer Administrator". Das sehen die
+    // Specs nicht, weil dort viele Administratoren gleichzeitig existieren.
+    [Test]
+    public async Task AdministratorInTheDeletionPeriod_DoesNotCount_AsAnotherAdministrator()
+    {
+        var stack = await Stack.GetAsync();
+        await stack.RecreateApiAsync();
+        var first = await AdminAccount.GetAsync();
+        await DatabaseTests.AdminSqlAsync(stack, ClearDeletions);
+        var address = Visitor.NewAddress();
+        using var second = new Visitor(stack);
+        await second.CreateAccountAsync(address);
+        (await second.SignInAsync(address)).EnsureSuccessStatusCode();
+        var setup = await Visitor.JsonAsync(await second.PostAsync("/api/auth/two-factor/setup", new { }));
+        var key = setup.GetProperty("sharedKey").GetString()!;
+        var used = App.Specs.Support.Totp.Window();
+        (await second.PostAsync("/api/auth/two-factor/enable", new { code = App.Specs.Support.Totp.CodeAt(key, used) }))
+            .EnsureSuccessStatusCode();
+        try
+        {
+            await DatabaseTests.AdminSqlAsync(stack, $"""
+                INSERT INTO "AspNetUserRoles" ("UserId", "RoleId")
+                SELECT "Id", '{AdministratorRole}' FROM "AspNetUsers" WHERE "NormalizedEmail" = upper('{address}')
+                """);
+            // Jeder Code gilt nur einmal: Für die neue Anmeldung das nächste Zeitfenster abwarten.
+            var next = used + 1;
+            while (next > App.Specs.Support.Totp.Window()) await Task.Delay(1000);
+            using var secondSession = new Visitor(stack);
+            (await secondSession.SignInAsync(address)).EnsureSuccessStatusCode();
+            (await secondSession.PostAsync("/api/auth/login/two-factor",
+                new { code = App.Specs.Support.Totp.CodeAt(key, next) })).EnsureSuccessStatusCode();
+
+            using (var firstSession = await first.SignInAsync(stack))
+                await Assert.That((await firstSession.PostAsync("/api/account/deletion", new { })).StatusCode)
+                    .IsEqualTo(HttpStatusCode.NoContent); // ein anderer, aktiver Administrator ist da
+
+            var refused = await secondSession.PostAsync("/api/account/deletion", new { });
+            await Assert.That(refused.StatusCode).IsEqualTo(HttpStatusCode.Conflict); // der erste ist in der Löschfrist
+            await Assert.That(await refused.Content.ReadAsStringAsync()).Contains("deletion.last_administrator");
+        }
+        finally
+        {
+            await DatabaseTests.AdminSqlAsync(stack, ClearDeletions);
+            await DatabaseTests.AdminSqlAsync(stack, $"DELETE FROM \"AspNetUsers\" WHERE \"NormalizedEmail\" = upper('{address}')");
+        }
+    }
+
     // "Nachholen nach Ausfall" und "Konto wird gelöscht": keine offene Nachricht an das Konto bleibt gespeichert,
     // außer der Abschlussnachricht.
     [Test]
@@ -115,6 +164,11 @@ public class DeletionCommandStackTests
         finally
         {
             await stack.StartMailAsync();
+            // Die Abschlussnachricht lag wegen des angehaltenen Mailservers noch offen. Andere Tests zählen offene
+            // Nachrichten und dürfen keine von hier vorfinden.
+            await EventuallyAsync(async () => await CountAsync(stack,
+                "SELECT count(*) FROM wolverine_incoming_envelopes WHERE status <> 'Handled'") == 0,
+                "alle Nachrichten zugestellt", TimeSpan.FromMinutes(3));
         }
     }
 

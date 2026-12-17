@@ -11,6 +11,11 @@ Feature: Datenexport
     When der Inhaber den Export anfordert
     Then enthält die Datei weder Hash noch Schlüssel, Codes, Stempel oder fremde Kennungen
 
+  Scenario: Export ohne starke Anmeldung
+    Given ein Konto mit Passkey, das für den Export nur mit Passwort angemeldet ist
+    When der Inhaber den Export anfordert
+    Then wird der Export abgelehnt
+
   Scenario: Export ohne Anmeldung
     When jemand ohne Sitzung den Export anfordert
     Then wird der Export als nicht angemeldet abgelehnt

@@ -19,6 +19,7 @@ public sealed class AccountDeletionSteps : IDisposable
     private readonly ApiClient _first = new();
     private readonly ApiClient _second = new();
     private readonly ApiClient _anonymous = new();
+    private readonly ApiClient _old = new(); // eine Sitzung, die schon vor dem Antrag bestand
     private readonly string _address = AccountFixture.NewAddress();
     private Actor? _actor;
     private string _id = "";
@@ -209,6 +210,7 @@ public sealed class AccountDeletionSteps : IDisposable
     public async Task GivenPending()
     {
         await CreatePlainAccountAsync();
+        await SignInAsync(_old);
         await RequestDeletionAsync(_first);
     }
 
@@ -286,6 +288,18 @@ public sealed class AccountDeletionSteps : IDisposable
 
     [Then("der Inhaber kann sich wieder anmelden")]
     public async Task ThenCanSignIn() => await SignInAsync(_second);
+
+    // Der Widerruf macht das Konto wieder nutzbar, aber nicht die Sitzungen von vor dem Antrag: Der Antrag hat den
+    // Security Stamp geändert, der Widerruf ändert ihn nicht zurück.
+    [Then("frühere Sitzungen bleiben beendet")]
+    public async Task ThenOldSessionsStayEnded()
+    {
+        var watch = Stopwatch.StartNew();
+        while ((await _old.GetAsync("/api/auth/me")).StatusCode != HttpStatusCode.Unauthorized
+            && watch.Elapsed < TimeSpan.FromSeconds(20))
+            await Task.Delay(500);
+        await Assert.That((await _old.GetAsync("/api/auth/me")).StatusCode).IsEqualTo(HttpStatusCode.Unauthorized);
+    }
 
     [Then("der Inhaber erhält eine Nachricht über den Widerruf")]
     public async Task ThenCancelMail() =>
@@ -455,6 +469,7 @@ public sealed class AccountDeletionSteps : IDisposable
         _first.Dispose();
         _second.Dispose();
         _anonymous.Dispose();
+        _old.Dispose();
         _actor?.Dispose();
     }
 }

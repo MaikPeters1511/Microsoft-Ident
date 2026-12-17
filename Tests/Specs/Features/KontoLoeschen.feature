@@ -42,6 +42,7 @@ Feature: Konto löschen
     When der Inhaber den Widerrufslink öffnet und sein Passwort eingibt
     Then ist die Löschung aufgehoben
     And der Inhaber kann sich wieder anmelden
+    And frühere Sitzungen bleiben beendet
     And der Inhaber erhält eine Nachricht über den Widerruf
 
   Scenario: Widerrufslink ohne richtiges Passwort

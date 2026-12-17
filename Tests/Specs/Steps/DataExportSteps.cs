@@ -146,6 +146,21 @@ public sealed class DataExportSteps : IDisposable
         await Assert.That(_body).DoesNotContain(_id);
     }
 
+    [Given("ein Konto mit Passkey, das für den Export nur mit Passwort angemeldet ist")]
+    public async Task GivenPasskeyAccountWithPasswordSession()
+    {
+        await SetUpActorAsync();
+        (await _actor!.Api.PostAsync("/api/auth/logout", new { })).EnsureSuccessStatusCode();
+        await _actor.SignInWithPasswordAsync();
+    }
+
+    [Then("wird der Export abgelehnt")]
+    public async Task ThenRefused()
+    {
+        await Assert.That(_response!.StatusCode).IsEqualTo(HttpStatusCode.Forbidden);
+        await Assert.That(_body).Contains("auth.strong_sign_in_required");
+    }
+
     [When("jemand ohne Sitzung den Export anfordert")]
     public Task WhenAnonymousExports() => FetchAsync(_anonymous);
 
