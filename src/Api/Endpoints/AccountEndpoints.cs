@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using App.Api.Security;
 using App.Application.Abstractions;
 using App.Application.Features.Account;
@@ -27,6 +28,20 @@ public static class AccountEndpoints
             .AddEndpointFilter<RecentAuthenticationFilter>().AddEndpointFilter<StrongWhenFactorsFilter>()
             .WithSummary("Löschung des Kontos beantragen (14 Tage Bedenkzeit)")
             .Produces(204).ProducesProblem(403).ProducesProblem(409).ProducesProblem(429);
+
+        // Eine Datei zum Speichern, nie zum Zwischenspeichern: Sie enthält personenbezogene Daten.
+        account.MapGet("/export", async (ClaimsPrincipal user, HttpContext http, IMessageBus bus, CancellationToken ct) =>
+        {
+            var document = await bus.InvokeAsync<AccountExportDocument?>(new ExportAccount(user.AccountId()), ct);
+            if (document is null) return Results.NotFound();
+            http.Response.Headers.CacheControl = "no-store";
+            http.Response.Headers.Pragma = "no-cache";
+            http.Response.Headers.ContentDisposition = "attachment; filename=\"account-export.json\"";
+            return Results.Json(document, JsonSerializerOptions.Web, "application/json");
+        })
+            .AddEndpointFilter<RecentAuthenticationFilter>().AddEndpointFilter<StrongWhenFactorsFilter>()
+            .WithSummary("Eigene gespeicherte Daten als JSON-Datei herunterladen")
+            .Produces<AccountExportDocument>(200).ProducesProblem(403).ProducesProblem(404).ProducesProblem(429);
 
         // Anonym: Der Inhaber ist abgemeldet und kann sich in der Löschfrist nicht anmelden.
         account.MapPost("/deletion/cancel", async (CancelAccountDeletion command, IMessageBus bus, CancellationToken ct) =>

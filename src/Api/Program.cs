@@ -70,6 +70,7 @@ builder.Host.UseWolverine(options =>
     options.CodeGeneration.AlwaysUseServiceLocationFor<IAccountDeletionStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IPendingMail>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IMessageHistory>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IAccountExport>();
     // Gespeichert wird nur die Mail; alles andere wird nach einem Fehler verworfen (DeliveryPolicy).
     options.UseDeliveryRules();
     // Ohne Connection String (API-Tests) bleibt die Zustellung im Arbeitsspeicher.
