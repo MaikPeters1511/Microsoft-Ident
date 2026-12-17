@@ -21,6 +21,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
     public DbSet<UnknownSignIn> UnknownSignIns => Set<UnknownSignIn>();
 
+    public DbSet<MessageHistoryEntry> MessageHistory => Set<MessageHistoryEntry>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -30,6 +32,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
             Name = AccountRoles.Administrator,
             NormalizedName = AccountRoles.Administrator.ToUpperInvariant(),
             ConcurrencyStamp = AdministratorRoleId, // fest, sonst sieht EF bei jedem Lauf eine Modelländerung
+        });
+        builder.Entity<ApplicationUser>().HasIndex(u => u.DeletionDueAt).HasFilter("\"DeletionDueAt\" IS NOT NULL");
+        builder.Entity<MessageHistoryEntry>(entity =>
+        {
+            entity.ToTable("MessageHistory");
+            entity.Property(e => e.AccountId).HasMaxLength(450); // wie die Kennung in AspNetUsers
+            entity.HasIndex(e => e.AccountId);
         });
         builder.Entity<FailedRegistration>(entity =>
         {

@@ -31,7 +31,7 @@ public class AccountMailHandlerTests
     private Task Send(AccountMailKind kind, string? accountId = "a@example.test", TimeSpan? age = null,
         CancellationToken ct = default) =>
         AccountMailHandler.Handle(new(kind, "a@example.test", "de", accountId, AcceptedAt: Now - (age ?? TimeSpan.Zero)),
-            _sender, _accounts, _accounts, Url, new FixedTime(Now), ct);
+            _sender, _accounts, _accounts, Url, new FixedTime(Now), new AccountDeletionTests.FakeDeletions(new FakeAdministration()), ct);
 
     [Test]
     [Arguments(AccountMailKind.Confirmation, false, "/confirm-email?accountId=a%40example.test&token=tok")]

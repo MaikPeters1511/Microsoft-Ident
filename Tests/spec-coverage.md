@@ -136,3 +136,21 @@ Scenarios mit gleichnamigem Reqnroll-Scenario in `Tests/Specs/Features` stehen h
 | Rückfrage abbrechen | `Tests/web/sign-out-everywhere.spec.ts` | `Rückfrage abbrechen` |
 | Betrieb beendet alle Sitzungen | `Tests/Deployment/SessionCommandStackTests.cs` | `EndAll_SignsEveryoneOut_AndNewSignInsWork` |
 | Sitzungen lassen sich nicht beenden | `Tests/Api.Tests/SessionCommandTests.cs` | `WithoutDatabase_NothingIsEnded_AndExitsTwo` |
+| Antrag ohne frische Anmeldung | `Tests/Api.Tests/RecentAuthenticationTests.cs` | `SensitiveChange_WithOldSignIn_RequiresReauthentication` |
+| Zweiter Antrag verschiebt nichts | `Tests/Application.Tests/AccountDeletionTests.cs` | `SecondRequest_KeepsTheFirstDueDate` |
+| Link steht nicht in gespeicherten Nachrichten | `Tests/Application.Tests/AccountDeletionTests.cs` | `Mail_Link_IsBuiltAtDelivery_AndNotStored` |
+| Löschen scheitert | `Tests/Application.Tests/DeletionProcessingTests.cs` | `FailingDeletion_KeepsTheAccount_SendsNothing_AndIsRetried` |
+| Log enthält keine Adresse | `Tests/Api.Tests/AccountDeletionServiceTests.cs` | `Log_NamesOnlyTheIdentifier_NeverAnAddress` |
+| Letzter Administrator beantragt die Löschung | `Tests/Application.Tests/AccountDeletionTests.cs` | `LastAdministrator_IsRefused` |
+| Zwei Administratoren beantragen gleichzeitig | `Tests/Application.Tests/AccountDeletionTests.cs` | `TwoAdministrators_RequestingTogether_LeaveOne` |
+| Ein weiterer Administrator ist vorhanden | `Tests/Application.Tests/AccountDeletionTests.cs` | `AnotherAdministrator_AllowsTheRequest` |
+| Der andere Administrator ist inzwischen weg | `Tests/Application.Tests/DeletionProcessingTests.cs` | `LastAdministrator_IsKept_AndReported` |
+| Zugestellte Nachricht bleibt weiterhin nicht gespeichert | `Tests/Deployment/DeliveryTests.cs` | `DeliveredMail_IsRemovedWithinAnHour` |
+| Vermerken scheitert | `Tests/Application.Tests/MessageHistoryTests.cs` | `FailingHistory_FailsOnlyItself_NeverTheDelivery` |
+| Export ohne frische Anmeldung | `Tests/Api.Tests/RecentAuthenticationTests.cs` | `SensitiveChange_WithOldSignIn_RequiresReauthentication` |
+| Zu viele Exporte | `Tests/Api.Tests/AccountExportRateLimitTests.cs` | `Export_IsRateLimited_LikeTheOtherAccountFunctions` |
+| Keine überfälligen Löschungen | `Tests/Application.Tests/DeletionCheckTests.cs` | `OnlyRunningPeriods_AreHealthy` |
+| Überfällige Löschung wird gemeldet | `Tests/Application.Tests/DeletionCheckTests.cs` | `OverdueDeletions_AreReported_WithCountAndAge` |
+| Letzter Administrator wird gemeldet | `Tests/Deployment/DeletionCommandStackTests.cs` | `LastAdministrator_IsRefused_AndKept_WhenItsDeletionComesDue` |
+| Prüfung der Löschungen ist nicht möglich | `Tests/Api.Tests/DeletionCommandTests.cs` | `WithoutDatabase_ExitsTwo_WithoutSecrets` |
+| Rückfrage zum Löschen abbrechen | `Tests/web/account-deletion.spec.ts` | `Rückfrage zum Löschen abbrechen` |

@@ -24,6 +24,9 @@ public interface IAdministrationStore
 
     Task<bool> HasAdministratorAsync();
 
+    /// <summary>Gibt es einen anderen Administrator, bestätigt, nicht gesperrt und nicht in der Löschfrist?</summary>
+    Task<bool> OtherActiveAdministratorExistsAsync(string excludingAccountId);
+
     /// <summary>
     /// Führt eine Änderung an Rollen oder Sperren exklusiv aus, in einer Transaktion und über alle Instanzen hinweg.
     /// Ist ein Zielkonto angegeben, wird es zusätzlich gegen Anmeldeversuche gesperrt und neu geladen.

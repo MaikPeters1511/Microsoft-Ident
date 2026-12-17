@@ -26,7 +26,8 @@ public sealed class SessionService(SignInManager<ApplicationUser> signIn, UserMa
         // Nur ein schon verfolgtes Konto kann veraltet sein; sonst kam es gerade frisch aus dem Speicher.
         if (database.Entry(user).State != EntityState.Detached) await database.Entry(user).ReloadAsync();
         // Das Cookie entsteht aus genau diesem Stand. Eine spätere Änderung beendet es.
-        if (user.SecurityStamp != stamp || user.BlockedAt is not null) return false;
+        // Auch ein Passkey oder zweiter Faktor führt hierher: In der Löschfrist beginnt keine Sitzung.
+        if (user.SecurityStamp != stamp || user.BlockedAt is not null || user.DeletionDueAt is not null) return false;
         var properties = new AuthenticationProperties { IsPersistent = false };
         properties.Items[MethodKey] = method.ToString();
         properties.Items[TimeKey] = time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);

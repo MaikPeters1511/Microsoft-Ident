@@ -24,6 +24,7 @@ export class LoginPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   protected readonly signedOutEverywhere = this.route.snapshot.queryParamMap.get('signedOut') === 'everywhere';
+  protected readonly deletionRequested = this.route.snapshot.queryParamMap.get('deletion') === 'requested';
 
   private readonly passkeySignIn = viewChild(PasskeySignInComponent);
 

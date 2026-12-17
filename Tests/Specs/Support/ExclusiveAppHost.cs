@@ -27,7 +27,8 @@ public sealed class ExclusiveAppHost : IAsyncDisposable
                 typeof(App.AppHost.AppHostMarker),
                 // Das Rate Limit selbst prüft Api.Tests mit eigener Einstellung.
                 ["--Persistence:UseVolume=false", "--RateLimit:PermitLimit=10000",
-                    "--Auth:SecurityStampInterval=00:00:02", $"--Admin:InitialEmail={initialAdmin}"],
+                    "--Auth:SecurityStampInterval=00:00:02", "--Deletion:Interval=00:00:01",
+                    $"--Admin:InitialEmail={initialAdmin}"],
                 timeout.Token);
             var app = await builder.BuildAsync(timeout.Token);
             await app.StartAsync(timeout.Token);

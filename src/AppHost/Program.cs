@@ -27,6 +27,8 @@ if (builder.Configuration["RateLimit:PermitLimit"] is { } permitLimit)
     api.WithEnvironment("RateLimit__PermitLimit", permitLimit);
 if (builder.Configuration["Auth:SecurityStampInterval"] is { } stampInterval)
     api.WithEnvironment("Auth__SecurityStampInterval", stampInterval);
+if (builder.Configuration["Deletion:Interval"] is { } deletionInterval)
+    api.WithEnvironment("Deletion__Interval", deletionInterval);
 
 // Eine Origin: Der Dev-Server leitet /api an die API weiter. Fester Port wegen WebAuthn.
 builder.AddJavaScriptApp("web", "../web", "start")

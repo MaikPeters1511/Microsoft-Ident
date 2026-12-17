@@ -3,6 +3,7 @@
 > Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
 > Quelle: [account-authentication](../archive/2026-11-28-account-authentication.openspec.md), abgenommen am 2026-11-28. Von den [manuellen Prüfungen](../../docs/manual-tests.md) war dabei nur P1 bestanden; die übrigen sind offen.
 > Überall abmelden: [sign-out-everywhere](../archive/2026-12-07-sign-out-everywhere.openspec.md), abgenommen am 2026-12-07.
+> Konto löschen und Datenexport: [account-deletion-export](../archive/2026-12-17-account-deletion-export.openspec.md), abgenommen am 2026-12-17.
 > Profil und Darstellung stehen in [user-profile](user-profile.openspec.md), die Verwaltung in [user-administration](user-administration.openspec.md), der Zielbetrieb in [production-runtime](production-runtime.openspec.md).
 
 **Begriffe (Ubiquitous Language):** *Konto*, *bestätigtes Konto*, *Sitzung*, *starke Anmeldung* (Passkey oder Passwort mit zweitem Faktor), *Passkey*, *zweiter Faktor*, *Wiederherstellungscode*, *Wiederherstellung*, *Rolle*, *automatische Sperre* (nach Fehlversuchen), *administrative Sperre*.
@@ -10,6 +11,7 @@
 ## Grenzen
 - **Registrierungen liegen nur im Arbeitsspeicher,** weil sie das Passwort enthalten. Wartet das Speichern nur, wird das Konto danach angelegt. **Scheitert es mit einem Fehler oder startet die API vorher neu, ist die Registrierung verloren:** Es kommt keine Nachricht, und die Person muss sich neu registrieren. Von einer gescheiterten Registrierung erfährt der Betrieb über den Prüfbefehl der Zustellung ([production-runtime](production-runtime.openspec.md)); die Person erfährt nichts davon.
 - **Überall abmelden:** Eine beendete Sitzung kann nichts mehr ändern, aber noch bis zu 1 Minute lang lesen. Wer Passwort, zweiten Faktor oder Passkey besitzt, kann sich sofort wieder anmelden; bei einem Verdacht müssen zusätzlich die Anmeldeverfahren geändert werden. Mit einem Screenreader wurde die Aktion nicht geprüft.
+- **Konto löschen:** Sicherungen enthalten ein gelöschtes Konto bis zum Ablauf ihrer Aufbewahrungsfrist. Eine Wiederherstellung bringt Konten zurück, die nach der Sicherung gelöscht wurden; die Kennungen stehen im Log, einen Befehl zum erneuten Löschen gibt es nicht ([Handbuch](../../docs/betrieb/handbuch.md#löschen-und-sicherungen)). Das Admin-Protokoll behält Einträge mit der Kennung. Die Löschung geschieht bis zu 1 Stunde nach der Fälligkeit. Ein ausgeliefertes Exportdokument liegt beim Empfänger.
 - Offene Befunde und Restrisiken: [Security-Review](../../docs/security/review-2026-11.md).
 
 ## Requirements
@@ -188,6 +190,201 @@ Das System SHALL angemeldeten Inhabern anbieten, alle Sitzungen ihres Kontos zu 
 - **GIVEN** die Rückfrage zu „überall abmelden“ ist offen
 - **WHEN** der Inhaber abbricht
 - **THEN** bleiben alle Sitzungen bestehen
+
+#### Requirement: Löschung beantragen
+Das System SHALL angemeldeten Inhabern anbieten, ihr Konto löschen zu lassen. Der Antrag MUST eine höchstens 5 Minuten alte Anmeldung verlangen, bei einem Konto mit Passkey oder 2FA eine starke, und die Oberfläche MUST vorher nachfragen. Mit dem Antrag MUST das Konto sofort ohne Sitzung und nicht mehr anmeldbar sein, und die Löschung MUST für den Zeitpunkt 14 Tage nach dem Antrag vorgemerkt werden. Der Inhaber MUST in seiner Sprache benachrichtigt werden; die Nachricht nennt den Zeitpunkt der Löschung und den Weg zum Widerruf. Ein zweiter Antrag MUST den Zeitpunkt nicht verschieben. Für ein Konto in der Löschfrist MUST jede Anmeldung, auch mit Passkey oder nach dem Zurücksetzen des Passworts, abgelehnt werden, **ohne** dass die Ablehnung erkennen lässt, dass das Konto in der Löschfrist ist. Administrative Aktionen wie Entsperren MUST die Löschfrist nicht berühren.
+
+##### Scenario: Löschung beantragen
+- **GIVEN** ein Inhaber mit einer frischen Anmeldung
+- **WHEN** er die Löschung beantragt und bestätigt
+- **THEN** ist er abgemeldet, und seine übrigen Sitzungen enden
+- **AND** die Löschung ist für den Tag 14 Tage später vorgemerkt
+- **AND** er erhält eine Nachricht mit dem Zeitpunkt und dem Weg zum Widerruf
+
+##### Scenario: Antrag ohne frische Anmeldung
+- **GIVEN** ein Inhaber, dessen Anmeldung länger als 5 Minuten zurückliegt
+- **WHEN** er die Löschung beantragt
+- **THEN** wird der Antrag abgelehnt, und es ändert sich nichts
+
+##### Scenario: Antrag ohne starke Anmeldung
+- **GIVEN** ein Inhaber mit Passkey, der sich nur mit Passwort angemeldet hat
+- **WHEN** er die Löschung beantragt
+- **THEN** wird der Antrag abgelehnt
+
+##### Scenario: Antrag ohne Anmeldung
+- **GIVEN** keine Sitzung
+- **WHEN** jemand die Löschung beantragt
+- **THEN** wird die Anfrage abgelehnt
+
+##### Scenario: Rückfrage zum Löschen abbrechen
+- **GIVEN** die Rückfrage zum Löschen ist offen
+- **WHEN** der Inhaber abbricht
+- **THEN** bleibt das Konto unverändert
+
+##### Scenario: Anmelden in der Löschfrist
+- **GIVEN** ein Konto in der Löschfrist
+- **WHEN** jemand sich mit dem richtigen Passwort oder dem Passkey anmeldet
+- **THEN** wird die Anmeldung abgelehnt
+- **AND** die Ablehnung ist von einer falschen Anmeldung nicht zu unterscheiden
+
+##### Scenario: Zurückgesetztes Passwort hebt die Löschfrist nicht auf
+- **GIVEN** ein Konto in der Löschfrist
+- **WHEN** der Inhaber sein Passwort zurücksetzt und sich anmelden will
+- **THEN** wird die Anmeldung abgelehnt
+
+##### Scenario: Zweiter Antrag verschiebt nichts
+- **GIVEN** ein Konto, dessen Löschung schon vorgemerkt ist
+- **WHEN** die Löschung erneut beantragt wird
+- **THEN** bleibt der erste Zeitpunkt bestehen
+
+##### Scenario: Entsperren hebt die Löschfrist nicht auf
+- **GIVEN** ein Konto in der Löschfrist
+- **WHEN** ein Administrator das Konto entsperrt
+- **THEN** bleibt die Löschung vorgemerkt, und das Konto lässt sich nicht anmelden
+
+#### Requirement: Löschung widerrufen
+Das System SHALL dem Inhaber ermöglichen, die Löschung bis zu ihrem Zeitpunkt zu widerrufen. Der Widerruf MUST sowohl den Link aus der Nachricht als auch das Passwort des Kontos verlangen und MUST NOT allein durch das Öffnen des Links geschehen. Fehlversuche MUST zur automatischen Sperre zählen. Der Link MUST nur einmal und nur bis zum Zeitpunkt der Löschung gelten und MUST nicht in gespeicherten Nachrichten stehen. Nach dem Widerruf MUST das Konto wie vor dem Antrag nutzbar sein, und der Inhaber MUST benachrichtigt werden. Frühere Sitzungen MUST beendet bleiben.
+
+##### Scenario: Löschung widerrufen
+- **GIVEN** ein Konto in der Löschfrist mit gültigem Link
+- **WHEN** der Inhaber den Link öffnet und sein Passwort eingibt
+- **THEN** ist die Löschung aufgehoben
+- **AND** er kann sich wieder anmelden
+- **AND** er erhält eine Nachricht darüber
+
+##### Scenario: Widerrufslink ohne richtiges Passwort
+- **GIVEN** ein Konto in der Löschfrist
+- **WHEN** jemand den Link mit einem falschen Passwort verwendet
+- **THEN** bleibt die Löschung vorgemerkt
+- **AND** der Fehlversuch zählt zur automatischen Sperre
+
+##### Scenario: Link zweimal verwendet
+- **GIVEN** ein bereits verwendeter Widerrufslink
+- **WHEN** er erneut verwendet wird
+- **THEN** wird er abgelehnt
+
+##### Scenario: Link nach dem Zeitpunkt
+- **GIVEN** das Konto ist gelöscht
+- **WHEN** der Widerrufslink verwendet wird
+- **THEN** wird er abgelehnt, ohne zu verraten, ob die Adresse je ein Konto hatte
+
+##### Scenario: Link verändert
+- **WHEN** ein veränderter Link verwendet wird
+- **THEN** wird er abgelehnt
+
+##### Scenario: Link steht nicht in gespeicherten Nachrichten
+- **GIVEN** die Nachricht zur Löschung ist noch nicht zugestellt
+- **WHEN** die gespeicherten Nachrichten gelesen werden
+- **THEN** enthalten sie den Widerrufslink nicht
+
+#### Requirement: Löschung durchführen
+Das System SHALL ein Konto zum Zeitpunkt der Löschung endgültig löschen. Dabei MUST in einer Transaktion alles entfernt werden, was zum Konto gehört: Anmeldedaten, Passkeys, Faktoren, Wiederherstellungscodes, Rollen, Profil, Nachrichtenverlauf, die Löschfrist selbst und alle noch nicht zugestellten Nachrichten an das Konto. Scheitert ein Teil, MUST alles bestehen bleiben und der nächste Lauf es erneut versuchen. Das **Admin-Protokoll** MUST unverändert bleiben. Danach MUST eine Abschlussnachricht an die bisherige Adresse gehen, die weder Daten noch Links enthält. Die Adresse MUST danach wieder frei für eine Registrierung sein. Das Log MUST nur die Kennung, nie die Adresse nennen. Die Löschung MUST nach einem Ausfall der API nach dem Start nachgeholt werden.
+
+##### Scenario: Konto wird gelöscht
+- **GIVEN** ein Konto, dessen Löschzeitpunkt erreicht ist
+- **WHEN** der Dienst die fälligen Löschungen verarbeitet
+- **THEN** existiert das Konto samt Passkeys, Faktoren, Profil und Verlauf nicht mehr
+- **AND** keine noch offene Nachricht an das Konto bleibt gespeichert, außer der Abschlussnachricht
+
+##### Scenario: Abschlussnachricht
+- **WHEN** ein Konto gelöscht wurde
+- **THEN** erhält die bisherige Adresse in der Sprache des Kontos eine Nachricht, dass das Konto gelöscht wurde
+- **AND** sie enthält keinen Link und keine Kontodaten
+
+##### Scenario: Admin-Protokoll bleibt
+- **GIVEN** ein Konto mit Einträgen im Admin-Protokoll
+- **WHEN** es gelöscht wird
+- **THEN** bleiben die Einträge unverändert erhalten
+
+##### Scenario: Adresse wieder frei
+- **GIVEN** ein gelöschtes Konto
+- **WHEN** jemand sich mit derselben Adresse registriert
+- **THEN** entsteht ein neues Konto ohne Verbindung zum alten
+
+##### Scenario: Löschen scheitert
+- **GIVEN** ein fälliges Konto und ein Fehler beim Löschen
+- **WHEN** der Dienst läuft
+- **THEN** bleibt das Konto vollständig erhalten und nicht anmeldbar
+- **AND** der nächste Lauf versucht es erneut
+
+##### Scenario: Nachholen nach Ausfall
+- **GIVEN** ein Konto, das während eines Ausfalls der API fällig wurde
+- **WHEN** die API wieder läuft
+- **THEN** wird es gelöscht
+
+##### Scenario: Log enthält keine Adresse
+- **WHEN** ein Konto gelöscht wird
+- **THEN** nennt das Log nur seine Kennung
+
+##### Scenario: Noch nicht fälliges Konto bleibt
+- **GIVEN** ein Konto, dessen Frist noch läuft
+- **WHEN** der Dienst läuft
+- **THEN** bleibt es unverändert
+
+#### Requirement: Letzter Administrator
+Das System SHALL die Löschung eines Kontos mit der Rolle Administrator ablehnen, wenn danach kein bestätigter, nicht gesperrter Administrator bliebe, auch bei gleichzeitigen Anträgen. Zum Zeitpunkt der Löschung MUST dies erneut geprüft werden; bliebe sonst kein Administrator, MUST das Konto erhalten bleiben und nicht anmeldbar sein, und der Prüfbefehl des Betriebs MUST es melden.
+
+##### Scenario: Letzter Administrator beantragt die Löschung
+- **GIVEN** ein einziger Administrator
+- **WHEN** er die Löschung beantragt
+- **THEN** wird der Antrag abgelehnt
+
+##### Scenario: Zwei Administratoren beantragen gleichzeitig
+- **GIVEN** zwei Administratoren
+- **WHEN** beide gleichzeitig die Löschung beantragen
+- **THEN** wird höchstens einer angenommen
+
+##### Scenario: Ein weiterer Administrator ist vorhanden
+- **GIVEN** zwei Administratoren
+- **WHEN** einer die Löschung beantragt
+- **THEN** wird der Antrag angenommen
+
+##### Scenario: Der andere Administrator ist inzwischen weg
+- **GIVEN** ein Administrator in der Löschfrist, dessen Kollege inzwischen die Rolle verloren hat
+- **WHEN** seine Löschung fällig wird
+- **THEN** bleibt sein Konto erhalten
+- **AND** der Prüfbefehl des Betriebs meldet das
+
+#### Requirement: Datenexport
+Das System SHALL angemeldeten Inhabern einen Download ihrer gespeicherten Daten als JSON anbieten. Der Export MUST dieselbe Anmeldung verlangen wie der Antrag (höchstens 5 Minuten alt, bei einem Konto mit Passkey oder 2FA stark). Er MUST enthalten: Adresse, Anzeigename, Sprache, Darstellung und Theme, Bestätigungsstatus, Rollen, Sperren, die Passkeys (Name, Zeitpunkt der Anlage), ob ein zweiter Faktor aktiv ist, die Einträge des Admin-Protokolls, die das Konto betreffen (Aktion, Zeitpunkt, ob als Ziel oder Akteur), und den Nachrichtenverlauf. Er MUST NOT enthalten: Passwort-Hash, Schlüssel des zweiten Faktors, Wiederherstellungscodes, Passkey-Schlüssel, Sicherheitsstempel, Kennungen anderer Konten. Die Antwort MUST als Datei ausgeliefert und nicht zwischengespeichert werden. Er MUST nur das eigene Konto betreffen und der Begrenzung der Anfragen unterliegen.
+
+##### Scenario: Eigene Daten herunterladen
+- **GIVEN** ein Inhaber mit einer frischen Anmeldung
+- **WHEN** er den Export anfordert
+- **THEN** erhält er eine JSON-Datei mit seinen Daten, Passkey-Namen, den betreffenden Protokolleinträgen und dem Nachrichtenverlauf
+
+##### Scenario: Export enthält keine Geheimnisse
+- **GIVEN** ein Konto mit Passwort, zweitem Faktor, Wiederherstellungscodes und Passkeys
+- **WHEN** der Inhaber den Export anfordert
+- **THEN** enthält die Datei weder Hash, noch Schlüssel, Codes, Stempel oder fremde Kennungen
+
+##### Scenario: Export ohne frische Anmeldung
+- **GIVEN** ein Inhaber, dessen Anmeldung länger als 5 Minuten zurückliegt
+- **WHEN** er den Export anfordert
+- **THEN** wird die Anfrage abgelehnt
+
+##### Scenario: Export ohne starke Anmeldung
+- **GIVEN** ein Inhaber mit Passkey, der sich nur mit Passwort angemeldet hat
+- **WHEN** er den Export anfordert
+- **THEN** wird der Export abgelehnt
+
+##### Scenario: Export ohne Anmeldung
+- **GIVEN** keine Sitzung
+- **WHEN** jemand den Export anfordert
+- **THEN** wird die Anfrage abgelehnt
+
+##### Scenario: Fremde Daten
+- **GIVEN** zwei Konten
+- **WHEN** das erste den Export anfordert
+- **THEN** enthält er nichts vom zweiten
+
+##### Scenario: Antwort wird nicht zwischengespeichert
+- **WHEN** ein Export ausgeliefert wird
+- **THEN** ist er als Datei gekennzeichnet und von der Zwischenspeicherung ausgenommen
+
+##### Scenario: Zu viele Exporte
+- **WHEN** der Export in kurzer Zeit sehr oft angefordert wird
+- **THEN** werden weitere Anfragen vorübergehend abgelehnt
 
 #### Requirement: Passkey hinzufügen
 Das System SHALL angemeldeten Inhabern das Hinzufügen eines Passkeys mit Benutzerverifikation ermöglichen. Die Anmeldung MUST dafür höchstens 5 Minuten zurückliegen. Je Konto sind höchstens 10 Passkeys erlaubt.

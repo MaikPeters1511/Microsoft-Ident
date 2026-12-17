@@ -5,7 +5,11 @@ namespace App.Application.Abstractions;
 public record NewAccount(EmailAddress Email, string Password, Language Language, Theme Theme, ColorTheme ColorTheme);
 
 public record AccountRef(string Id, string Email, Language Language, bool Confirmed, bool TwoFactorEnabled = false,
-    bool Blocked = false, string Stamp = "");
+    bool Blocked = false, string Stamp = "", DateTimeOffset? DeletionDueAt = null)
+{
+    /// <summary>In der Löschfrist: nicht anmeldbar, ohne dass das von außen erkennbar ist.</summary>
+    public bool DeletionPending => DeletionDueAt is not null;
+}
 
 public interface IAccountDirectory
 {

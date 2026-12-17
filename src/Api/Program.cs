@@ -17,7 +17,7 @@ using Wolverine;
 
 // Dasselbe Image führt auch den Schema-Schritt und die Prüfung des Containers aus.
 if (args is [var command] && (command is "migrate" or "healthcheck" || DeliveryCommands.Names.Contains(command)
-    || SessionCommands.Names.Contains(command)))
+    || SessionCommands.Names.Contains(command) || DeletionCommands.Names.Contains(command)))
 {
     var settings = new ConfigurationBuilder().AddEnvironmentVariables()
         .AddKeyPerFile("/run/secrets", optional: true).Build();
@@ -27,6 +27,7 @@ if (args is [var command] && (command is "migrate" or "healthcheck" || DeliveryC
             production: Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "Development"),
         "healthcheck" => await Commands.CheckAsync(settings),
         "sessions-end-all" => await SessionCommands.RunAsync(settings),
+        "account-deletions-check" => await DeletionCommands.RunAsync(settings),
         _ => await DeliveryCommands.RunAsync(command, settings),
     };
 }
@@ -46,6 +47,7 @@ if (!string.IsNullOrEmpty(builder.Configuration.GetConnectionString("appdb")))
     builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 builder.AddInfrastructure();
 builder.Services.AddScoped<IMailOutbox, WolverineMailOutbox>();
+builder.Services.AddScoped<IPendingMail, WolverinePendingMail>();
 builder.Services.AddScoped<IRegistrationQueue, WolverineRegistrationQueue>();
 builder.Services.AddSingleton<MailQuota>();
 // Bewusst nicht konfigurierbar: Eine Einstellung könnte den Schutz unbemerkt abschalten.
@@ -66,6 +68,10 @@ builder.Host.UseWolverine(options =>
     options.CodeGeneration.AlwaysUseServiceLocationFor<IAdministrationStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<IUnknownSignInStore>();
     options.CodeGeneration.AlwaysUseServiceLocationFor<ISessionRevocation>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IAccountDeletionStore>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IPendingMail>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IMessageHistory>();
+    options.CodeGeneration.AlwaysUseServiceLocationFor<IAccountExport>();
     // Gespeichert wird nur die Mail; alles andere wird nach einem Fehler verworfen (DeliveryPolicy).
     options.UseDeliveryRules();
     // Ohne Connection String (API-Tests) bleibt die Zustellung im Arbeitsspeicher.
@@ -73,6 +79,9 @@ builder.Host.UseWolverine(options =>
         options.UseStorage(storage, createStorage: builder.Environment.IsDevelopment());
 });
 builder.Services.AddAccountSessions(builder.Configuration);
+// Nur mit Datenbank: Ohne sie gibt es nichts zu löschen.
+if (!string.IsNullOrEmpty(builder.Configuration.GetConnectionString("appdb")))
+    builder.Services.AddHostedService<AccountDeletionService>();
 builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddAdminAccess();
@@ -98,6 +107,7 @@ app.MapDefaultEndpoints();
 app.MapAntiforgeryToken();
 app.MapRegistration();
 app.MapSession();
+app.MapAccount();
 app.MapRecovery();
 app.MapTwoFactor();
 app.MapProfile();

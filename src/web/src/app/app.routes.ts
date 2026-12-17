@@ -51,6 +51,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/registration/register.page').then((m) => m.RegisterPage),
   },
   {
+    path: 'cancel-deletion',
+    title: 'cancelDeletion.title',
+    loadComponent: () => import('./features/session/cancel-deletion.page').then((m) => m.CancelDeletionPage),
+  },
+  {
     path: 'confirm-email',
     title: 'confirm.title',
     loadComponent: () => import('./features/registration/confirm-email.page').then((m) => m.ConfirmEmailPage),

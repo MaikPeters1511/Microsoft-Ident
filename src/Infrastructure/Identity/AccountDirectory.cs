@@ -75,5 +75,5 @@ public sealed class AccountDirectory(UserManager<ApplicationUser> users) : IAcco
 
     internal static AccountRef ToRef(ApplicationUser user) =>
         new(user.Id, user.Email!, Language.From(user.Language), user.EmailConfirmed, user.TwoFactorEnabled,
-            user.BlockedAt is not null, user.SecurityStamp ?? "");
+            user.BlockedAt is not null, user.SecurityStamp ?? "", user.DeletionDueAt);
 }

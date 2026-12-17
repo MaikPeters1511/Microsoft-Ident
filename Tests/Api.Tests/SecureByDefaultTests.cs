@@ -60,7 +60,7 @@ public class SecureByDefaultTests
         await Assert.That(routes.Order()).IsEquivalentTo(new[]
         {
             "/api/auth/change-password", "/api/auth/logout", "/api/auth/me", "/api/auth/two-factor",
-            "/api/auth/sign-out-everywhere",
+            "/api/auth/sign-out-everywhere", "/api/account/deletion", "/api/account/export",
             "/api/auth/passkeys", "/api/auth/passkeys/creation-options", "/api/auth/passkeys/register",
             "/api/auth/passkeys/{id}", "/api/auth/passkeys/{id}",
             "/api/auth/two-factor/disable", "/api/auth/two-factor/enable", "/api/auth/two-factor/recovery-codes",

@@ -65,6 +65,18 @@ Wurde ein früherer Stand betrieben: Kopien der Protokolle des Eingangs löschen
 
 **Verbleibende Reste:** Zeilen können unbemerkt fehlen; Dateien nicht manipulationssicher; einzelne Datenbankmeldungen nennen Werte; im Handbuch als ungeprüft markierte Befehle; Linux ungeprüft.
 
+## Konto löschen und Datenexport (Stufe 22, [Spec](../../UserStories/specs/account-authentication.openspec.md), [ADR 0013](../adr/0013-konto-loeschen.md))
+- Inhaber laden ihre Daten herunter und beantragen die Löschung ihres Kontos mit 14 Tagen Bedenkzeit; der Dienst der API löscht stündlich; `account-deletions-check` meldet Ausbleibendes ([Betriebshandbuch](../betrieb/handbuch.md#konten-löschen-und-datenexport)).
+
+**Vom Betrieb zu erfüllen:** `account-deletions-check` stündlich aufrufen und alarmieren; Sicherungen und deren Kopien nach Ablauf der Aufbewahrungsfrist beseitigen; nach einer Wiederherstellung die seitdem gelöschten Konten erneut löschen.
+
+**Verbleibende Reste:**
+- Sicherungen enthalten gelöschte Konten bis zum Ablauf ihrer Frist; **es gibt keinen Befehl, der nach einer Wiederherstellung gelöschte Konten erneut löscht** (nur die Kennungen im Protokoll).
+- Der Nachrichtenverlauf ist nicht der Größe nach begrenzt; er wächst mit jeder Nachricht, bis das Konto gelöscht wird.
+- Das Admin-Protokoll behält Einträge zu gelöschten Konten, nur mit der Kennung.
+- Ein ausgeliefertes Exportdokument liegt beim Empfänger.
+- Die Löschung wird nicht im Admin-Protokoll vermerkt; das Log der Anwendung nennt die Kennung.
+
 ## Etappe 4c: Lasttest und Zeitmessungen (offen, braucht den Zielserver)
 - Lasttest. Mailgrenze und Rate Limit zählen je API-Instanz. Dabei auch Ressourcengrenzen und die Größengrenze der Protokolle prüfen.
 - **Zeitunterschiede (Review L2, L6, M4)** auf der Zielumgebung neu messen, auch unter Last: Das Zeitfenster von 100 ms wirkt nur, solange eine Prüfung dort kürzer arbeitet. Bei gleichzeitigen Anmeldeversuchen bleibt lokal ein kleiner Rest. Bei M4 registrieren und dann anmelden (Adresse vergeben gegen frei) sowie falsches gegen richtiges Passwort bei unbestätigtem und gesperrtem Konto vergleichen.

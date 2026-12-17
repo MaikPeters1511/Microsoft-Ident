@@ -3,6 +3,7 @@
 > Dauerhafte Spec. Sie enthält die abgenommenen Requirements; Änderungen kommen als neue Change-Spec nach `UserStories/`.
 > Quellen: [production-runtime](../archive/2026-11-27-production-runtime.openspec.md) und [production-hardening](../archive/2026-11-27-production-hardening.openspec.md) (abgenommen am 2026-11-27), [delivery-reliability](../archive/2026-11-28-delivery-reliability.openspec.md), [backup-restore](../archive/2026-11-28-backup-restore.openspec.md) und [operations-logs](../archive/2026-11-28-operations-logs.openspec.md) (abgenommen am 2026-11-28).
 > Beenden aller Sitzungen: [sign-out-everywhere](../archive/2026-12-07-sign-out-everywhere.openspec.md), abgenommen am 2026-12-07.
+> Nachrichtenverlauf und Prüfbefehl für Löschungen: [account-deletion-export](../archive/2026-12-17-account-deletion-export.openspec.md), abgenommen am 2026-12-17.
 > Das sind die Etappen 1 bis 4b der Produktionsreife. **Die Anwendung ist damit noch nicht produktionsreif** ([Checkliste](../../docs/security/production-checklist.md)). Entwurf: [ADR 0008](../../docs/adr/0008-zielbetrieb-mit-compose.md), [ADR 0009](../../docs/adr/0009-haertung-des-zielbetriebs.md), [ADR 0010](../../docs/adr/0010-dauerhafte-zustellung.md), [ADR 0011](../../docs/adr/0011-sicherung-und-wiederherstellung.md), [ADR 0012](../../docs/adr/0012-protokolle-und-handbuch.md). Anleitung: [Betriebshandbuch](../../docs/betrieb/handbuch.md).
 
 ## Voraussetzungen des Betriebs
@@ -666,4 +667,54 @@ Das System SHALL dem Betrieb im Container der API einen Befehl bereitstellen, de
 ##### Scenario: Sitzungen lassen sich nicht beenden
 - **GIVEN** die Datenbank ist nicht erreichbar
 - **WHEN** der Betrieb den Befehl ausführt
+- **THEN** endet er mit Exitcode 2 ohne Geheimnisse in der Ausgabe
+
+#### Requirement: Nachrichtenverlauf
+Das System SHALL zu jeder zugestellten Nachricht, die zu einem Konto gehört, Art und Zeitpunkt der Zustellung beim Konto vermerken. Der Verlauf MUST weder Adresse noch Text noch Link noch andere Inhalte enthalten, MUST nur für den Export gelesen werden und MUST mit dem Konto gelöscht werden. Das Vermerken MUST die Zustellung nicht verzögern oder scheitern lassen; scheitert es, MUST nur das Log davon erfahren. Die Regel, dass eine zugestellte Nachricht selbst spätestens 1 Stunde nach der Zustellung nicht mehr gespeichert ist, gilt unverändert.
+
+##### Scenario: Zugestellte Nachricht erscheint im Verlauf
+- **GIVEN** ein Konto
+- **WHEN** eine Nachricht zu diesem Konto zugestellt wurde
+- **THEN** nennt der Verlauf Art und Zeitpunkt
+
+##### Scenario: Verlauf enthält keine Inhalte
+- **WHEN** der Verlauf gelesen wird
+- **THEN** enthält er weder Adresse noch Text noch Link
+
+##### Scenario: Zugestellte Nachricht bleibt weiterhin nicht gespeichert
+- **WHEN** eine Nachricht zugestellt wurde
+- **THEN** ist sie spätestens nach 1 Stunde nicht mehr gespeichert, der Verlauf bleibt
+
+##### Scenario: Vermerken scheitert
+- **GIVEN** die Datenbank lehnt den Eintrag in den Verlauf ab
+- **WHEN** eine Nachricht zugestellt wird
+- **THEN** gilt sie als zugestellt und wird nicht erneut versendet
+
+##### Scenario: Verlauf endet mit dem Konto
+- **GIVEN** ein Konto mit Verlauf
+- **WHEN** es gelöscht wird
+- **THEN** bleibt kein Eintrag des Verlaufs übrig
+
+#### Requirement: Prüfbefehl für Löschungen
+Das System SHALL dem Betrieb im Container der API einen Befehl bereitstellen. Er MUST mit Exitcode 0 enden, wenn nichts vorliegt, mit 1, wenn eine Löschung seit mehr als 1 Stunde überfällig ist oder ein Konto wegen des letzten Administrators nicht gelöscht werden konnte, und mit 2, wenn er selbst nicht prüfen kann. Die Ausgabe MUST Anzahl, Art und Alter nennen und MUST NOT Adressen, Kontokennungen oder Geheimnisse enthalten.
+
+##### Scenario: Keine überfälligen Löschungen
+- **GIVEN** nur Konten in laufender Frist
+- **WHEN** der Betrieb den Prüfbefehl aufruft
+- **THEN** endet er mit Exitcode 0
+
+##### Scenario: Überfällige Löschung wird gemeldet
+- **GIVEN** ein Konto, das seit mehr als 1 Stunde hätte gelöscht werden müssen
+- **WHEN** der Betrieb den Prüfbefehl aufruft
+- **THEN** endet er mit Exitcode 1 und nennt Anzahl und Alter
+- **AND** die Ausgabe enthält keine Adresse und keine Kennung
+
+##### Scenario: Letzter Administrator wird gemeldet
+- **GIVEN** ein Konto, das wegen des letzten Administrators nicht gelöscht wurde
+- **WHEN** der Betrieb den Prüfbefehl aufruft
+- **THEN** endet er mit Exitcode 1
+
+##### Scenario: Prüfung der Löschungen ist nicht möglich
+- **GIVEN** die Datenbank ist nicht erreichbar
+- **WHEN** der Betrieb den Prüfbefehl aufruft
 - **THEN** endet er mit Exitcode 2 ohne Geheimnisse in der Ausgabe

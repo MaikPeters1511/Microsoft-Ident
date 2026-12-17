@@ -66,10 +66,18 @@ public sealed class AdministrationStore(UserManager<ApplicationUser> users, AppD
     {
         var administrators = AdministratorIds();
         return database.Users.AsNoTracking().AnyAsync(u =>
-            u.Id == accountId && u.EmailConfirmed && u.BlockedAt == null && administrators.Contains(u.Id));
+            u.Id == accountId && u.EmailConfirmed && u.BlockedAt == null && u.DeletionDueAt == null
+            && administrators.Contains(u.Id));
     }
 
     public Task<bool> HasAdministratorAsync() => AdministratorIds().AnyAsync();
+
+    public Task<bool> OtherActiveAdministratorExistsAsync(string excludingAccountId)
+    {
+        var administrators = AdministratorIds();
+        return database.Users.AsNoTracking().AnyAsync(u => u.Id != excludingAccountId && u.EmailConfirmed
+            && u.BlockedAt == null && u.DeletionDueAt == null && administrators.Contains(u.Id));
+    }
 
     public async Task<T> ExclusiveAsync<T>(string? targetId, Func<Task<T>> action)
     {

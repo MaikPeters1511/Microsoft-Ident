@@ -17,13 +17,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127202801_AddFailedRegistrations";
+    public override string LastMigrationId => "20261217103502_AddAccountDeletion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -99,6 +99,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsConcurrencyToken()
                     .HasColumnType("text");
 
+                b.Property<DateTimeOffset?>("DeletionDueAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("DeletionId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset?>("DeletionRequestedAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<string>("DisplayName")
                     .HasColumnType("text");
 
@@ -152,6 +161,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("DeletionDueAt")
+                    .HasFilter("\"DeletionDueAt\" IS NOT NULL");
+
                 b.HasIndex("NormalizedEmail")
                     .HasDatabaseName("EmailIndex");
 
@@ -160,6 +172,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("App.Infrastructure.Identity.MessageHistoryEntry", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("AccountId")
+                    .IsRequired()
+                    .HasMaxLength(450)
+                    .HasColumnType("character varying(450)");
+
+                b.Property<DateTimeOffset>("At")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AccountId");
+
+                b.ToTable("MessageHistory");
             });
 
         modelBuilder.Entity("App.Infrastructure.Identity.UnknownSignIn", b =>

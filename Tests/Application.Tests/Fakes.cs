@@ -46,6 +46,8 @@ internal sealed class FakeAccounts : IAccountDirectory, ICredentialService
 
     public void SetPassword(string id, string password) => _passwords[id] = password;
 
+    public void SetDeletionDue(string id, DateTimeOffset due) => _accounts[id] = _accounts[id] with { DeletionDueAt = due };
+
     public void SetBlocked(string id) => _accounts[id] = _accounts[id] with { Blocked = true };
 
     public void SetStamp(string id, string stamp) => _accounts[id] = _accounts[id] with { Stamp = stamp };

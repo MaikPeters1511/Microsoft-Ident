@@ -139,6 +139,7 @@ public class AdminAccessTests
         public Task<AccountPage> SearchAsync(string search, int page, int pageSize) => throw new NotSupportedException();
         public Task<AccountDetails?> FindAsync(string accountId) => throw new NotSupportedException();
         public Task<bool> HasAdministratorAsync() => throw new NotSupportedException();
+        public Task<bool> OtherActiveAdministratorExistsAsync(string excludingAccountId) => throw new NotSupportedException();
         public Task<T> ExclusiveAsync<T>(string? targetId, Func<Task<T>> action) => throw new NotSupportedException();
         public Task GrantAdministratorAsync(string accountId) => throw new NotSupportedException();
         public Task RevokeAdministratorAsync(string accountId) => throw new NotSupportedException();

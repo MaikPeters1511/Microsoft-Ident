@@ -15,6 +15,7 @@ Für den Betrieb der Zusammenstellung in [`deploy/`](../../deploy). Anforderunge
 - [Alarme](#alarme)
 - [Störungen](#störungen)
 - [Zertifikate, Passwörter und Schlüssel wechseln](#zertifikate-passwörter-und-schlüssel-wechseln)
+- [Konten löschen und Datenexport](#konten-löschen-und-datenexport)
 - [Sicherheitsvorfall](#sicherheitsvorfall)
 - [Wiederherstellung](#wiederherstellung)
 - [Protokolle und Datenschutz](#protokolle-und-datenschutz)
@@ -147,6 +148,7 @@ SQL
 | Daten sichern | `deploy/ops.sh backup` | täglich |
 | Datensicherung prüfen | `deploy/ops.sh check` | stündlich |
 | Zustellung prüfen | `delivery-check` im Container der API | alle 5 Minuten |
+| Löschungen prüfen | `account-deletions-check` im Container der API | stündlich |
 | Wiederherstellung proben | [Wiederherstellung](#wiederherstellung) auf getrenntem Rechner | regelmäßig, etwa vierteljährlich |
 | Ablauf der Zertifikate prüfen | [Zertifikate wechseln](#zertifikate-passwörter-und-schlüssel-wechseln) | monatlich |
 | Images und Pakete aktualisieren | neue Stände einspielen, `deploy/ops.sh update` | bei Sicherheitsmeldungen |
@@ -158,6 +160,7 @@ Beispiel für cron, Pfad und Benachrichtigung selbst einsetzen **(ungeprüft)**:
 15 2 * * * cd /pfad/zum/repository && deploy/ops.sh backup     || /pfad/zur/eigenen/benachrichtigung
 15 * * * * cd /pfad/zum/repository && deploy/ops.sh check      || /pfad/zur/eigenen/benachrichtigung
 */5 * * * * cd /pfad/zum/repository && docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet /app/Api.dll delivery-check || /pfad/zur/eigenen/benachrichtigung
+25 * * * * cd /pfad/zum/repository && docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet /app/Api.dll account-deletions-check || /pfad/zur/eigenen/benachrichtigung
 ```
 Fällt der Server oder cron selbst aus, meldet sich nichts. Dafür braucht es eine Überwachung von außen, die das Ausbleiben bemerkt.
 
@@ -198,6 +201,16 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet 
 ```
 Exitcode 0: gewirkt, die Ausgabe nennt die Anzahl der Konten. Exitcode 2: nicht möglich, nichts geändert.
 
+`account-deletions-check` meldet Löschungen, die ausbleiben ([Konten löschen und Datenexport](#konten-löschen-und-datenexport)):
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env exec -T api dotnet /app/Api.dll account-deletions-check
+```
+| Exitcode von `account-deletions-check` | Bedeutung |
+|---|---|
+| 0 | nichts zu melden; die Ausgabe nennt, wie viele Löschungen vorgemerkt sind |
+| 1 | mindestens eine Löschung ist seit mehr als 1 Stunde überfällig; die Ausgabe nennt Anzahl und Alter, **nie** Adresse oder Kennung |
+| 2 | Prüfung nicht möglich (Datenbank) |
+
 ## Alarme
 Bei jedem Alarm zuerst den Zustand ansehen und die Protokolle sichern:
 ```bash
@@ -216,6 +229,17 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env logs --since 1h api
 3. Ursache beheben ([Mails kommen nicht an](#mails-kommen-nicht-an)).
 4. Gescheiterte Nachrichten mit `delivery-retry` erneut zustellen oder mit `delivery-discard` verwerfen. Gescheiterte Registrierungen lassen sich nur verwerfen; die Personen müssen sich neu registrieren (ihre Adresse ist nicht gespeichert).
 5. Gut ist es, wenn `delivery-check` mit 0 endet.
+
+### Alarm der Löschungen
+Betrifft `account-deletions-check` mit Exitcode 1 oder 2.
+1. Bei 2: [Anwendung nicht erreichbar](#anwendung-nicht-erreichbar) oder [Datenbank](#datenbank).
+2. Bei 1: Protokoll der API nach `Löschung` durchsuchen. Es nennt die Kennung des Kontos und die Art des Fehlers, nie die Adresse:
+```bash
+docker compose -f deploy/compose.yaml --env-file deploy/.env logs --since 2h api | grep "Löschung"
+```
+3. **„letzter Administrator“:** Das Konto bleibt erhalten und lässt sich nicht anmelden, weil sonst kein bestätigter, nicht gesperrter Administrator bliebe. Das geht nur über einen Eingriff in der Datenbank. Eine andere Person zum Administrator machen (Verwaltung der Anwendung), danach löscht der Dienst beim nächsten Lauf.
+4. **Sonst:** Ursache beheben (Datenbank, Schlüssel). Der Dienst versucht es jede Stunde erneut. Ist die API ausgefallen, holt sie die Löschung kurz nach dem Start nach.
+5. Gut ist es, wenn `account-deletions-check` mit 0 endet.
 
 ### Alarm der Datensicherung
 Betrifft `deploy/ops.sh backup` (Exitcode ungleich 0) und `deploy/ops.sh check` (1 oder 2).
@@ -342,6 +366,24 @@ In `\set` und `ALTER ROLE` jeweils Datei und Rolle des Kontos einsetzen. Geprüf
 **(ungeprüft)**
 - **Signierschlüssel:** neues Paar erzeugen, `backup_signing.key` und `backup_signing.pub` ersetzen und sofort sichern. Den **alten öffentlichen Schlüssel aufbewahren:** Für alte Sicherungen gehört er in `restore_signing.pub` (die Datei darf mehrere öffentliche Schlüssel hintereinander enthalten).
 - **Verschlüsselungsschlüssel:** neues Paar erzeugen und `backup_encryption.pub` ersetzen. Den **alten privaten Schlüssel behalten**, solange alte Sicherungen gebraucht werden. Wurde er offengelegt, sind alle damit verschlüsselten Sicherungen als lesbar zu betrachten.
+
+## Konten löschen und Datenexport
+Inhaber laden ihre Daten selbst herunter und beantragen die Löschung ihres Kontos im Profil.
+- **Löschung:** Nach dem Antrag ist das Konto 14 Tage lang nicht nutzbar; die Person kann die Löschung mit dem Link aus der Nachricht und ihrem Passwort widerrufen. Danach prüft die API **stündlich**, was fällig ist, und löscht das Konto endgültig, samt Passkeys, Faktoren und Verlauf der Nachrichten. Eine Abschlussnachricht geht an die bisherige Adresse; die Löschung erfolgt also bis zu eine Stunde nach der Fälligkeit. Noch nicht zugestellte Nachrichten an die Adresse werden vorher entfernt.
+- **Ausfall:** Was während eines Ausfalls der API fällig wurde, wird kurz nach dem Start nachgeholt.
+- **Letzter Administrator:** Er kann die Löschung nicht beantragen. Stellt sich beim Fälligwerden heraus, dass kein anderer Administrator bleibt, bleibt das Konto bestehen ([Alarm](#alarm-der-löschungen)).
+- **Datenexport:** Ein JSON-Download aus dem Profil, ohne Passwort-Hash, Schlüssel und Codes. Er verlangt eine frische, bei Konten mit Passkey oder 2FA starke Anmeldung. Der Betrieb braucht dafür nichts einzurichten.
+- **Prüfen:** `account-deletions-check` ([Regelmäßige Aufgaben](#regelmäßige-aufgaben)).
+
+### Löschen und Sicherungen
+- **Sicherungen enthalten ein gelöschtes Konto, bis ihre Aufbewahrungsfrist abgelaufen ist** (`BACKUP_RETENTION_DAYS`, 14). Erst dann sind die Daten wirklich weg. Das gilt auch für kopierte Sicherungen: Sie muss der Betrieb selbst nach Frist beseitigen.
+- **Nach einer Wiederherstellung** sind Konten wieder da, die nach der Sicherung gelöscht wurden. Ihre Kennungen stehen als `Konto gelöscht: <Kennung>` im Protokoll der API und damit in den gesicherten Protokollen **(ungeprüft: die Suche mit diesen Dateien)**:
+```bash
+grep -h "Konto gelöscht" /var/lib/app-protokolle/app-logs-*.log
+```
+- **Es gibt keinen Befehl, der diese Konten erneut löscht.** Der Betrieb muss sie von Hand entfernen oder die Personen bitten, die Löschung erneut zu beantragen. **Das ist eine bekannte Lücke.**
+- Die Protokolle nennen Kennungen und Zeitpunkte, aber keine Adressen. Die Kennungen bezeichnen nach der Löschung niemanden mehr; das Admin-Protokoll behält sie ebenfalls.
+- Wer eine Datei mit dem Export erhalten hat, besitzt sie. Die Anwendung kann sie nicht zurückholen.
 
 ## Sicherheitsvorfall
 1. **Protokolle sofort sichern** und den Inhalt von `LOG_DIR` an einen Ort kopieren, den der Angreifer nicht erreicht. Sonst verfallen sie nach 14 Tagen; die Dateien sind **nicht gegen Veränderung geschützt**.

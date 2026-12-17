@@ -93,6 +93,21 @@ public static class MailTexts
             "All sessions of your account were ended, on every device. If this was not you, reset your password with \"Forgot your password?\" and check your passkeys and two-factor authentication."),
         (AccountMailKind.SignedOutEverywhere, _) => ("Du wurdest überall abgemeldet",
             "Alle Sitzungen deines Kontos wurden beendet, auf jedem Gerät. Warst du das nicht, setze dein Passwort über „Passwort vergessen“ zurück und prüfe deine Passkeys und die Zwei-Faktor-Authentifizierung."),
+        (AccountMailKind.DeletionRequested, "en") => ("Your account will be deleted",
+            $"You asked to delete your account. It will be deleted on {Due(mail)}, and you cannot sign in until then. If you do not want this, cancel the deletion until then with this link and your password:\n\n{link}\n\nIf you did not ask for this, cancel it right away and reset your password with \"Forgot your password?\"."),
+        (AccountMailKind.DeletionRequested, _) => ("Dein Konto wird gelöscht",
+            $"Du hast beantragt, dein Konto zu löschen. Es wird am {Due(mail)} gelöscht, bis dahin kannst du dich nicht anmelden. Möchtest du das nicht, widerrufe die Löschung bis dahin mit diesem Link und deinem Passwort:\n\n{link}\n\nHast du das nicht beantragt, widerrufe sie sofort und setze dein Passwort über „Passwort vergessen“ zurück."),
+        (AccountMailKind.DeletionCancelled, "en") => ("Account deletion cancelled",
+            "The deletion of your account was cancelled. You can sign in again. If this was not you, change your password and check your passkeys and two-factor authentication."),
+        (AccountMailKind.DeletionCancelled, _) => ("Löschung deines Kontos widerrufen",
+            "Die Löschung deines Kontos wurde widerrufen. Du kannst dich wieder anmelden. Warst du das nicht, ändere dein Passwort und prüfe deine Passkeys und die Zwei-Faktor-Authentifizierung."),
+        (AccountMailKind.AccountDeleted, "en") => ("Your account was deleted",
+            "Your account was deleted, together with its data. Copies in backups disappear when the backups expire."),
+        (AccountMailKind.AccountDeleted, _) => ("Dein Konto wurde gelöscht",
+            "Dein Konto wurde samt seinen Daten gelöscht. Kopien in Sicherungen verschwinden, wenn die Sicherungen ablaufen."),
         _ => throw new ArgumentOutOfRangeException(nameof(mail)),
     };
+
+    private static string Due(AccountMail mail) =>
+        mail.DueAt?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "–";
 }

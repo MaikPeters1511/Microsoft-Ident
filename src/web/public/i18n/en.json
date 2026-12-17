@@ -60,10 +60,37 @@
     "passkeyName": {
       "invalid": "Enter a name with 1 to 50 characters."
     },
+    "account": {
+      "strongRequired": "This needs a strong sign-in: sign in with a passkey, or with your password and a second factor."
+    },
+    "deletion": {
+      "lastAdministrator": "You are the last administrator. Make someone else an administrator first."
+    },
     "admin": {
       "strongRequired": "As an administrator you can only change sign-in methods after signing in with a passkey or with 2FA.",
       "lastFactor": "As an administrator you cannot remove your last second factor. Set up another one first."
     }
+  },
+  "account": {
+    "title": "Account",
+    "export": {
+      "title": "Download your data",
+      "explanation": "Downloads everything the application stores about your account as a file: profile, passkey names, administration entries and the message history. Password, keys and codes are not included.",
+      "action": "Download data"
+    },
+    "delete": {
+      "title": "Delete account",
+      "explanation": "You have 14 days to change your mind. During that time you cannot sign in; with the link in the message and your password you can cancel the deletion. After that your account and its data are deleted for good.",
+      "action": "Delete account",
+      "confirmTitle": "Delete your account in 14 days?",
+      "warning": "You are signed out at once, and all other devices lose access. You receive a message with the date and the link to cancel."
+    }
+  },
+  "cancelDeletion": {
+    "title": "Cancel deletion",
+    "explanation": "Enter your password to cancel the deletion of your account.",
+    "submit": "Cancel deletion",
+    "success": "The deletion was cancelled. You can sign in again."
   },
   "signOutEverywhere": {
     "title": "Sign out everywhere",
@@ -73,6 +100,7 @@
     "warning": "You will have to sign in again. Other devices lose access within 1 minute."
   },
   "login": {
+    "deletionRequested": "Your account is marked for deletion. It will be deleted in 14 days; until then you can cancel it with the link in the message.",
     "signedOutEverywhere": "You were signed out everywhere. Sign in again.",
     "or": "or",
     "title": "Sign in",
